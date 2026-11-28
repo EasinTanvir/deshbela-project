@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { deleteDraft, saveArticleChanges } from "@/actions/articleActions";
+import EditorFeedback from "@/components/common/EditorFeedback";
+import StatusLabel from "@/components/common/StatusLabel";
 import ArticleForm from "@/components/pages/reporter/ArticleForm";
 import ArticlePreview from "@/components/pages/reporter/ArticlePreview";
-import EditorFeedback from "@/components/pages/reporter/EditorFeedback";
-import StatusLabel from "@/components/common/StatusLabel";
 import { canReporterEdit } from "@/lib/articleStatus";
 import { requireReporter } from "@/lib/currentUser";
 import { formatDay } from "@/lib/formatDate";
