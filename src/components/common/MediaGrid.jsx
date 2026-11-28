@@ -24,7 +24,7 @@ export default function MediaGrid({ items, removeAction }) {
           <div className="mt-2 text-xs">
             {item.usedIn > 0 ? (
               <span className="text-muted">
-                Used in {item.usedIn} {item.usedIn === 1 ? "article" : "articles"}
+                In use ({item.usedIn} {item.usedIn === 1 ? "time" : "times"})
               </span>
             ) : (
               <form action={removeAction}>
