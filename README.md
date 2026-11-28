@@ -54,11 +54,12 @@ src/
     pages/register/, login/, loginVerify/   sign-up, login and two-factor code pages, built on common/AuthCard
     pages/account/           the five reader account pages, AccountShell (side menu) and their sections
     pages/reporter/          the seven reporter desk pages, ReporterShell (side menu), the article form and their sections
+    pages/admin/             the eighteen admin pages, AdminShell (menu by role), the staff article form and their sections
     common/                  reusable parts: NewsCard, SectionTitle, CategoryBadge, AdSlot, Breadcrumb, RankedNewsList, TagList, PageBody, ContactDetails ...
     layout/                  Header, NavLinks, Footer, MobileMenu, NewsletterForm
-  actions/                   server actions, one file per form (contact, advertise, register, login, verify, logout, profile, password, bookmark, notification, feed, article, media, reporterProfile)
+  actions/                   server actions, one file per form (contact, advertise, register, login, verify, logout, profile, password, bookmark, notification, feed, article, media, reporterProfile, adminArticle, review, breakingNews, category, tag, libraryMedia, user, reporterAdmin, ad, message, page, seo, settings, backup)
   data/                      sample data (until the database is ready)
-  lib/                       data functions (homeData.js, articleData.js, categoryData.js, tagData.js, searchData.js, authorData.js, notFoundData.js, pageData.js, siteData.js, advertiseData.js, videoData.js, liveData.js, galleryData.js, membershipData.js, podcastData.js, accountData.js, reporterData.js) and helpers
+  lib/                       data functions (homeData.js, articleData.js, categoryData.js, tagData.js, searchData.js, authorData.js, notFoundData.js, pageData.js, siteData.js, advertiseData.js, videoData.js, liveData.js, galleryData.js, membershipData.js, podcastData.js, accountData.js, reporterData.js, adminArticleData.js, reviewData.js, breakingNewsData.js, taxonomyData.js, mediaLibraryData.js, userAdminData.js, reporterAdminData.js, adData.js, messageData.js, pageAdminData.js, siteSettingsData.js, backupData.js, adminDashboardData.js) and helpers
   styles/
     globals.css              main stylesheet
     theme.css                shared colours and fonts
@@ -120,6 +121,25 @@ The full set of conventions is in `CLAUDE.md`.
 | `/reporter/profile` | My profile (SRS 4.5) | Job title, bio and photo shown on the public reporter page |
 | `/reporter/performance` | Performance (SRS 4.5) | Published stories, total and average views, approval rate, stories by views, views by section |
 
+| `/admin` | Admin dashboard (SRS 4.2) | Article count by status, articles waiting for review, latest comments, latest messages (administrator only) |
+| `/admin/articles` | Articles (SRS 4.2) | All articles with status tabs and section and author filters, message after saving |
+| `/admin/articles/new` | New article (SRS 4.2, 4.3, 4.9) | Headline, web address, section, authors, summary (meta description), story, photo from the media library, tags, meta title, featured, breaking, save as draft / publish now / schedule |
+| `/admin/articles/[id]` | Edit article (SRS 4.2) | Same form for drafts, scheduled and published articles, delete with a confirm step. Articles in review link to the review page |
+| `/admin/reviews` | Review queue (SRS 4.2, 4.5) | Articles in review, the one that has waited longest first |
+| `/admin/reviews/[id]` | Review article (SRS 4.2, 4.5) | The full article, earlier feedback, approve (publish now or schedule) or send back with feedback (`EditorialReview`) |
+| `/admin/breaking-news` | Breaking news (SRS 4.1, 4.3) | Order of the breaking news in the slider and ticker with Up, Down and Remove, add a published article |
+| `/admin/categories` | Categories (SRS 4.2, 4.3) | Add and edit sections and sub-sections, delete only when a section has no articles and no sub-sections. Administrator only |
+| `/admin/tags` | Tags (SRS 4.2) | Add, edit and delete tags with the number of articles that use them |
+| `/admin/media` | Media library (SRS 4.2) | Photos from every reporter and editor, upload, delete photos that are not used in an article or gallery |
+| `/admin/users` | Users and roles (SRS 4.2, 4.10) | All users with role filter, change role, block or unblock. Staff roles turn on the login code. Your own account can not be changed |
+| `/admin/reporters` | Reporters (SRS 4.5) | Reporter profiles (job title, bio), create a profile for a user who was given the Reporter role |
+| `/admin/ads` | Banner ads (SRS 4.6) | Ads with place, dates and status, add a banner image ad or a Google AdSense ad, pause, run again, remove |
+| `/admin/messages` | Messages (SRS 4.13) | Advertiser inquiries (mark as replied) and contact messages (delete), with email reply links |
+| `/admin/pages` | Website pages (SRS 4.9, 4.13) | Edit the title, text, meta title and meta description of About, Contact, Privacy and the other pages |
+| `/admin/seo` | SEO settings (SRS 4.9) | Site title and default meta description (used by every page), social preview image, Google News name and language |
+| `/admin/backups` | Backups (SRS 4.10) | Backup history (`BackupLog`) and a Back up now button |
+| `/admin/settings` | Site settings (SRS 4.6, 4.7, 4.11) | Site name, tagline, logo, social media links, Google AdSense publisher ID and Google Analytics ID |
+
 Login now starts a session: a signed cookie (`lib/session.js`) that lasts 7 days. The header shows the reader's
 name and a Log out button. Account pages send visitors who are not logged in to `/login`. Changes made on the
 account pages are kept in memory until the server restarts; they will be saved in the database with Prisma.
@@ -128,10 +148,16 @@ Reporters land on `/reporter` after the login code. Only the Reporter role can o
 sent to `/account`. New articles, uploaded photos and profile changes are kept in memory until Prisma is added.
 Uploaded photos are kept as data URLs for now; they will move to file storage later.
 
-Next: the admin panel.
+Editors and administrators land on `/admin`. Editors see the content pages (dashboard, articles, reviews,
+breaking news, tags, media); administrators also see categories, users, reporters, ads, messages, website pages,
+SEO, backups and settings. Every admin action checks the role again on the server. Changes are kept in memory
+until Prisma is added. The contact and advertise forms now save their messages, so they show up in Messages.
+
+Next: the Should pages of the admin panel (comments, videos, live, galleries, reporter performance, ad statistics,
+sponsored content, memberships, newsletter, push notifications, reports).
 
 Login needs an `AUTH_SECRET` value in `.env.local` when the site runs with `npm start`. Sample accounts use the
-password `password123` (readers: `kamal.hossain@example.com`; reporter: `nusrat.jahan@example.com`; admin: `rafiq.islam@example.com`). Until email sending
+password `password123` (readers: `kamal.hossain@example.com`; reporter: `nusrat.jahan@example.com`; editor: `shahana.parvin@example.com`; admin: `rafiq.islam@example.com`). Until email sending
 is set up, the staff login code is printed in the terminal of `npm run dev`.
 
 ## Users
