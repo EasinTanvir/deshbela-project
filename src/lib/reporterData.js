@@ -9,6 +9,7 @@ import tags from "@/data/tags";
 import users from "@/data/users";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
 import { withCategory } from "@/lib/articleHelpers";
+import nextId from "@/lib/nextId";
 
 function ownArticleIds(userId) {
   return articleAuthors.filter((link) => link.userId === userId).map((link) => link.articleId);
@@ -16,11 +17,6 @@ function ownArticleIds(userId) {
 
 function lastChanged(article) {
   return article.updatedAt || article.publishedAt || article.createdAt;
-}
-
-function nextId(items, prefix) {
-  const numbers = items.map((item) => Number(item.id.replace(`${prefix}-`, ""))).filter(Boolean);
-  return `${prefix}-${Math.max(0, ...numbers) + 1}`;
 }
 
 function reviewsFor(articleId) {
