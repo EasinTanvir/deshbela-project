@@ -4,6 +4,17 @@ const siteConfig = {
   siteUrl: "http://localhost:3000",
   description:
     "DESHBELA is an online news portal with national, international, politics, economy, sports, technology and entertainment news.",
+  logoUrl: null,
+  adsensePublisherId: "ca-pub-1234567890123456",
+  analyticsId: "G-4B7Q2X9KLM",
+
+  seo: {
+    siteTitle: "DESHBELA - Latest News",
+    shareImage: null,
+    googleNewsName: "DESHBELA",
+    googleNewsLanguage: "en",
+    inGoogleNews: true,
+  },
 
   contact: {
     address: "Real Capita Group, House 24, Road 7, Dhanmondi, Dhaka 1205",
