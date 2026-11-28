@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import CategoryBadge from "@/components/common/CategoryBadge";
 import PublishedDate from "@/components/common/PublishedDate";
+import { isUploadedImage } from "@/lib/imageSource";
 
 const titleLink = "text-ink decoration-1 underline-offset-2 hover:underline";
 
@@ -34,7 +35,8 @@ export default function NewsCard({ article, variant = "default", showSummary = f
             alt={article.title}
             fill
             sizes="112px"
-            placeholder="blur"
+            unoptimized={isUploadedImage(article.image)}
+            placeholder={isUploadedImage(article.image) ? "empty" : "blur"}
             className="object-cover"
           />
         </Link>
@@ -65,7 +67,8 @@ export default function NewsCard({ article, variant = "default", showSummary = f
           src={article.image}
           alt={article.title}
           fill
-          placeholder="blur"
+          unoptimized={isUploadedImage(article.image)}
+          placeholder={isUploadedImage(article.image) ? "empty" : "blur"}
           sizes={isLarge ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"}
           className="object-cover"
         />

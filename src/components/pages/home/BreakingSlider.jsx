@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import PublishedDate from "@/components/common/PublishedDate";
+import { isUploadedImage } from "@/lib/imageSource";
 
 const SLIDE_TIME = 6000;
 
@@ -50,7 +51,8 @@ export default function BreakingSlider({ items }) {
               alt={item.title}
               fill
               preload={index === 0}
-              placeholder="blur"
+              unoptimized={isUploadedImage(item.image)}
+              placeholder={isUploadedImage(item.image) ? "empty" : "blur"}
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
             />
