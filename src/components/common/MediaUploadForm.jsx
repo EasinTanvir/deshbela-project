@@ -1,13 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { uploadMedia } from "@/actions/mediaActions";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
 
-export default function MediaUploadForm() {
-  const [state, formAction, pending] = useActionState(uploadMedia, {
+export default function MediaUploadForm({ action }) {
+  const [state, formAction, pending] = useActionState(action, {
     status: "idle",
     round: 0,
     errors: {},
@@ -29,7 +28,7 @@ export default function MediaUploadForm() {
     <form key={state.round} action={formAction} noValidate className="space-y-5">
       {state.status === "saved" && (
         <p role="status" className="border border-line bg-surface px-3 py-2 text-sm text-ink">
-          The photo has been uploaded. You can now use it in your articles.
+          The photo has been uploaded. It can now be used in articles.
         </p>
       )}
       {errors.form && (

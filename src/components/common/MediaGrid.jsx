@@ -1,11 +1,10 @@
-import { removeMedia } from "@/actions/mediaActions";
 import MediaImage from "@/components/common/MediaImage";
 import formatFileSize from "@/lib/formatFileSize";
 import { formatDay } from "@/lib/formatDate";
 
-export default function MediaGrid({ items }) {
+export default function MediaGrid({ items, removeAction }) {
   if (items.length === 0) {
-    return <p className="border-y border-line py-8 text-center text-muted">You have not uploaded any photos yet.</p>;
+    return <p className="border-y border-line py-8 text-center text-muted">There are no photos yet.</p>;
   }
 
   return (
@@ -19,7 +18,7 @@ export default function MediaGrid({ items }) {
             <figcaption className="mt-2 text-sm leading-snug text-ink">{item.caption || item.altText}</figcaption>
           </figure>
           <p className="mt-1 text-xs text-muted">
-            {formatFileSize(item.sizeBytes)} &middot; uploaded{" "}
+            {formatFileSize(item.sizeBytes)} &middot; uploaded{item.uploaderName ? ` by ${item.uploaderName}` : ""} on{" "}
             <time dateTime={item.createdAt}>{formatDay(item.createdAt)}</time>
           </p>
           <div className="mt-2 text-xs">
@@ -28,7 +27,7 @@ export default function MediaGrid({ items }) {
                 Used in {item.usedIn} {item.usedIn === 1 ? "article" : "articles"}
               </span>
             ) : (
-              <form action={removeMedia}>
+              <form action={removeAction}>
                 <input type="hidden" name="mediaId" value={item.id} />
                 <button
                   type="submit"

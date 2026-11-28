@@ -1,6 +1,7 @@
+import { removeMedia, uploadMedia } from "@/actions/mediaActions";
+import MediaGrid from "@/components/common/MediaGrid";
+import MediaUploadForm from "@/components/common/MediaUploadForm";
 import SectionTitle from "@/components/common/SectionTitle";
-import MediaGrid from "@/components/pages/reporter/MediaGrid";
-import MediaUploadForm from "@/components/pages/reporter/MediaUploadForm";
 import { requireReporter } from "@/lib/currentUser";
 import { getReporterMedia } from "@/lib/reporterData";
 
@@ -12,12 +13,12 @@ export default async function MediaLibrary() {
     <div className="space-y-10">
       <section className="max-w-2xl">
         <SectionTitle title="Upload a photo" />
-        <MediaUploadForm />
+        <MediaUploadForm action={uploadMedia} />
       </section>
 
       <section>
         <SectionTitle title={`My photos (${items.length})`} />
-        <MediaGrid items={items} />
+        <MediaGrid items={items} removeAction={removeMedia} />
       </section>
     </div>
   );
