@@ -1,5 +1,6 @@
 import Link from "next/link";
 import StatusFilter from "@/components/common/StatusFilter";
+import AdminNotice from "@/components/pages/admin/AdminNotice";
 import ArticleFilters from "@/components/pages/admin/ArticleFilters";
 import StaffArticleTable from "@/components/pages/admin/StaffArticleTable";
 import { getAllArticles, getArticleCounts, getArticleFilterOptions } from "@/lib/adminArticleData";
@@ -36,11 +37,7 @@ export default async function AllArticles({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      {notice && (
-        <p role="status" className="border border-line bg-surface px-3 py-2 text-sm text-ink">
-          {notice}
-        </p>
-      )}
+      <AdminNotice message={notice} />
 
       <div className="flex justify-end">
         <Link href="/admin/articles/new" className="bg-brand px-5 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark">

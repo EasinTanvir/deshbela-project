@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminNotice from "@/components/pages/admin/AdminNotice";
 import { requireEditor } from "@/lib/currentUser";
 import { formatDay } from "@/lib/formatDate";
 import { getReviewQueue } from "@/lib/reviewData";
@@ -17,11 +18,7 @@ export default async function ReviewQueueList({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      {notice && (
-        <p role="status" className="border border-line bg-surface px-3 py-2 text-sm text-ink">
-          {notice}
-        </p>
-      )}
+      <AdminNotice message={notice} />
 
       <p className="text-sm text-muted">
         {queue.length === 1 ? "1 article is" : `${queue.length} articles are`} waiting. The one that has waited
