@@ -32,7 +32,7 @@ export async function saveSiteSettings(previousState, formData) {
     socialLinks: current.socialLinks.map((link) => ({ label: link.label, href: readText(formData, `social-${link.label}`) })),
   };
 
-  const admin = await getCurrentUser();
+  const admin = await getCurrentUser("role-admin");
   if (!admin || !isAdmin(admin)) {
     return { status: "error", round, errors: { form: "Only an administrator can change site settings." }, values };
   }

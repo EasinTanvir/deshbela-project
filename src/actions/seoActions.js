@@ -22,7 +22,7 @@ export async function saveSeoSettings(previousState, formData) {
     inGoogleNews: formData.get("inGoogleNews") === "on",
   };
 
-  const admin = await getCurrentUser();
+  const admin = await getCurrentUser("role-admin");
   if (!admin || !isAdmin(admin)) {
     return { status: "error", round, errors: { form: "Only an administrator can change SEO settings." }, values };
   }

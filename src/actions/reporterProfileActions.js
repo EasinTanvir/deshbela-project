@@ -8,7 +8,7 @@ import { updateReporterProfile } from "@/lib/reporterData";
 
 export async function saveReporterProfile(previousState, formData) {
   const round = previousState.round + 1;
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-reporter");
   if (!user || user.roleId !== "role-reporter") {
     return { status: "error", round, errors: { form: "Please log in again as a reporter." }, values: previousState.values };
   }

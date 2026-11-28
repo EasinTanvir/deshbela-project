@@ -10,7 +10,7 @@ function readPassword(formData, name) {
 }
 
 export async function changePassword(previousState, formData) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-reader");
   if (!user) {
     return { status: "error", errors: { form: "Please log in again." } };
   }

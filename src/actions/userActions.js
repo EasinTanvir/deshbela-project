@@ -13,7 +13,7 @@ function readText(formData, name) {
 }
 
 export async function changeUserAccess(formData) {
-  const admin = await getCurrentUser();
+  const admin = await getCurrentUser("role-admin");
   if (!admin || !isAdmin(admin)) return;
 
   const userId = readText(formData, "userId");

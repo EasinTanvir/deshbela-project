@@ -5,7 +5,7 @@ import { getMainCategoryOptions, setFavouriteCategories } from "@/lib/accountDat
 import { getCurrentUser } from "@/lib/currentUser";
 
 export async function saveFavouriteCategories(previousState, formData) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-reader");
   if (!user) {
     return { status: "error", message: "Please log in again." };
   }

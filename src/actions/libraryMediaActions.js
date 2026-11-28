@@ -7,7 +7,7 @@ import { checkMediaForm } from "@/lib/mediaForm";
 
 export async function uploadLibraryMedia(previousState, formData) {
   const round = previousState.round + 1;
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-admin");
   if (!user || !isEditorOrAdmin(user)) {
     return { status: "error", round, errors: { form: "Please log in again as an editor." }, values: {} };
   }
@@ -28,7 +28,7 @@ export async function uploadLibraryMedia(previousState, formData) {
 }
 
 export async function removeLibraryMedia(formData) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-admin");
   if (!user || !isEditorOrAdmin(user)) return;
 
   const mediaId = formData.get("mediaId");

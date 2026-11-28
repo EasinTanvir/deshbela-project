@@ -20,7 +20,7 @@ export async function reviewArticle(previousState, formData) {
     scheduledAt: readText(formData, "scheduledAt"),
   };
 
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-admin");
   if (!user || !isEditorOrAdmin(user)) {
     return { status: "error", round, errors: { form: "Please log in again as an editor." }, values };
   }

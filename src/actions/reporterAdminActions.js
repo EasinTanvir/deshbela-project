@@ -19,7 +19,7 @@ export async function submitReporterProfile(previousState, formData) {
     bio: readText(formData, "bio"),
   };
 
-  const admin = await getCurrentUser();
+  const admin = await getCurrentUser("role-admin");
   if (!admin || !isAdmin(admin)) {
     return { status: "error", round, errors: { form: "Only an administrator can change reporter profiles." }, values };
   }

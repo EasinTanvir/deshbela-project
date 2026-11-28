@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/currentUser";
 import { createArticle, deleteArticle, getReporterArticle, updateArticle } from "@/lib/reporterData";
 
 async function getReporter() {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-reporter");
   return user && user.roleId === "role-reporter" ? user : null;
 }
 

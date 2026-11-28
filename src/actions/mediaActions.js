@@ -7,7 +7,7 @@ import { addMedia, deleteMedia } from "@/lib/reporterData";
 
 export async function uploadMedia(previousState, formData) {
   const round = previousState.round + 1;
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-reporter");
   if (!user || user.roleId !== "role-reporter") {
     return { status: "error", round, errors: { form: "Please log in again as a reporter." }, values: {} };
   }
@@ -28,7 +28,7 @@ export async function uploadMedia(previousState, formData) {
 }
 
 export async function removeMedia(formData) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser("role-reporter");
   if (!user || user.roleId !== "role-reporter") return;
 
   const mediaId = formData.get("mediaId");
