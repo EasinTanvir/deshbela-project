@@ -57,13 +57,13 @@ export default async function DashboardOverview() {
       </section>
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-0">
-        <section className={dashboard.messages ? "lg:border-r lg:border-line lg:pr-8" : "lg:col-span-2"}>
+        <section className={`min-w-0 ${dashboard.messages ? "lg:border-r lg:border-line lg:pr-8" : "lg:col-span-2"}`}>
           <SectionTitle title="Latest comments" />
           <LatestComments comments={dashboard.comments} />
         </section>
 
         {dashboard.messages && (
-          <section className="lg:pl-8">
+          <section className="min-w-0 lg:pl-8">
             <SectionTitle title="Latest messages" href="/admin/messages" />
             <LatestMessages messages={dashboard.messages} />
           </section>
