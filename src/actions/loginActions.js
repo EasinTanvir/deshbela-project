@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { findUserByEmail } from "@/lib/authData";
 import { homePathFor } from "@/lib/currentUser";
-import { LOGIN_CODE_COOKIE, LOGIN_CODE_MINUTES, packLoginCode } from "@/lib/loginCode";
+import { DEV_CODE_COOKIE, LOGIN_CODE_COOKIE, LOGIN_CODE_MINUTES, packLoginCode } from "@/lib/loginCode";
 import { hashPassword, verifyPassword } from "@/lib/passwords";
 import { createSession } from "@/lib/session";
 
@@ -53,6 +53,12 @@ export async function logIn(previousState, formData) {
 
     if (process.env.NODE_ENV !== "production") {
       console.log(`Login code for ${user.email}: ${code}`);
+      cookieStore.set(DEV_CODE_COOKIE, code, {
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: LOGIN_CODE_MINUTES * 60,
+        path: "/login",
+      });
     }
 
     redirect("/login/verify");

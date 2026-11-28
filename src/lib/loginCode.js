@@ -2,6 +2,8 @@ import { readSignedValue, signValue } from "@/lib/signing";
 
 export const LOGIN_CODE_COOKIE = "deshbela_login_code";
 
+export const DEV_CODE_COOKIE = "deshbela_dev_code";
+
 export const LOGIN_CODE_MINUTES = 10;
 
 export function packLoginCode(userId, codeHash) {
