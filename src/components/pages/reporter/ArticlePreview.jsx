@@ -1,5 +1,5 @@
 import Link from "next/link";
-import MediaImage from "@/components/common/MediaImage";
+import ArticleText from "@/components/common/ArticleText";
 import formatDate from "@/lib/formatDate";
 
 function statusNote(article) {
@@ -13,8 +13,6 @@ function statusNote(article) {
 }
 
 export default function ArticlePreview({ article }) {
-  const paragraphs = article.body.split("\n\n").filter(Boolean);
-
   return (
     <div className="max-w-3xl">
       <p className="border border-line bg-surface px-3 py-2 text-sm text-ink">
@@ -26,26 +24,9 @@ export default function ArticlePreview({ article }) {
         )}
       </p>
 
-      <article className="mt-6">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand">
-          {article.category ? article.category.name : "No section"}
-        </p>
-        <h2 className="mt-1 font-serif text-3xl font-bold leading-tight text-ink">{article.title}</h2>
-        <p className="mt-2 text-lg leading-relaxed text-muted">{article.metaDescription}</p>
-        {article.image && (
-          <figure className="mt-4">
-            <div className="relative aspect-[3/2] bg-surface">
-              <MediaImage file={article.image} alt={article.imageAlt} sizes="(min-width: 1024px) 700px, 100vw" />
-            </div>
-            <figcaption className="mt-1 text-xs text-muted">{article.imageAlt}</figcaption>
-          </figure>
-        )}
-        <div className="mt-4 space-y-4 leading-relaxed text-ink">
-          {paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </div>
-      </article>
+      <div className="mt-6">
+        <ArticleText article={article} />
+      </div>
     </div>
   );
 }
