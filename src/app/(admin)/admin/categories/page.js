@@ -1,4 +1,4 @@
-import Categories from "@/components/pages/admin/Categories";
+import CategoryManager from "@/components/pages/admin/CategoryManager";
 
 export const metadata = {
   title: "Categories",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function CategoriesPage({ searchParams }) {
-  return <Categories searchParams={searchParams} />;
+  return <CategoryManager searchParams={searchParams} />;
 }

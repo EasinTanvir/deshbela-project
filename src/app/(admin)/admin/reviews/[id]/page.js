@@ -1,4 +1,4 @@
-import ReviewArticle from "@/components/pages/admin/ReviewArticle";
+import ReviewDesk from "@/components/pages/admin/ReviewDesk";
 import { getArticleIds } from "@/lib/adminArticleData";
 
 export const metadata = {
@@ -11,5 +11,5 @@ export async function generateStaticParams() {
 }
 
 export default function ReviewArticlePage({ params }) {
-  return <ReviewArticle params={params} />;
+  return <ReviewDesk params={params} />;
 }

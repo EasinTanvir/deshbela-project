@@ -1,4 +1,4 @@
-import AdminMedia from "@/components/pages/admin/AdminMedia";
+import MediaLibraryDesk from "@/components/pages/admin/MediaLibraryDesk";
 
 export const metadata = {
   title: "Media library",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function AdminMediaPage() {
-  return <AdminMedia />;
+  return <MediaLibraryDesk />;
 }

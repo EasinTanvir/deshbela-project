@@ -1,4 +1,4 @@
-import Tags from "@/components/pages/admin/Tags";
+import TagManager from "@/components/pages/admin/TagManager";
 
 export const metadata = {
   title: "Tags",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function TagsPage({ searchParams }) {
-  return <Tags searchParams={searchParams} />;
+  return <TagManager searchParams={searchParams} />;
 }

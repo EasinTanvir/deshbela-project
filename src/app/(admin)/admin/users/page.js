@@ -1,4 +1,4 @@
-import Users from "@/components/pages/admin/Users";
+import UserManager from "@/components/pages/admin/UserManager";
 
 export const metadata = {
   title: "Users and roles",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function UsersPage({ searchParams }) {
-  return <Users searchParams={searchParams} />;
+  return <UserManager searchParams={searchParams} />;
 }

@@ -1,4 +1,4 @@
-import BreakingNews from "@/components/pages/admin/BreakingNews";
+import BreakingNewsDesk from "@/components/pages/admin/BreakingNewsDesk";
 
 export const metadata = {
   title: "Breaking news",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function BreakingNewsPage() {
-  return <BreakingNews />;
+  return <BreakingNewsDesk />;
 }

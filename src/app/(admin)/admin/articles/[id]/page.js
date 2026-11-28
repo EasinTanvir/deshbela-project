@@ -1,4 +1,4 @@
-import AdminEditArticle from "@/components/pages/admin/AdminEditArticle";
+import StaffArticleEditor from "@/components/pages/admin/StaffArticleEditor";
 import { getArticleIds } from "@/lib/adminArticleData";
 
 export const metadata = {
@@ -11,5 +11,5 @@ export async function generateStaticParams() {
 }
 
 export default function AdminEditArticlePage({ params }) {
-  return <AdminEditArticle params={params} />;
+  return <StaffArticleEditor params={params} />;
 }

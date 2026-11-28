@@ -1,4 +1,4 @@
-import ReviewQueue from "@/components/pages/admin/ReviewQueue";
+import ReviewQueueList from "@/components/pages/admin/ReviewQueueList";
 
 export const metadata = {
   title: "Review queue",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function ReviewQueuePage({ searchParams }) {
-  return <ReviewQueue searchParams={searchParams} />;
+  return <ReviewQueueList searchParams={searchParams} />;
 }

@@ -1,4 +1,4 @@
-import SiteSettings from "@/components/pages/admin/SiteSettings";
+import SettingsDesk from "@/components/pages/admin/SettingsDesk";
 
 export const metadata = {
   title: "Site settings",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function SiteSettingsPage() {
-  return <SiteSettings />;
+  return <SettingsDesk />;
 }

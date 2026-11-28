@@ -1,4 +1,4 @@
-import AdminNewArticle from "@/components/pages/admin/AdminNewArticle";
+import NewStaffArticleForm from "@/components/pages/admin/NewStaffArticleForm";
 
 export const metadata = {
   title: "New article",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function AdminNewArticlePage() {
-  return <AdminNewArticle />;
+  return <NewStaffArticleForm />;
 }

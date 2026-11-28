@@ -1,4 +1,4 @@
-import AdminArticles from "@/components/pages/admin/AdminArticles";
+import AllArticles from "@/components/pages/admin/AllArticles";
 
 export const metadata = {
   title: "Articles",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function AdminArticlesPage({ searchParams }) {
-  return <AdminArticles searchParams={searchParams} />;
+  return <AllArticles searchParams={searchParams} />;
 }

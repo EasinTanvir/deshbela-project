@@ -1,4 +1,4 @@
-import Messages from "@/components/pages/admin/Messages";
+import MessageInbox from "@/components/pages/admin/MessageInbox";
 
 export const metadata = {
   title: "Messages",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function MessagesPage() {
-  return <Messages />;
+  return <MessageInbox />;
 }

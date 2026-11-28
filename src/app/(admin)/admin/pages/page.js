@@ -1,4 +1,4 @@
-import WebsitePages from "@/components/pages/admin/WebsitePages";
+import PageManager from "@/components/pages/admin/PageManager";
 
 export const metadata = {
   title: "Website pages",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function WebsitePagesPage({ searchParams }) {
-  return <WebsitePages searchParams={searchParams} />;
+  return <PageManager searchParams={searchParams} />;
 }

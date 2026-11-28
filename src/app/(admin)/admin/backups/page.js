@@ -1,4 +1,4 @@
-import Backups from "@/components/pages/admin/Backups";
+import BackupDesk from "@/components/pages/admin/BackupDesk";
 
 export const metadata = {
   title: "Backups",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function BackupsPage({ searchParams }) {
-  return <Backups searchParams={searchParams} />;
+  return <BackupDesk searchParams={searchParams} />;
 }

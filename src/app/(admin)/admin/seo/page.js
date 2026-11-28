@@ -1,4 +1,4 @@
-import SeoSettings from "@/components/pages/admin/SeoSettings";
+import SeoDesk from "@/components/pages/admin/SeoDesk";
 
 export const metadata = {
   title: "SEO settings",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function SeoSettingsPage() {
-  return <SeoSettings />;
+  return <SeoDesk />;
 }

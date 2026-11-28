@@ -1,4 +1,4 @@
-import BannerAds from "@/components/pages/admin/BannerAds";
+import AdManager from "@/components/pages/admin/AdManager";
 
 export const metadata = {
   title: "Banner ads",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function BannerAdsPage({ searchParams }) {
-  return <BannerAds searchParams={searchParams} />;
+  return <AdManager searchParams={searchParams} />;
 }

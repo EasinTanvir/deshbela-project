@@ -1,4 +1,4 @@
-import AdminDashboard from "@/components/pages/admin/AdminDashboard";
+import DashboardOverview from "@/components/pages/admin/DashboardOverview";
 
 export const metadata = {
   title: "Admin dashboard",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function AdminPage() {
-  return <AdminDashboard />;
+  return <DashboardOverview />;
 }

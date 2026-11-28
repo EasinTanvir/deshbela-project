@@ -1,4 +1,4 @@
-import Reporters from "@/components/pages/admin/Reporters";
+import ReporterManager from "@/components/pages/admin/ReporterManager";
 
 export const metadata = {
   title: "Reporters",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function ReportersPage({ searchParams }) {
-  return <Reporters searchParams={searchParams} />;
+  return <ReporterManager searchParams={searchParams} />;
 }
