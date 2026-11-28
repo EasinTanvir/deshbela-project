@@ -1,5 +1,5 @@
 import Link from "next/link";
-import StatusLabel from "@/components/pages/reporter/StatusLabel";
+import StatusLabel from "@/components/common/StatusLabel";
 import { formatDay } from "@/lib/formatDate";
 
 export default function ArticleTable({ articles }) {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ArticleTable from "@/components/pages/reporter/ArticleTable";
-import StatusFilter from "@/components/pages/reporter/StatusFilter";
+import StatusFilter from "@/components/common/StatusFilter";
 import { statusFromSlug } from "@/lib/articleStatus";
 import { requireReporter } from "@/lib/currentUser";
 import { getReporterArticles, getStatusCounts } from "@/lib/reporterData";
@@ -28,7 +28,12 @@ export default async function ArticleList({ searchParams }) {
         </p>
       )}
 
-      <StatusFilter counts={counts} activeSlug={activeStatus ? params.status : null} total={articles.length} />
+      <StatusFilter
+        counts={counts}
+        activeSlug={activeStatus ? params.status : null}
+        total={articles.length}
+        basePath="/reporter/articles"
+      />
 
       {shown.length === 0 ? (
         <div className="border-y border-line py-10 text-center">

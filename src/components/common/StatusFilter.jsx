@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function StatusFilter({ counts, activeSlug, total }) {
+export default function StatusFilter({ counts, activeSlug, total, basePath }) {
   const options = [{ slug: null, label: "All", count: total }, ...counts];
 
   return (
@@ -8,7 +8,7 @@ export default function StatusFilter({ counts, activeSlug, total }) {
       <ul className="flex gap-1 overflow-x-auto border-b border-line">
         {options.map((option) => {
           const isActive = option.slug === activeSlug;
-          const href = option.slug ? `/reporter/articles?status=${option.slug}` : "/reporter/articles";
+          const href = option.slug ? `${basePath}?status=${option.slug}` : basePath;
 
           return (
             <li key={option.label} className="shrink-0">
