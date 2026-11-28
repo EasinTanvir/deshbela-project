@@ -14,15 +14,18 @@ const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
 });
 
-export const metadata = {
-  metadataBase: new URL(getSiteConfig().siteUrl),
-  title: {
-    default: "DESHBELA - Latest News",
-    template: "%s | DESHBELA",
-  },
-  description:
-    "DESHBELA is an online news portal with national, international, politics, economy, sports, technology and entertainment news.",
-};
+export async function generateMetadata() {
+  const site = getSiteConfig();
+
+  return {
+    metadataBase: new URL(site.siteUrl),
+    title: {
+      default: site.seo.siteTitle,
+      template: `%s | ${site.name}`,
+    },
+    description: site.description,
+  };
+}
 
 export default function RootLayout({ children }) {
   return (
