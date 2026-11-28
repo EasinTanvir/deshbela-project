@@ -19,3 +19,7 @@ export function statusFromSlug(slug) {
 export function canReporterEdit(status) {
   return status === "DRAFT" || status === "REJECTED";
 }
+
+export function canStaffEdit(status) {
+  return status === "DRAFT" || status === "SCHEDULED" || status === "PUBLISHED";
+}
