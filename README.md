@@ -161,7 +161,10 @@ sponsored content, memberships, newsletter, push notifications, reports).
 
 Login needs an `AUTH_SECRET` value in `.env.local` when the site runs with `npm start`. Sample accounts use the
 password `password123` (readers: `kamal.hossain@example.com`; reporter: `nusrat.jahan@example.com`; editor: `shahana.parvin@example.com`; admin: `rafiq.islam@example.com`). Until email sending
-is set up, the staff login code is printed in the terminal of `npm run dev`.
+is set up, the staff login code is printed in the terminal of `npm run dev` and shown on the code page.
+
+For testing, `OPEN_PANELS=true` in `.env.local` opens every panel without logging in. `/admin` uses the sample
+administrator, `/reporter` the sample reporter and `/account` the sample reader. Remove it before the site goes live.
 
 ## Users
 
