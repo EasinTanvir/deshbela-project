@@ -30,6 +30,9 @@ Open http://localhost:3000 in the browser.
 ```
 src/
   app/                       routes (each page.js only imports its page component; dynamic routes also list their slugs and metadata)
+    (admin)/admin/           route groups: the folder in brackets is not part of the URL. Sections with several pages
+    (reporter)/reporter/     sit in their own group: (admin), (reporter), (account), (login), (membership), (videos), (gallery)
+    (admin)/admin/layout.js  admin layout: title, breadcrumb and side menu shared by every admin page
   assets/images/news/        sample news photos
   constants/images.js        imports every image and exports it with a label (NEWS_IMAGES)
   components/
