@@ -1,7 +1,7 @@
+import { MAX_TAGS } from "@/constants/articleRules";
 import { nameToSlug } from "@/lib/articleHelpers";
 import { filterValidTagIds, findOwnPhoto, isSlugTaken, isValidCategory } from "@/lib/reporterData";
 
-export const MAX_TAGS = 5;
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function readText(formData, name) {

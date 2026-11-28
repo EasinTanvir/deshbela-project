@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import FormField from "@/components/common/FormField";
-import MediaImage from "@/components/common/MediaImage";
+import PhotoPicker from "@/components/common/PhotoPicker";
+import TagPicker from "@/components/common/TagPicker";
+import { MAX_TAGS } from "@/constants/articleRules";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
 
@@ -89,75 +90,15 @@ export default function ArticleForm({ action, articleId, initialValues, options,
         </p>
       </FormField>
 
-      <fieldset aria-describedby={errors.photoId ? "article-photoId-error" : undefined}>
-        <legend className="mb-1 text-sm font-semibold text-ink">Photo</legend>
-        {options.photos.length === 0 ? (
-          <p className="text-sm text-muted">
-            You have no photos yet.{" "}
-            <Link href="/reporter/media" className="font-semibold text-brand hover:underline">
-              Upload one in My media
-            </Link>
-            .
-          </p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <li>
-              <label className="flex aspect-[4/3] cursor-pointer items-center justify-center border border-line text-sm text-muted has-[:checked]:border-2 has-[:checked]:border-ink">
-                <input type="radio" name="photoId" value="" defaultChecked={!values.photoId} className="sr-only" />
-                No photo
-              </label>
-            </li>
-            {options.photos.map((photo) => (
-              <li key={photo.id}>
-                <label className="block cursor-pointer border border-line p-1 has-[:checked]:border-2 has-[:checked]:border-ink">
-                  <input
-                    type="radio"
-                    name="photoId"
-                    value={photo.id}
-                    defaultChecked={values.photoId === photo.id}
-                    className="sr-only"
-                  />
-                  <span className="relative block aspect-[4/3] bg-surface">
-                    <MediaImage file={photo.file} alt={photo.altText} sizes="200px" />
-                  </span>
-                  <span className="mt-1 block truncate text-xs text-muted">{photo.altText}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        )}
-        {errors.photoId && (
-          <p id="article-photoId-error" className="mt-1 text-sm text-brand">
-            {errors.photoId}
-          </p>
-        )}
-      </fieldset>
+      <PhotoPicker
+        photos={options.photos}
+        selectedId={values.photoId}
+        error={errors.photoId}
+        uploadHref="/reporter/media"
+        uploadLabel="Upload one in My media"
+      />
 
-      <fieldset aria-describedby={errors.tagIds ? "article-tagIds-error" : undefined}>
-        <legend className="mb-1 text-sm font-semibold text-ink">Tags</legend>
-        <p className="mb-2 text-xs text-muted">Choose up to 5 tags that describe the story.</p>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
-          {options.tags.map((tag) => (
-            <li key={tag.id}>
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  name="tagIds"
-                  value={tag.id}
-                  defaultChecked={values.tagIds.includes(tag.id)}
-                  className="h-4 w-4 accent-brand"
-                />
-                {tag.name}
-              </label>
-            </li>
-          ))}
-        </ul>
-        {errors.tagIds && (
-          <p id="article-tagIds-error" className="mt-1 text-sm text-brand">
-            {errors.tagIds}
-          </p>
-        )}
-      </fieldset>
+      <TagPicker tags={options.tags} selectedIds={values.tagIds} error={errors.tagIds} maxTags={MAX_TAGS} />
 
       <FormField id="article-metaTitle" label="Search engine title (optional)" error={errors.metaTitle}>
         <input type="text" {...fieldProps("metaTitle")} />
