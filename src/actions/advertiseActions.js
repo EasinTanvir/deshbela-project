@@ -1,5 +1,7 @@
 "use server";
 
+import { saveAdvertiserInquiry } from "@/lib/messageData";
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[\d\s-]{8,20}$/;
 
@@ -31,5 +33,6 @@ export async function sendAdvertiserInquiry(previousState, formData) {
     return { status: "error", errors, values };
   }
 
+  await saveAdvertiserInquiry(values, new Date().toISOString());
   return { status: "sent", errors: {}, values: {} };
 }

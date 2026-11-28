@@ -1,5 +1,7 @@
 "use server";
 
+import { saveContactMessage } from "@/lib/messageData";
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function readText(formData, name) {
@@ -30,5 +32,6 @@ export async function sendContactMessage(previousState, formData) {
     return { status: "error", errors, values };
   }
 
+  await saveContactMessage(values, new Date().toISOString());
   return { status: "sent", errors: {}, values: {} };
 }
