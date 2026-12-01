@@ -11,7 +11,8 @@ export default function ReporterProfileList({ profiles }) {
           <div className="min-w-0 flex-1">
             <p className="font-serif text-lg font-semibold leading-snug text-ink">{profile.name}</p>
             <p className="text-sm text-muted">
-              {profile.designation} · {profile.publishedCount} published
+              {profile.designation} · {profile.publishedCount} published ·{" "}
+              {profile.payPer100Views > 0 ? `${profile.payPer100Views} taka per 100 views` : "no pay set"}
               {!profile.isStillReporter && " · no longer has the Reporter role"}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-ink">{profile.bio}</p>

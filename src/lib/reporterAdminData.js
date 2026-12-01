@@ -39,12 +39,12 @@ export async function getProfileForAdmin(profileId) {
   return { ...profile, name: user ? user.name : "Unknown" };
 }
 
-export async function saveReporterProfile({ id, userId, designation, bio }) {
+export async function saveReporterProfile({ id, userId, designation, bio, payPer100Views }) {
   const existing = reporterProfiles.find((profile) => profile.id === id);
   if (existing) {
-    Object.assign(existing, { designation, bio });
+    Object.assign(existing, { designation, bio, payPer100Views });
     return;
   }
 
-  reporterProfiles.push({ id: nextId(reporterProfiles, "rep"), userId, designation, bio, photoUrl: null });
+  reporterProfiles.push({ id: nextId(reporterProfiles, "rep"), userId, designation, bio, photoUrl: null, payPer100Views });
 }

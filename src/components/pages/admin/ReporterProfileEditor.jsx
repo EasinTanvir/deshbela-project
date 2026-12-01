@@ -16,6 +16,7 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
       userId: "",
       designation: profile ? profile.designation : "",
       bio: profile ? profile.bio : "",
+      payPer100Views: profile ? String(profile.payPer100Views) : "0",
     },
   });
   const { errors, values } = state;
@@ -75,6 +76,15 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
       <FormField id="reporter-bio" label="Bio" error={errors.bio}>
         <textarea rows={4} {...fieldProps("bio")} />
         <p className="mt-1 text-xs text-muted">Shown on the author page. The reporter can change it later.</p>
+      </FormField>
+
+      <FormField id="reporter-payPer100Views" label="Pay per 100 views (taka)" error={errors.payPer100Views}>
+        <div className="max-w-40">
+          <input type="text" inputMode="decimal" {...fieldProps("payPer100Views")} />
+        </div>
+        <p className="mt-1 text-xs text-muted">
+          The reporter earns this much for every 100 views on their published stories. Leave 0 for no pay.
+        </p>
       </FormField>
 
       <div className="flex items-center gap-4">
