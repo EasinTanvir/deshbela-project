@@ -238,13 +238,15 @@ export async function getPerformance(userId) {
   });
 
   const profile = reporterProfiles.find((item) => item.userId === userId);
-  const payPer100Views = profile ? profile.payPer100Views || 0 : 0;
+  const payAmount = profile ? profile.payAmount || 0 : 0;
+  const payViews = profile ? profile.payViews || 1000 : 1000;
 
   return {
     publishedCount: published.length,
     totalViews,
-    payPer100Views,
-    earnings: Math.round((totalViews / 100) * payPer100Views * 100) / 100,
+    payAmount,
+    payViews,
+    earnings: Math.round((totalViews / payViews) * payAmount * 100) / 100,
     averageViews: published.length > 0 ? Math.round(totalViews / published.length) : 0,
     reviewCount: reviews.length,
     approvedCount: approved,

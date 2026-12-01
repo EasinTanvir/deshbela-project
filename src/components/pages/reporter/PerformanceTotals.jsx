@@ -16,8 +16,8 @@ export default function PerformanceTotals({ performance }) {
       label: "Earnings",
       value: `${performance.earnings.toLocaleString("en-US")} taka`,
       note:
-        performance.payPer100Views > 0
-          ? `${performance.payPer100Views} taka per 100 views`
+        performance.payAmount > 0
+          ? `${performance.payAmount} taka per ${performance.payViews.toLocaleString("en-US")} views`
           : "No pay rate set by the administrator",
     },
   ];

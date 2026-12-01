@@ -17,7 +17,8 @@ export async function submitReporterProfile(previousState, formData) {
     userId: readText(formData, "userId"),
     designation: readText(formData, "designation"),
     bio: readText(formData, "bio"),
-    payPer100Views: readText(formData, "payPer100Views") || "0",
+    payAmount: readText(formData, "payAmount") || "0",
+    payViews: readText(formData, "payViews") || "1000",
   };
 
   const admin = await getCurrentUser("role-admin");
@@ -39,16 +40,20 @@ export async function submitReporterProfile(previousState, formData) {
   if (values.bio.length < 20) errors.bio = "Please write a short bio of at least 20 letters.";
   else if (values.bio.length > 500) errors.bio = "Please keep the bio under 500 letters.";
 
-  const payRate = Number(values.payPer100Views);
-  if (!/^\d+(\.\d{1,2})?$/.test(values.payPer100Views) || payRate > 10000) {
-    errors.payPer100Views = "Please write an amount from 0 to 10000 taka.";
+  const payAmount = Number(values.payAmount);
+  const payViews = Number(values.payViews);
+  if (!/^\d+(\.\d{1,2})?$/.test(values.payAmount) || payAmount > 100000) {
+    errors.payAmount = "Please write an amount from 0 to 100000 taka.";
+  }
+  if (!/^\d+$/.test(values.payViews) || payViews < 1 || payViews > 10000000) {
+    errors.payViews = "Please write a whole number of views, at least 1.";
   }
 
   if (Object.keys(errors).length > 0) {
     return { status: "error", round, errors, values };
   }
 
-  await saveReporterProfile({ id: existing ? existing.id : null, ...values, payPer100Views: payRate });
+  await saveReporterProfile({ id: existing ? existing.id : null, ...values, payAmount, payViews });
   revalidatePath("/", "layout");
   redirect(`/admin/reporters?saved=${existing ? "updated" : "added"}`);
 }

@@ -16,7 +16,8 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
       userId: "",
       designation: profile ? profile.designation : "",
       bio: profile ? profile.bio : "",
-      payPer100Views: profile ? String(profile.payPer100Views) : "0",
+      payAmount: profile ? String(profile.payAmount) : "0",
+      payViews: profile ? String(profile.payViews) : "1000",
     },
   });
   const { errors, values } = state;
@@ -78,14 +79,18 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
         <p className="mt-1 text-xs text-muted">Shown on the author page. The reporter can change it later.</p>
       </FormField>
 
-      <FormField id="reporter-payPer100Views" label="Pay per 100 views (taka)" error={errors.payPer100Views}>
-        <div className="max-w-40">
-          <input type="text" inputMode="decimal" {...fieldProps("payPer100Views")} />
+      <fieldset>
+        <legend className="text-sm font-semibold text-ink">Earning rate</legend>
+        <div className="mt-2 grid max-w-md grid-cols-2 gap-4">
+          <FormField id="reporter-payAmount" label="Amount (taka)" error={errors.payAmount}>
+            <input type="text" inputMode="decimal" {...fieldProps("payAmount")} />
+          </FormField>
+          <FormField id="reporter-payViews" label="For every (views)" error={errors.payViews}>
+            <input type="text" inputMode="numeric" {...fieldProps("payViews")} />
+          </FormField>
         </div>
-        <p className="mt-1 text-xs text-muted">
-          The reporter earns this much for every 100 views on their published stories. Leave 0 for no pay.
-        </p>
-      </FormField>
+        <p className="mt-1 text-xs text-muted">For example 10 taka for every 100 views. Leave the amount at 0 for no pay.</p>
+      </fieldset>
 
       <div className="flex items-center gap-4">
         <button

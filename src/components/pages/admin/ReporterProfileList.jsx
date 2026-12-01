@@ -12,7 +12,9 @@ export default function ReporterProfileList({ profiles }) {
             <p className="font-serif text-lg font-semibold leading-snug text-ink">{profile.name}</p>
             <p className="text-sm text-muted">
               {profile.designation} · {profile.publishedCount} published ·{" "}
-              {profile.payPer100Views > 0 ? `${profile.payPer100Views} taka per 100 views` : "no pay set"}
+              {profile.payAmount > 0
+                ? `${profile.payAmount} taka per ${profile.payViews.toLocaleString("en-US")} views`
+                : "no pay set"}
               {!profile.isStillReporter && " · no longer has the Reporter role"}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-ink">{profile.bio}</p>
