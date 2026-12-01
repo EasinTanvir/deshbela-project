@@ -28,7 +28,7 @@ export default async function Article({ slug }) {
   const [reactions, comments, related, latest, mostRead] = await Promise.all([
     getReactionCounts(article.id),
     getComments(article.id),
-    getRelatedNews(article),
+    getRelatedNews(article, 18),
     getLatestNews(article.id),
     getMostRead(article.id),
   ]);

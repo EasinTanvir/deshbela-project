@@ -1,15 +1,12 @@
 import Link from "next/link";
+import ArticleText from "@/components/pages/article/ArticleText";
 
 export default function ArticleBody({ paragraphs, isMembersOnly }) {
   const visibleParagraphs = isMembersOnly ? paragraphs.slice(0, 1) : paragraphs;
 
   return (
     <div className="mt-6">
-      <div className="space-y-5 text-[17px] leading-8 text-ink">
-        {visibleParagraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
+      <ArticleText paragraphs={visibleParagraphs} />
 
       {isMembersOnly && (
         <div className="mt-6 border-t-2 border-brand bg-article-members-bg p-5">
