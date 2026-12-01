@@ -7,6 +7,7 @@ import ActiveNavLinks from "@/components/layout/ActiveNavLinks";
 import LoginLinks from "@/components/layout/LoginLinks";
 import MobileMenu from "@/components/layout/MobileMenu";
 import NavLinks from "@/components/layout/NavLinks";
+import TranslateButton from "@/components/layout/TranslateButton";
 import { getMainCategories, getSiteConfig } from "@/lib/siteData";
 
 export default function Header() {
@@ -19,9 +20,12 @@ export default function Header() {
         <div className="border-b border-line text-xs text-muted">
           <Container className="flex h-8 items-center justify-between">
             <TodayDate />
-            <Suspense fallback={<LoginLinks />}>
-              <AccountLinks />
-            </Suspense>
+            <div className="flex items-center gap-4">
+              <TranslateButton />
+              <Suspense fallback={<LoginLinks />}>
+                <AccountLinks />
+              </Suspense>
+            </div>
           </Container>
         </div>
 
