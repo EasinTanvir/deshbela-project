@@ -166,7 +166,7 @@ is set up, the staff login code is printed in the terminal of `npm run dev` and 
 For testing, `OPEN_PANELS=true` in `.env.local` opens every panel without logging in. `/admin` uses the sample
 administrator, `/reporter` the sample reporter and `/account` the sample reader. Remove it before the site goes live.
 
-The site is written in English. The বাংলা button in the top bar (`layout/TranslateButton.jsx`, SRS 4.13 automatic
+The site is written in English. The বাংলা button in the top bar (`layout/TranslateButton.jsx`, SRS 4.12 automatic
 content translation) uses Chrome's built-in Translator API, so the page is translated on the reader's own computer
 at no cost. It works in Chrome on a computer; other browsers show a note to use the browser's own Translate option.
 The choice is remembered, and the English button brings the original text back.
