@@ -12,10 +12,18 @@ export default function PerformanceTotals({ performance }) {
     { label: "Total views", value: performance.totalViews.toLocaleString("en-US"), note: "All published stories" },
     { label: "Average views", value: performance.averageViews.toLocaleString("en-US"), note: "Per story" },
     { label: "Approval rate", value: approval.value, note: approval.note },
+    {
+      label: "Earnings",
+      value: `${performance.earnings.toLocaleString("en-US")} taka`,
+      note:
+        performance.payPer100Views > 0
+          ? `${performance.payPer100Views} taka per 100 views`
+          : "No pay rate set by the administrator",
+    },
   ];
 
   return (
-    <dl className="grid grid-cols-2 border-l border-t border-line lg:grid-cols-4">
+    <dl className="grid grid-cols-2 border-l border-t border-line lg:grid-cols-5">
       {totals.map((total) => (
         <div key={total.label} className="border-b border-r border-line px-4 py-4">
           <dt className="text-sm text-muted">{total.label}</dt>

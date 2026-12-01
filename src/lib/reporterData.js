@@ -237,9 +237,14 @@ export async function getPerformance(userId) {
     sectionMap.set(name, current);
   });
 
+  const profile = reporterProfiles.find((item) => item.userId === userId);
+  const payPer100Views = profile ? profile.payPer100Views || 0 : 0;
+
   return {
     publishedCount: published.length,
     totalViews,
+    payPer100Views,
+    earnings: Math.round((totalViews / 100) * payPer100Views * 100) / 100,
     averageViews: published.length > 0 ? Math.round(totalViews / published.length) : 0,
     reviewCount: reviews.length,
     approvedCount: approved,
