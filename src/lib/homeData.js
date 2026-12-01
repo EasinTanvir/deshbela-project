@@ -49,15 +49,15 @@ export async function getTrending(limit = 5) {
     .map(withCategory);
 }
 
-export async function getFeatured(limit = 4) {
-  return getPublished()
-    .filter((article) => article.isFeatured)
-    .sort(newestFirst)
-    .slice(0, limit)
-    .map(withCategory);
+export async function getFeatured(limit = 7, skip = 4) {
+  const published = getPublished().sort(newestFirst);
+  const featured = published.filter((article) => article.isFeatured);
+  const others = published.filter((article) => !article.isBreaking && !article.isFeatured).slice(skip);
+
+  return [...featured, ...others].slice(0, limit).map(withCategory);
 }
 
-export async function getCategorySections(perCategory = 4) {
+export async function getCategorySections(perCategory = 7) {
   const published = getPublished().sort(newestFirst);
 
   return categories
@@ -84,4 +84,8 @@ export async function getLatest(limit = 8) {
 
 export async function getVideos(limit = 4) {
   return [...videos].sort(newestFirst).slice(0, limit);
+}
+
+export async function getMoreNews(skip = 8, limit = 60) {
+  return getPublished().sort(newestFirst).slice(skip, skip + limit).map(withCategory);
 }
