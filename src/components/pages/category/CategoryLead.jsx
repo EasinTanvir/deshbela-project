@@ -1,17 +1,17 @@
-import NewsCard from "@/components/common/NewsCard";
+import OverlayNewsCard from "@/components/common/OverlayNewsCard";
 
 export default function CategoryLead({ leadArticle, sideArticles }) {
   return (
-    <section aria-label="Top news" className="grid gap-6 md:grid-cols-3 md:gap-0">
-      <div className={sideArticles.length > 0 ? "md:col-span-2 md:pr-6" : "md:col-span-3"}>
-        <NewsCard article={leadArticle} variant="large" />
+    <section aria-label="Top news" className="grid gap-4 border border-line bg-surface p-3 lg:grid-cols-12">
+      <div className={sideArticles.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}>
+        <OverlayNewsCard article={leadArticle} size="large" />
       </div>
 
       {sideArticles.length > 0 && (
-        <ul className="divide-y divide-line border-t border-line pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+        <ul className="grid grid-cols-2 gap-4 lg:col-span-5">
           {sideArticles.map((article) => (
-            <li key={article.id} className="py-3 first:pt-0">
-              <NewsCard article={article} variant="text" showSummary />
+            <li key={article.id}>
+              <OverlayNewsCard article={article} />
             </li>
           ))}
         </ul>
