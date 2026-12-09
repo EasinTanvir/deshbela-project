@@ -1,15 +1,8 @@
 import SectionTitle from "@/components/common/SectionTitle";
-import AdminNotice from "@/components/pages/admin/AdminNotice";
 import TagForm from "@/components/pages/admin/TagForm";
 import TagTable from "@/components/pages/admin/TagTable";
 import { requireEditor } from "@/lib/currentUser";
 import { getTag, getTagsWithUse } from "@/lib/taxonomyData";
-
-const notices = {
-  added: "The tag has been added.",
-  updated: "The tag has been saved.",
-  deleted: "The tag has been deleted and removed from its articles.",
-};
 
 export default async function TagManager({ searchParams }) {
   await requireEditor();
@@ -21,8 +14,6 @@ export default async function TagManager({ searchParams }) {
 
   return (
     <div className="space-y-10">
-      <AdminNotice message={notices[params.saved]} />
-
       <section className="max-w-2xl">
         <SectionTitle title={editing ? `Edit ${editing.name}` : "Add a tag"} />
         <TagForm key={editing ? editing.id : "new"} tag={editing} />

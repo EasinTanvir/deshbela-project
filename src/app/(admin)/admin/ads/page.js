@@ -5,6 +5,6 @@ export const metadata = {
   robots: { index: false },
 };
 
-export default function BannerAdsPage({ searchParams }) {
-  return <AdManager searchParams={searchParams} />;
+export default function BannerAdsPage() {
+  return <AdManager />;
 }

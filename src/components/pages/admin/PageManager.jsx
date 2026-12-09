@@ -1,5 +1,4 @@
 import SectionTitle from "@/components/common/SectionTitle";
-import AdminNotice from "@/components/pages/admin/AdminNotice";
 import PageEditor from "@/components/pages/admin/PageEditor";
 import PageList from "@/components/pages/admin/PageList";
 import { requireAdmin } from "@/lib/currentUser";
@@ -15,8 +14,6 @@ export default async function PageManager({ searchParams }) {
 
   return (
     <div className="space-y-10">
-      <AdminNotice message={params.saved === "updated" ? "The page has been saved and is live on the site." : null} />
-
       {editing && (
         <section className="max-w-3xl">
           <SectionTitle title={`Edit ${editing.title}`} />

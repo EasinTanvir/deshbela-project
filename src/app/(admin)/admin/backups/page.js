@@ -5,6 +5,6 @@ export const metadata = {
   robots: { index: false },
 };
 
-export default function BackupsPage({ searchParams }) {
-  return <BackupDesk searchParams={searchParams} />;
+export default function BackupsPage() {
+  return <BackupDesk />;
 }

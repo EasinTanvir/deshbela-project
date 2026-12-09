@@ -1,14 +1,7 @@
 import Link from "next/link";
-import AdminNotice from "@/components/pages/admin/AdminNotice";
 import UserAccessRow from "@/components/pages/admin/UserAccessRow";
 import { requireAdmin } from "@/lib/currentUser";
 import { getRoles, getUsersForAdmin } from "@/lib/userAdminData";
-
-const notices = {
-  updated: "The account has been saved.",
-  own: "You can not change your own role or block your own account.",
-  invalid: "Please choose a role and account status from the lists.",
-};
 
 export default async function UserManager({ searchParams }) {
   const admin = await requireAdmin();
@@ -23,7 +16,6 @@ export default async function UserManager({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      <AdminNotice message={notices[params.saved]} isWarning={params.saved === "own" || params.saved === "invalid"} />
 
       <p className="text-sm text-muted">
         Reporters, editors and administrators must enter a code sent by email when they log in. Blocked users can not

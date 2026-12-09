@@ -1,18 +1,10 @@
 import Link from "next/link";
 import StatusFilter from "@/components/common/StatusFilter";
-import AdminNotice from "@/components/pages/admin/AdminNotice";
 import ArticleFilters from "@/components/pages/admin/ArticleFilters";
 import StaffArticleTable from "@/components/pages/admin/StaffArticleTable";
 import { getAllArticles, getArticleCounts, getArticleFilterOptions } from "@/lib/adminArticleData";
 import { statusFromSlug } from "@/lib/articleStatus";
 import { requireEditor } from "@/lib/currentUser";
-
-const notices = {
-  draft: "The article has been saved as a draft.",
-  now: "The article has been published.",
-  schedule: "The article has been scheduled.",
-  deleted: "The article has been deleted.",
-};
 
 export default async function AllArticles({ searchParams }) {
   await requireEditor();
@@ -20,7 +12,6 @@ export default async function AllArticles({ searchParams }) {
   const activeStatus = statusFromSlug(params.status);
   const categoryId = typeof params.category === "string" ? params.category : "";
   const authorId = typeof params.author === "string" ? params.author : "";
-  const notice = notices[params.saved];
 
   const [articles, counts, options] = await Promise.all([
     getAllArticles(),
@@ -37,7 +28,6 @@ export default async function AllArticles({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      <AdminNotice message={notice} />
 
       <div className="flex justify-end">
         <Link href="/admin/articles/new" className="bg-brand px-5 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark">

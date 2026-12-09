@@ -5,6 +5,6 @@ export const metadata = {
   robots: { index: false },
 };
 
-export default function ReviewQueuePage({ searchParams }) {
-  return <ReviewQueueList searchParams={searchParams} />;
+export default function ReviewQueuePage() {
+  return <ReviewQueueList />;
 }

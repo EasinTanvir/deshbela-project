@@ -1,24 +1,14 @@
 import Link from "next/link";
-import AdminNotice from "@/components/pages/admin/AdminNotice";
 import { requireEditor } from "@/lib/currentUser";
 import { formatDay } from "@/lib/formatDate";
 import { getReviewQueue } from "@/lib/reviewData";
 
-const notices = {
-  now: "The article has been approved and published.",
-  schedule: "The article has been approved and scheduled.",
-  rejected: "The article has been sent back to the reporter with your feedback.",
-};
-
-export default async function ReviewQueueList({ searchParams }) {
+export default async function ReviewQueueList() {
   await requireEditor();
-  const params = await searchParams;
-  const notice = notices[params.done];
   const queue = await getReviewQueue();
 
   return (
     <div className="space-y-6">
-      <AdminNotice message={notice} />
 
       <p className="text-sm text-muted">
         {queue.length === 1 ? "1 article is" : `${queue.length} articles are`} waiting. The one that has waited
