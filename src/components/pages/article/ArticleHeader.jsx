@@ -4,7 +4,7 @@ import PublishedDate from "@/components/common/PublishedDate";
 import BookmarkButton from "@/components/pages/article/BookmarkButton";
 import ShareLinks from "@/components/common/ShareLinks";
 
-export default function ArticleHeader({ article, articleUrl }) {
+export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved }) {
   return (
     <header>
       {article.sponsorName && (
@@ -50,7 +50,7 @@ export default function ArticleHeader({ article, articleUrl }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <ShareLinks url={articleUrl} title={article.title} />
-          <BookmarkButton />
+          <BookmarkButton articleId={article.id} isLoggedIn={isLoggedIn} isSaved={isSaved} />
         </div>
       </div>
     </header>

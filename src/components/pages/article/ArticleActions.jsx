@@ -2,20 +2,63 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import toast from "react-hot-toast";
+import { reactToArticle } from "@/actions/user/reactionActions";
 
-export default function ArticleActions({ reactions }) {
+export default function ArticleActions({ articleId, reactions, isLoggedIn, userReaction }) {
+  const [counts, setCounts] = useState(reactions);
+  const [chosen, setChosen] = useState(userReaction);
+  const [busy, setBusy] = useState(false);
   const [showLoginNote, setShowLoginNote] = useState(false);
+
+  async function handleReact(type) {
+    if (!isLoggedIn) {
+      setShowLoginNote(true);
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("articleId", articleId);
+    formData.append("type", type);
+
+    setBusy(true);
+    try {
+      const result = await reactToArticle(formData);
+      if (result.status === "error") {
+        toast.error(result.message);
+        return;
+      }
+
+      setCounts((current) =>
+        current.map((item) => {
+          let count = item.count;
+          if (item.type === chosen) count -= 1;
+          if (item.type === result.reaction) count += 1;
+          return { ...item, count };
+        }),
+      );
+      setChosen(result.reaction);
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="mt-6 border-y border-line py-4">
       <p className="text-sm font-semibold text-ink">What do you think about this news?</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {reactions.map((reaction) => (
+        {counts.map((reaction) => (
           <button
             key={reaction.type}
             type="button"
-            onClick={() => setShowLoginNote(true)}
-            className="border border-line px-3 py-1.5 text-sm text-ink hover:border-ink"
+            disabled={busy}
+            aria-pressed={chosen === reaction.type}
+            onClick={() => handleReact(reaction.type)}
+            className={`border px-3 py-1.5 text-sm text-ink hover:border-ink disabled:opacity-60 ${
+              chosen === reaction.type ? "border-ink bg-surface font-semibold" : "border-line"
+            }`}
           >
             {reaction.label} <span className="ml-1 text-muted">{reaction.count}</span>
           </button>

@@ -1,22 +1,13 @@
-import Link from "next/link";
 import SectionTitle from "@/components/common/SectionTitle";
+import CommentForm from "@/components/pages/article/CommentForm";
 import CommentItem from "@/components/pages/article/CommentItem";
 
-export default function CommentSection({ comments }) {
+export default function CommentSection({ comments, articleId, isLoggedIn }) {
   return (
     <section id="comments" aria-label="Comments">
       <SectionTitle title={`Comments (${comments.total})`} />
 
-      <div className="border border-line bg-surface p-4 text-sm text-ink">
-        <Link href="/login" className="font-semibold text-brand hover:underline">
-          Log in
-        </Link>{" "}
-        or{" "}
-        <Link href="/register" className="font-semibold text-brand hover:underline">
-          create an account
-        </Link>{" "}
-        to write a comment. Comments are checked before they are shown.
-      </div>
+      <CommentForm articleId={articleId} isLoggedIn={isLoggedIn} />
 
       {comments.threads.length === 0 ? (
         <p className="mt-4 text-sm text-muted">No comments yet.</p>

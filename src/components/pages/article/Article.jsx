@@ -9,6 +9,7 @@ import ArticleImage from "@/components/pages/article/ArticleImage";
 import ArticleSchema from "@/components/pages/article/ArticleSchema";
 import ArticleSidebar from "@/components/pages/article/ArticleSidebar";
 import ArticleTags from "@/components/pages/article/ArticleTags";
+import ViewTracker from "@/components/pages/article/ViewTracker";
 import CommentSection from "@/components/pages/article/CommentSection";
 import RelatedNews from "@/components/pages/article/RelatedNews";
 import {
@@ -19,6 +20,9 @@ import {
   getReactionCounts,
   getRelatedNews,
 } from "@/lib/articleData";
+import { isBookmarked } from "@/lib/accountData";
+import { getCurrentUser } from "@/lib/currentUser";
+import { getUserReaction } from "@/lib/engagementData";
 import { getSiteConfig } from "@/lib/siteData";
 
 export default async function Article({ slug }) {
@@ -33,6 +37,11 @@ export default async function Article({ slug }) {
     getMostRead(article.id),
   ]);
 
+  const user = await getCurrentUser();
+  const [userReaction, saved] = user
+    ? await Promise.all([getUserReaction(user.id, article.id), isBookmarked(user.id, article.id)])
+    : [null, false];
+
   const site = await getSiteConfig();
   const articleUrl = `${site.siteUrl}/news/${article.slug}`;
 
@@ -44,6 +53,7 @@ export default async function Article({ slug }) {
 
   return (
     <>
+      <ViewTracker articleId={article.id} />
       <ArticleSchema article={article} articleUrl={articleUrl} site={site} />
 
       <Container className="mt-6">
@@ -51,11 +61,11 @@ export default async function Article({ slug }) {
 
         <div className="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-0">
           <article className="min-w-0 lg:col-span-8 lg:pr-8">
-            <ArticleHeader article={article} articleUrl={articleUrl} />
+            <ArticleHeader article={article} articleUrl={articleUrl} isLoggedIn={Boolean(user)} isSaved={saved} />
             <ArticleImage image={article.image} caption={article.imageAlt} />
             <ArticleBody paragraphs={article.paragraphs} isMembersOnly={article.isMembersOnly} />
             <ArticleTags tags={article.tags} />
-            <ArticleActions reactions={reactions} />
+            <ArticleActions articleId={article.id} reactions={reactions} isLoggedIn={Boolean(user)} userReaction={userReaction} />
           </article>
 
           <aside className="lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
@@ -70,7 +80,7 @@ export default async function Article({ slug }) {
 
       <Container className="mt-10 lg:grid lg:grid-cols-12">
         <div className="lg:col-span-8 lg:pr-8">
-          <CommentSection comments={comments} />
+          <CommentSection comments={comments} articleId={article.id} isLoggedIn={Boolean(user)} />
         </div>
       </Container>
 
