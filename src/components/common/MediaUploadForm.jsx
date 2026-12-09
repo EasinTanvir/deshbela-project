@@ -22,7 +22,7 @@ export default function MediaUploadForm({ action }) {
     setPending(true);
     try {
       const result = await action(new FormData(form, event.nativeEvent.submitter));
-      setState(result);
+      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
       if (result.status === "error") {
         toast.error(result.message || "Please check the form and try again.");
         return;
