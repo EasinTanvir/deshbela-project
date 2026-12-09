@@ -1,10 +1,5 @@
 import GalleryDetails from "@/components/pages/galleryDetails/GalleryDetails";
-import { getGalleryBySlug, getGallerySlugs } from "@/lib/galleryData";
-
-export async function generateStaticParams() {
-  const slugs = await getGallerySlugs();
-  return slugs.map((slug) => ({ slug }));
-}
+import { getGalleryBySlug } from "@/lib/galleryData";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

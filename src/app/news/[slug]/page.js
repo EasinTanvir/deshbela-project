@@ -1,10 +1,6 @@
 import Article from "@/components/pages/article/Article";
-import { getArticleBySlug, getArticleSlugs } from "@/lib/articleData";
+import { getArticleBySlug } from "@/lib/articleData";
 import { publicImagePath } from "@/lib/imageSource";
-
-export async function generateStaticParams() {
-  return getArticleSlugs();
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

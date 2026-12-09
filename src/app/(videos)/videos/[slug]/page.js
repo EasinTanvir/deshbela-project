@@ -1,10 +1,5 @@
 import VideoDetails from "@/components/pages/videoDetails/VideoDetails";
-import { getVideoBySlug, getVideoSlugs } from "@/lib/videoData";
-
-export async function generateStaticParams() {
-  const slugs = await getVideoSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
+import { getVideoBySlug } from "@/lib/videoData";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

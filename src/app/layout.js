@@ -5,6 +5,8 @@ import Footer from "@/components/layout/Footer";
 import { getSiteConfig } from "@/lib/siteData";
 import "@/styles/globals.css";
 
+export const dynamic = "force-dynamic";
+
 const sourceSans = Source_Sans_3({
   variable: "--font-source-sans",
   subsets: ["latin"],

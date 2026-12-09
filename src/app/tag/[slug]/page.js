@@ -1,9 +1,5 @@
 import Tag from "@/components/pages/tag/Tag";
-import { getTagBySlug, getTagSlugs } from "@/lib/tagData";
-
-export async function generateStaticParams() {
-  return getTagSlugs();
-}
+import { getTagBySlug } from "@/lib/tagData";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

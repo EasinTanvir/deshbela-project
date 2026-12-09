@@ -1,9 +1,5 @@
 import Author from "@/components/pages/author/Author";
-import { getAuthorBySlug, getAuthorSlugs } from "@/lib/authorData";
-
-export async function generateStaticParams() {
-  return getAuthorSlugs();
-}
+import { getAuthorBySlug } from "@/lib/authorData";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

@@ -1,9 +1,5 @@
 import Category from "@/components/pages/category/Category";
-import { getCategoryBySlug, getCategorySlugs } from "@/lib/categoryData";
-
-export async function generateStaticParams() {
-  return getCategorySlugs();
-}
+import { getCategoryBySlug } from "@/lib/categoryData";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
