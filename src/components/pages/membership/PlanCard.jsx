@@ -1,6 +1,35 @@
-import Link from "next/link";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { buyMembership } from "@/actions/user/membershipActions";
 
 export default function PlanCard({ plan, isBestValue }) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function handleChoose() {
+    const formData = new FormData();
+    formData.append("planId", plan.id);
+
+    setPending(true);
+    try {
+      const result = await buyMembership(formData);
+      if (result.status === "error") {
+        toast.error(result.message);
+        if (result.redirectTo) router.push(result.redirectTo);
+        return;
+      }
+      toast.success(result.message);
+      router.push(result.redirectTo);
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <article
       className={`flex flex-col border p-6 ${isBestValue ? "border-2 border-ink" : "border-line"}`}
@@ -14,14 +43,16 @@ export default function PlanCard({ plan, isBestValue }) {
         <span className="ml-1 text-sm text-muted">/ {plan.durationDays} days</span>
       </p>
       <p className="mt-1 text-sm text-muted">About Tk {plan.pricePerMonth} a month</p>
-      <Link
-        href={`/login?plan=${plan.id}`}
-        className={`mt-6 block px-4 py-2.5 text-center text-sm font-semibold ${
+      <button
+        type="button"
+        onClick={handleChoose}
+        disabled={pending}
+        className={`mt-6 block px-4 py-2.5 text-center text-sm font-semibold disabled:opacity-60 ${
           isBestValue ? "bg-brand text-paper hover:bg-brand-dark" : "border border-ink text-ink hover:bg-surface"
         }`}
       >
-        Choose {plan.name}
-      </Link>
+        {pending ? "Please wait..." : `Choose ${plan.name}`}
+      </button>
     </article>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import toast from "react-hot-toast";
+import { subscribeToNewsletter } from "@/actions/common/newsletterActions";
 
 export default function NewsletterForm() {
   const [done, setDone] = useState(false);
@@ -13,7 +15,7 @@ export default function NewsletterForm() {
   }
 
   if (done) {
-    return <p className="text-sm text-ink">Thank you. Please check your email to confirm.</p>;
+    return <p className="text-sm text-ink">Thank you. You are on the newsletter list.</p>;
   }
 
   return (
@@ -30,8 +32,12 @@ export default function NewsletterForm() {
         className="min-w-0 flex-1 border border-line bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
       />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      <button type="submit" className="bg-brand px-4 py-2 text-sm font-semibold text-paper hover:bg-brand-dark">
-        Subscribe
+      <button
+        type="submit"
+        disabled={pending}
+        className="bg-brand px-4 py-2 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
+      >
+        {pending ? "Sending..." : "Subscribe"}
       </button>
     </form>
   );
