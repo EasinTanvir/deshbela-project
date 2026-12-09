@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import FormField from "@/components/common/FormField";
 import PhotoPicker from "@/components/common/PhotoPicker";
 import TagPicker from "@/components/common/TagPicker";
@@ -9,12 +11,33 @@ import { MAX_TAGS } from "@/constants/articleRules";
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
 
 export default function ArticleForm({ action, articleId, initialValues, options, draftLabel = "Save as draft" }) {
-  const [state, formAction, pending] = useActionState(action, {
+  const router = useRouter();
+  const [state, setState] = useState({
     status: "idle",
-    round: 0,
     errors: {},
     values: initialValues,
   });
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const result = await action(new FormData(event.currentTarget, event.nativeEvent.submitter));
+      setState(result);
+      if (result.status === "error") {
+        toast.error(result.message || "Please check the form and try again.");
+        return;
+      }
+      toast.success(result.message || "Saved.");
+      if (result.redirectTo) router.push(result.redirectTo);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
   const { errors, values } = state;
 
   function fieldProps(field) {
@@ -29,7 +52,7 @@ export default function ArticleForm({ action, articleId, initialValues, options,
   }
 
   return (
-    <form key={state.round} action={formAction} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {articleId && <input type="hidden" name="articleId" value={articleId} />}
 
       {Object.keys(errors).length > 0 && (

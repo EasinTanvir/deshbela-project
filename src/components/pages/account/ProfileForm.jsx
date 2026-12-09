@@ -1,17 +1,41 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { updateProfile } from "@/actions/user/profileActions";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
 
 export default function ProfileForm({ name, email }) {
-  const [state, formAction, pending] = useActionState(updateProfile, {
+  const router = useRouter();
+  const [state, setState] = useState({
     status: "idle",
     errors: {},
     values: { name, email },
   });
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const result = await updateProfile(new FormData(event.currentTarget, event.nativeEvent.submitter));
+      setState(result);
+      if (result.status === "error") {
+        toast.error(result.message || "Please check the form and try again.");
+        return;
+      }
+      toast.success(result.message || "Saved.");
+      if (result.redirectTo) router.push(result.redirectTo);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
   const { errors, values } = state;
 
   function fieldProps(field) {
@@ -26,7 +50,7 @@ export default function ProfileForm({ name, email }) {
   }
 
   return (
-    <form action={formAction} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {state.status === "saved" && (
         <p role="status" className="border border-line bg-surface px-3 py-2 text-sm text-ink">
           Your details have been saved.

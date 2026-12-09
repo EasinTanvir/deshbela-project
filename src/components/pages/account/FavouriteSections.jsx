@@ -1,13 +1,37 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { saveFavouriteCategories } from "@/actions/user/favouriteSectionActions";
 
 export default function FavouriteSections({ categories, selectedIds }) {
-  const [state, formAction, pending] = useActionState(saveFavouriteCategories, { status: "idle", message: "" });
+  const router = useRouter();
+  const [state, setState] = useState({ status: "idle", message: "" });
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const result = await saveFavouriteCategories(new FormData(event.currentTarget, event.nativeEvent.submitter));
+      setState(result);
+      if (result.status === "error") {
+        toast.error(result.message || "Please check the form and try again.");
+        return;
+      }
+      toast.success(result.message || "Saved.");
+      if (result.redirectTo) router.push(result.redirectTo);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <form action={formAction} className="border border-line p-4">
+    <form onSubmit={handleSubmit} className="border border-line p-4">
       <fieldset>
         <legend className="font-semibold text-ink">Choose the sections you like</legend>
         <div className="mt-3 flex flex-wrap gap-2">

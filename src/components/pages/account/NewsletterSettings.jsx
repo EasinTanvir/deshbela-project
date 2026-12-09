@@ -1,17 +1,41 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { saveNotificationSettings } from "@/actions/user/notificationActions";
 
 export default function NewsletterSettings({ email, isSubscribed }) {
-  const [state, formAction, pending] = useActionState(saveNotificationSettings, {
+  const router = useRouter();
+  const [state, setState] = useState({
     status: "idle",
     newsletter: isSubscribed,
     message: "",
   });
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const result = await saveNotificationSettings(new FormData(event.currentTarget, event.nativeEvent.submitter));
+      setState(result);
+      if (result.status === "error") {
+        toast.error(result.message || "Please check the form and try again.");
+        return;
+      }
+      toast.success(result.message || "Saved.");
+      if (result.redirectTo) router.push(result.redirectTo);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {state.message && (
         <p
           role={state.status === "error" ? "alert" : "status"}

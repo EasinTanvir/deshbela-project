@@ -1,19 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { submitTag } from "@/actions/admin/tagActions";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
 
 export default function TagForm({ tag }) {
-  const [state, formAction, pending] = useActionState(submitTag, {
+  const router = useRouter();
+  const [state, setState] = useState({
     status: "idle",
-    round: 0,
     errors: {},
     values: { name: tag ? tag.name : "", slug: tag ? tag.slug : "" },
   });
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const result = await submitTag(new FormData(event.currentTarget, event.nativeEvent.submitter));
+      setState(result);
+      if (result.status === "error") {
+        toast.error(result.message || "Please check the form and try again.");
+        return;
+      }
+      toast.success(result.message || "Saved.");
+      if (result.redirectTo) router.push(result.redirectTo);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
   const { errors, values } = state;
 
   function fieldProps(field) {
@@ -28,7 +51,7 @@ export default function TagForm({ tag }) {
   }
 
   return (
-    <form key={state.round} action={formAction} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {tag && <input type="hidden" name="tagId" value={tag.id} />}
 
       {errors.form && (

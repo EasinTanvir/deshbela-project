@@ -1,17 +1,42 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
 
 export default function MediaUploadForm({ action }) {
-  const [state, formAction, pending] = useActionState(action, {
+  const router = useRouter();
+  const [state, setState] = useState({
     status: "idle",
-    round: 0,
     errors: {},
     values: { altText: "", caption: "" },
   });
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setPending(true);
+    try {
+      const result = await action(new FormData(form, event.nativeEvent.submitter));
+      setState(result);
+      if (result.status === "error") {
+        toast.error(result.message || "Please check the form and try again.");
+        return;
+      }
+      toast.success(result.message || "Saved.");
+      form.reset();
+      if (result.redirectTo) router.push(result.redirectTo);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
   const { errors, values } = state;
 
   function fieldProps(field) {
@@ -25,7 +50,7 @@ export default function MediaUploadForm({ action }) {
   }
 
   return (
-    <form key={state.round} action={formAction} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {state.status === "saved" && (
         <p role="status" className="border border-line bg-surface px-3 py-2 text-sm text-ink">
           The photo has been uploaded. It can now be used in articles.

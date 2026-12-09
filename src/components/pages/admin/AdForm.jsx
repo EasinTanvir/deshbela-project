@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { createAdvertisement } from "@/actions/admin/adActions";
 import FormField from "@/components/common/FormField";
 
@@ -17,12 +19,33 @@ const emptyAd = {
 };
 
 export default function AdForm({ placements }) {
-  const [state, formAction, pending] = useActionState(createAdvertisement, {
+  const router = useRouter();
+  const [state, setState] = useState({
     status: "idle",
-    round: 0,
     errors: {},
     values: emptyAd,
   });
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const result = await createAdvertisement(new FormData(event.currentTarget, event.nativeEvent.submitter));
+      setState(result);
+      if (result.status === "error") {
+        toast.error(result.message || "Please check the form and try again.");
+        return;
+      }
+      toast.success(result.message || "Saved.");
+      if (result.redirectTo) router.push(result.redirectTo);
+      router.refresh();
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
   const { errors, values } = state;
   const [type, setType] = useState(values.type);
 
@@ -38,7 +61,7 @@ export default function AdForm({ placements }) {
   }
 
   return (
-    <form key={state.round} action={formAction} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {Object.keys(errors).length > 0 && (
         <p role="alert" className="border border-brand px-3 py-2 text-sm text-brand">
           {errors.form || "Please fix the marked fields below."}
