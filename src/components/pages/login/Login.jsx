@@ -6,7 +6,7 @@ export default function Login() {
   return (
     <AuthCard
       title="Log in"
-      intro="Readers and staff log in here. Staff accounts also need a code sent by email."
+      intro="Readers and staff log in here."
       footer={
         <>
           New to DESHBELA?{" "}

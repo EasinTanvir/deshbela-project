@@ -4,6 +4,7 @@ export const ADMIN_LINKS = [
   { label: "New article", href: "/admin/articles/new" },
   { label: "Review queue", href: "/admin/reviews", childTitle: "Review article" },
   { label: "Breaking news", href: "/admin/breaking-news" },
+  { label: "Comments", href: "/admin/comments" },
   { label: "Categories", href: "/admin/categories", adminOnly: true },
   { label: "Tags", href: "/admin/tags" },
   { label: "Media library", href: "/admin/media" },
