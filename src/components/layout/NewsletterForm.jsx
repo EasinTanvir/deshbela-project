@@ -6,12 +6,24 @@ import { subscribeToNewsletter } from "@/actions/common/newsletterActions";
 
 export default function NewsletterForm() {
   const [done, setDone] = useState(false);
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget, event.nativeEvent.submitter);
-    if (form.get("website")) return;
-    setDone(true);
+    setPending(true);
+    try {
+      const result = await subscribeToNewsletter(new FormData(event.currentTarget));
+      if (result.status === "error") {
+        toast.error(result.message);
+        return;
+      }
+      toast.success(result.message);
+      setDone(true);
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setPending(false);
+    }
   }
 
   if (done) {
