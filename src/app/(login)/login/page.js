@@ -6,6 +6,7 @@ export const metadata = {
   alternates: { canonical: "/login" },
 };
 
-export default function LoginPage() {
-  return <Login />;
+export default async function LoginPage({ searchParams }) {
+  const { from } = await searchParams;
+  return <Login from={typeof from === "string" ? from : ""} />;
 }

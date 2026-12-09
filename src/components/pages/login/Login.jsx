@@ -2,7 +2,7 @@ import Link from "next/link";
 import AuthCard from "@/components/common/AuthCard";
 import LoginForm from "@/components/pages/login/LoginForm";
 
-export default function Login() {
+export default function Login({ from }) {
   return (
     <AuthCard
       title="Log in"
@@ -16,7 +16,7 @@ export default function Login() {
         </>
       }
     >
-      <LoginForm />
+      <LoginForm from={from} />
     </AuthCard>
   );
 }

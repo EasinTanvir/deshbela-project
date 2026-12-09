@@ -10,7 +10,7 @@ const initialState = { status: "idle", errors: {}, values: {} };
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
 
-export default function LoginForm() {
+export default function LoginForm({ from }) {
   const router = useRouter();
   const [state, setState] = useState(initialState);
   const [pending, setPending] = useState(false);
@@ -49,6 +49,7 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <input type="hidden" name="from" value={from} />
       {errors.form && (
         <p role="alert" className="border border-brand px-3 py-2 text-sm text-brand">
           {errors.form}

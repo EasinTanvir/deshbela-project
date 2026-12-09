@@ -41,5 +41,14 @@ export async function logIn(formData) {
     throw error;
   }
 
-  return { status: "success", message: `Welcome back, ${user.name.split(" ")[0]}.`, redirectTo: homePathFor(user), errors: {}, values };
+  const from = readText(formData, "from");
+  const goesBack = from.startsWith("/") && !from.startsWith("//");
+
+  return {
+    status: "success",
+    message: `Welcome back, ${user.name.split(" ")[0]}.`,
+    redirectTo: goesBack ? from : homePathFor(user),
+    errors: {},
+    values,
+  };
 }
