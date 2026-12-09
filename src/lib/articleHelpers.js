@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray, or } from "drizzle-orm";
+import { and, desc, eq, inArray, lte, or, sql } from "drizzle-orm";
+import { cache } from "react";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { resolveImage } from "@/lib/imageValue";
@@ -21,7 +22,16 @@ export async function queryArticles({ where, orderBy = [desc(articles.publishedA
   return (await query).map(toArticle);
 }
 
-export function queryPublished({ where, ...options } = {}) {
+const publishDueArticles = cache(async () => {
+  const now = new Date().toISOString();
+  await db
+    .update(articles)
+    .set({ status: "PUBLISHED", publishedAt: sql`${articles.scheduledAt}`, scheduledAt: null })
+    .where(and(eq(articles.status, "SCHEDULED"), lte(articles.scheduledAt, now)));
+});
+
+export async function queryPublished({ where, ...options } = {}) {
+  await publishDueArticles();
   const published = eq(articles.status, "PUBLISHED");
   return queryArticles({ where: where ? and(published, where) : published, ...options });
 }
