@@ -1,4 +1,4 @@
-import { desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { adPlacements, advertisements } from "@/db/schema";
 import { resolveImage, storeImage } from "@/lib/imageValue";
@@ -38,4 +38,24 @@ export async function setAdvertisementStatus(adId, status) {
 
 export async function deleteAdvertisement(adId) {
   await db.delete(advertisements).where(eq(advertisements.id, adId));
+}
+
+export async function getActiveAd(placementIds) {
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = await db
+    .select()
+    .from(advertisements)
+    .where(
+      and(
+        inArray(advertisements.placement, placementIds),
+        eq(advertisements.status, "ACTIVE"),
+        eq(advertisements.type, "IMAGE"),
+        lte(advertisements.startDate, today),
+        gte(advertisements.endDate, today),
+      ),
+    )
+    .orderBy(desc(advertisements.startDate))
+    .limit(1);
+
+  return rows[0] ? { ...rows[0], imageUrl: resolveImage(rows[0].imageUrl) } : null;
 }
