@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
+import { auth } from "@/auth";
 import { findUserById } from "@/lib/authData";
-import { getSessionUserId } from "@/lib/session";
 
 export function isAdmin(user) {
   return user.roleId === "role-admin";
@@ -16,42 +16,30 @@ export function homePathFor(user) {
   return "/account";
 }
 
-const TEST_USERS = {
-  "role-reader": "user-9",
-  "role-reporter": "user-2",
-  "role-admin": "user-14",
-};
+export async function getCurrentUser() {
+  const session = await auth();
+  if (!session?.user?.id) return null;
 
-function panelsAreOpen() {
-  return process.env.OPEN_PANELS === "true";
-}
-
-export async function getCurrentUser(testRole) {
-  const userId = await getSessionUserId();
-  if (!userId) {
-    return testRole && panelsAreOpen() ? findUserById(TEST_USERS[testRole]) : null;
-  }
-
-  const user = await findUserById(userId);
+  const user = await findUserById(session.user.id);
   if (!user || user.status !== "ACTIVE") return null;
 
   return user;
 }
 
-export async function requireUser(testRole = "role-reader") {
-  const user = await getCurrentUser(testRole);
+export async function requireUser() {
+  const user = await getCurrentUser();
   if (!user) redirect("/login");
   return user;
 }
 
 export async function requireReporter() {
-  const user = await requireUser("role-reporter");
+  const user = await requireUser();
   if (user.roleId !== "role-reporter") redirect("/account");
   return user;
 }
 
 export async function requireEditor() {
-  const user = await requireUser("role-admin");
+  const user = await requireUser();
   if (!isEditorOrAdmin(user)) redirect("/account");
   return user;
 }
