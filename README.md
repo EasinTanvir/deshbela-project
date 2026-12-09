@@ -14,14 +14,21 @@ No feature is added that the SRS does not ask for. Section numbers such as 4.1 b
 
 - Next.js 16 (App Router) with React 19
 - Tailwind CSS 4
-- Prisma with MongoDB (planned)
+- Neon PostgreSQL with Drizzle ORM
+- Auth.js (next-auth v5) credentials login with JWT sessions
+- Axios for HTTP calls and react-hot-toast for messages
 
 ## Getting started
 
 ```bash
 npm install
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
+
+Put `DATABASE_URL` (the Neon connection string) in `.env`, and `AUTH_SECRET` in `.env.local`.
+`db:migrate` creates the tables and `db:seed` loads the sample stories, users and settings.
 
 Open http://localhost:3000 in the browser.
 
@@ -61,7 +68,7 @@ src/
     common/                  reusable parts: NewsCard, SectionTitle, CategoryBadge, AdSlot, Breadcrumb, RankedNewsList, TagList, PageBody, ContactDetails ...
     layout/                  Header, NavLinks, Footer, MobileMenu, NewsletterForm
   actions/                   server actions, one file per form (contact, advertise, register, login, verify, logout, profile, password, bookmark, notification, feed, article, media, reporterProfile, adminArticle, review, breakingNews, category, tag, libraryMedia, user, reporterAdmin, ad, message, page, seo, settings, backup)
-  data/                      sample data (until the database is ready)
+  db/                        Drizzle schema and database client
   lib/                       data functions (homeData.js, articleData.js, categoryData.js, tagData.js, searchData.js, authorData.js, notFoundData.js, pageData.js, siteData.js, advertiseData.js, videoData.js, liveData.js, galleryData.js, membershipData.js, podcastData.js, accountData.js, reporterData.js, adminArticleData.js, reviewData.js, breakingNewsData.js, taxonomyData.js, mediaLibraryData.js, userAdminData.js, reporterAdminData.js, adData.js, messageData.js, pageAdminData.js, siteSettingsData.js, backupData.js, adminDashboardData.js) and helpers
   styles/
     globals.css              main stylesheet
@@ -143,28 +150,30 @@ The full set of conventions is in `CLAUDE.md`.
 | `/admin/backups` | Backups (SRS 4.10) | Backup history (`BackupLog`) and a Back up now button |
 | `/admin/settings` | Site settings (SRS 4.6, 4.7, 4.11) | Site name, tagline, logo, social media links, Google AdSense publisher ID and Google Analytics ID |
 
-Login now starts a session: a signed cookie (`lib/session.js`) that lasts 7 days. The header shows the reader's
-name and a Log out button. Account pages send visitors who are not logged in to `/login`. Changes made on the
-account pages are kept in memory until the server restarts; they will be saved in the database with Prisma.
+Data lives in Neon PostgreSQL. The tables are in `src/db/schema/` (Drizzle) and the migrations are in `drizzle/`.
+`src/lib/*Data.js` are the only files that run queries. Sample data for the seed script is in `scripts/seed-data/`;
+`npm run db:seed` clears the tables and loads it again.
 
-Reporters land on `/reporter` after the login code. Only the Reporter role can open these pages; other users are
-sent to `/account`. New articles, uploaded photos and profile changes are kept in memory until Prisma is added.
-Uploaded photos are kept as data URLs for now; they will move to file storage later.
+Login uses Auth.js (`src/auth.js`) with the credentials provider and a 7 day JWT session. `src/proxy.js` sends
+visitors who are not logged in away from `/admin`, `/reporter` and `/account`, and every page and action checks
+the role again on the server. Email verification and the staff login code are switched off for now.
+
+Server actions are split by who uses them: `src/actions/user/`, `src/actions/reporter/`, `src/actions/admin/` and
+`src/actions/common/` (login, register, contact, newsletter). Actions never redirect. They return
+`{ status, message, errors, redirectTo }` and the component shows a toast. Forms keep their loading and error state
+in `useState` and call the action directly. HTTP calls use the shared Axios client in `src/lib/http/apiClient.js`
+(article views go to `/api/articles/[id]/views`).
+
+Sample accounts use the password `password123` (readers: `kamal.hossain@example.com`; reporter:
+`nusrat.jahan@example.com`; editor: `shahana.parvin@example.com`; admin: `rafiq.islam@example.com`).
+
+Reporters land on `/reporter` after login. Only the Reporter role can open these pages; other users are
+sent to `/account`. Uploaded photos are kept as data URLs in the database for now; they will move to file storage later.
 
 Editors and administrators land on `/admin`. Editors see the content pages (dashboard, articles, reviews,
-breaking news, tags, media); administrators also see categories, users, reporters, ads, messages, website pages,
-SEO, backups and settings. Every admin action checks the role again on the server. Changes are kept in memory
-until Prisma is added. The contact and advertise forms now save their messages, so they show up in Messages.
-
-Next: the Should pages of the admin panel (comments, videos, live, galleries, reporter performance, ad statistics,
-sponsored content, memberships, newsletter, push notifications, reports).
-
-Login needs an `AUTH_SECRET` value in `.env.local` when the site runs with `npm start`. Sample accounts use the
-password `password123` (readers: `kamal.hossain@example.com`; reporter: `nusrat.jahan@example.com`; editor: `shahana.parvin@example.com`; admin: `rafiq.islam@example.com`). Until email sending
-is set up, the staff login code is printed in the terminal of `npm run dev` and shown on the code page.
-
-For testing, `OPEN_PANELS=true` in `.env.local` opens every panel without logging in. `/admin` uses the sample
-administrator, `/reporter` the sample reporter and `/account` the sample reader. Remove it before the site goes live.
+breaking news, comments, tags, media); administrators also see categories, users, reporters, ads, messages, website
+pages, SEO, backups and settings. Readers can react, save articles and comment (comments wait for an editor).
+Membership uses a sandbox payment: choosing a plan creates the membership and a payment record without a real gateway.
 
 The site is written in English. The বাংলা button in the top bar (`layout/TranslateButton.jsx`, SRS 4.12 automatic
 content translation) uses Chrome's built-in Translator API, so the page is translated on the reader's own computer
