@@ -1,5 +1,6 @@
-import adPlacements from "@/data/adPlacements";
+import { db } from "@/db";
+import { adPlacements } from "@/db/schema";
 
 export async function getAdPlacements() {
-  return adPlacements;
+  return db.select().from(adPlacements).orderBy(adPlacements.id);
 }

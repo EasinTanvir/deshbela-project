@@ -1,13 +1,9 @@
 "use server";
 
-import { randomInt } from "node:crypto";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { AuthError } from "next-auth";
+import { signIn } from "@/auth";
 import { findUserByEmail } from "@/lib/authData";
 import { homePathFor } from "@/lib/currentUser";
-import { DEV_CODE_COOKIE, LOGIN_CODE_COOKIE, LOGIN_CODE_MINUTES, packLoginCode } from "@/lib/loginCode";
-import { hashPassword, verifyPassword } from "@/lib/passwords";
-import { createSession } from "@/lib/session";
 
 const WRONG_LOGIN = "The email or password is not correct.";
 
@@ -16,7 +12,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function logIn(previousState, formData) {
+export async function logIn(formData) {
   const values = { email: readText(formData, "email") };
   const password = typeof formData.get("password") === "string" ? formData.get("password") : "";
 
@@ -32,38 +28,18 @@ export async function logIn(previousState, formData) {
   }
 
   const user = await findUserByEmail(values.email);
-  if (!user || !verifyPassword(password, user.passwordHash)) {
-    return { status: "error", errors: { form: WRONG_LOGIN }, values };
-  }
-
-  if (user.status !== "ACTIVE") {
+  if (user && user.status !== "ACTIVE") {
     return { status: "error", errors: { form: "This account is blocked. Please contact us." }, values };
   }
 
-  if (user.twoFactorEnabled) {
-    const code = String(randomInt(100000, 1000000));
-    const cookieStore = await cookies();
-    cookieStore.set(LOGIN_CODE_COOKIE, packLoginCode(user.id, hashPassword(code)), {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: LOGIN_CODE_MINUTES * 60,
-      path: "/login",
-    });
-
-    if (process.env.NODE_ENV !== "production") {
-      console.log(`Login code for ${user.email}: ${code}`);
-      cookieStore.set(DEV_CODE_COOKIE, code, {
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: LOGIN_CODE_MINUTES * 60,
-        path: "/login",
-      });
+  try {
+    await signIn("credentials", { email: values.email, password, redirect: false });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return { status: "error", errors: { form: WRONG_LOGIN }, values };
     }
-
-    redirect("/login/verify");
+    throw error;
   }
 
-  await createSession(user.id);
-  redirect(homePathFor(user));
+  return { status: "success", message: `Welcome back, ${user.name.split(" ")[0]}.`, redirectTo: homePathFor(user), errors: {}, values };
 }

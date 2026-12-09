@@ -1,26 +1,25 @@
-import advertiserInquiries from "@/data/advertiserInquiries";
-import contactMessages from "@/data/contactMessages";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { advertiserInquiries, contactMessages } from "@/db/schema";
 import nextId from "@/lib/nextId";
 
-function newestFirst(a, b) {
-  return new Date(b.createdAt) - new Date(a.createdAt);
-}
-
 export async function getContactMessages() {
-  return [...contactMessages].sort(newestFirst);
+  return db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt));
 }
 
 export async function getAdvertiserInquiries() {
-  return [...advertiserInquiries].sort(newestFirst);
+  return db.select().from(advertiserInquiries).orderBy(desc(advertiserInquiries.createdAt));
 }
 
 export async function saveContactMessage({ name, email, subject, message }, now) {
-  contactMessages.push({ id: nextId(contactMessages, "msg"), name, email, subject, message, createdAt: now });
+  await db
+    .insert(contactMessages)
+    .values({ id: await nextId(contactMessages, "msg"), name, email, subject, message, createdAt: now });
 }
 
 export async function saveAdvertiserInquiry({ name, email, phone, message }, now) {
-  advertiserInquiries.push({
-    id: nextId(advertiserInquiries, "inq"),
+  await db.insert(advertiserInquiries).values({
+    id: await nextId(advertiserInquiries, "inq"),
     name,
     email,
     phone,
@@ -31,11 +30,9 @@ export async function saveAdvertiserInquiry({ name, email, phone, message }, now
 }
 
 export async function markInquiryReplied(inquiryId) {
-  const inquiry = advertiserInquiries.find((item) => item.id === inquiryId);
-  if (inquiry) inquiry.status = "REPLIED";
+  await db.update(advertiserInquiries).set({ status: "REPLIED" }).where(eq(advertiserInquiries.id, inquiryId));
 }
 
 export async function deleteContactMessage(messageId) {
-  const index = contactMessages.findIndex((item) => item.id === messageId);
-  if (index !== -1) contactMessages.splice(index, 1);
+  await db.delete(contactMessages).where(eq(contactMessages.id, messageId));
 }

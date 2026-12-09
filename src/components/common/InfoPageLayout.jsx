@@ -6,8 +6,8 @@ import SiteInfoLinks from "@/components/common/SiteInfoLinks";
 import { formatDay } from "@/lib/formatDate";
 import { getSiteConfig } from "@/lib/siteData";
 
-export default function InfoPageLayout({ page, href, showUpdated = false, children }) {
-  const site = getSiteConfig();
+export default async function InfoPageLayout({ page, href, showUpdated = false, children }) {
+  const site = await getSiteConfig();
 
   return (
     <Container className="mt-6">

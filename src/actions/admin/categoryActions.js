@@ -25,8 +25,7 @@ async function isAllowed() {
   return Boolean(user && isAdmin(user));
 }
 
-export async function submitCategory(previousState, formData) {
-  const round = previousState.round + 1;
+export async function submitCategory(formData) {
   const id = readText(formData, "categoryId");
   const name = readText(formData, "name");
   const values = {
@@ -36,7 +35,7 @@ export async function submitCategory(previousState, formData) {
   };
 
   if (!(await isAllowed())) {
-    return { status: "error", round, errors: { form: "Only an administrator can change sections." }, values };
+    return { status: "error", errors: { form: "Only an administrator can change sections." }, values };
   }
 
   const existing = id ? await getCategory(id) : null;
@@ -57,18 +56,19 @@ export async function submitCategory(previousState, formData) {
   }
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   await saveCategory({ id: existing ? existing.id : null, ...values });
   revalidatePath("/", "layout");
-  redirect(`/admin/categories?saved=${existing ? "updated" : "added"}`);
+  return { status: "success", message: existing ? "Section updated." : "Section added.", redirectTo: "/admin/categories" };
 }
 
 export async function removeCategory(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   const removed = await deleteCategory(readText(formData, "categoryId"));
   revalidatePath("/", "layout");
-  redirect(`/admin/categories?saved=${removed ? "deleted" : "in-use"}`);
+  if (!removed) return { status: "error", message: "This section still has news or sub-sections, so it can not be deleted." };
+  return { status: "success", message: "Section deleted.", redirectTo: "/admin/categories" };
 }

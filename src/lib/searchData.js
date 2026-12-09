@@ -1,25 +1,13 @@
-import articleAuthors from "@/data/articleAuthors";
-import articleTags from "@/data/articleTags";
-import categories from "@/data/categories";
-import tags from "@/data/tags";
-import users from "@/data/users";
-import { getCategoryWithChildrenIds, getPublished, newestFirst, withCategory } from "@/lib/articleHelpers";
+import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { articleAuthors, articles, articleTags, categories, tags, users } from "@/db/schema";
+import { getCategoryWithChildrenIds, queryPublished } from "@/lib/articleHelpers";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function firstValue(value) {
   const text = Array.isArray(value) ? value[0] : value;
   return typeof text === "string" ? text.trim() : "";
-}
-
-function getTagNames(articleId) {
-  return articleTags
-    .filter((link) => link.articleId === articleId)
-    .map((link) => tags.find((tag) => tag.id === link.tagId).name);
-}
-
-function getSearchText(article) {
-  return [article.title, article.metaDescription, article.body, ...getTagNames(article.id)].join(" ").toLowerCase();
 }
 
 export function readSearchFilters(searchParams) {
@@ -40,50 +28,59 @@ export function hasSearchFilters(filters) {
 }
 
 export async function getSearchOptions() {
-  const mainCategories = categories.filter((category) => category.parentId === null);
+  const allCategories = await db.select().from(categories).orderBy(asc(categories.id));
+  const mainCategories = allCategories.filter((category) => category.parentId === null);
 
   const categoryOptions = mainCategories.flatMap((main) => [
     { value: main.slug, label: main.name },
-    ...categories
+    ...allCategories
       .filter((category) => category.parentId === main.id)
       .map((sub) => ({ value: sub.slug, label: `${main.name} / ${sub.name}` })),
   ]);
 
-  const authorIds = [...new Set(articleAuthors.map((link) => link.userId))];
-  const authorOptions = users
-    .filter((user) => authorIds.includes(user.id))
-    .map((user) => ({ value: user.id, label: user.name }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+  const authorRows = await db
+    .selectDistinct({ id: users.id, name: users.name })
+    .from(articleAuthors)
+    .innerJoin(users, eq(users.id, articleAuthors.userId))
+    .orderBy(asc(users.name));
+  const authorOptions = authorRows.map((user) => ({ value: user.id, label: user.name }));
 
   return { categoryOptions, authorOptions };
 }
 
+const searchableText = sql`concat_ws(' ', ${articles.title}, ${articles.metaDescription}, ${articles.body}, (select string_agg(${tags.name}, ' ') from ${articleTags} inner join ${tags} on ${tags.id} = ${articleTags.tagId} where ${articleTags.articleId} = ${articles.id}))`;
+
+function dhakaDay() {
+  return sql`((${articles.publishedAt} at time zone 'Asia/Dhaka')::date)`;
+}
+
 export async function searchNews(filters) {
-  const wordPatterns = filters.q
-    .toLowerCase()
+  const conditions = [];
+
+  filters.q
     .split(/\s+/)
     .filter(Boolean)
-    .map((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+    .forEach((word) => {
+      const pattern = `\\m${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`;
+      conditions.push(sql`${searchableText} ~* ${pattern}`);
+    });
 
-  const category = categories.find((item) => item.slug === filters.category);
-  const categoryIds = category ? getCategoryWithChildrenIds(category.id) : null;
+  if (filters.from) conditions.push(gte(dhakaDay(), filters.from));
+  if (filters.to) conditions.push(lte(dhakaDay(), filters.to));
 
-  const authorArticleIds = filters.author
-    ? articleAuthors.filter((link) => link.userId === filters.author).map((link) => link.articleId)
-    : null;
+  if (filters.category) {
+    const [category] = await db.select().from(categories).where(eq(categories.slug, filters.category)).limit(1);
+    if (category) conditions.push(inArray(articles.categoryId, await getCategoryWithChildrenIds(category.id)));
+  }
 
-  return getPublished()
-    .filter((article) => {
-      const day = article.publishedAt.slice(0, 10);
-      if (filters.from && day < filters.from) return false;
-      if (filters.to && day > filters.to) return false;
-      if (categoryIds && !categoryIds.includes(article.categoryId)) return false;
-      if (authorArticleIds && !authorArticleIds.includes(article.id)) return false;
-      if (wordPatterns.length === 0) return true;
+  if (filters.author) {
+    const links = await db
+      .select({ articleId: articleAuthors.articleId })
+      .from(articleAuthors)
+      .where(eq(articleAuthors.userId, filters.author));
+    if (links.length === 0) return [];
+    conditions.push(inArray(articles.id, links.map((link) => link.articleId)));
+  }
 
-      const text = getSearchText(article);
-      return wordPatterns.every((pattern) => pattern.test(text));
-    })
-    .sort(newestFirst)
-    .map(withCategory);
+  return queryPublished({ where: conditions.length > 0 ? and(...conditions) : undefined });
 }

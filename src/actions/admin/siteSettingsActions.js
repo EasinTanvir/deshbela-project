@@ -21,8 +21,7 @@ function isWebAddress(value) {
   }
 }
 
-export async function saveSiteSettings(previousState, formData) {
-  const round = previousState.round + 1;
+export async function saveSiteSettings(formData) {
   const current = await getSiteSettings();
   const values = {
     name: readText(formData, "name"),
@@ -34,7 +33,7 @@ export async function saveSiteSettings(previousState, formData) {
 
   const admin = await getCurrentUser();
   if (!admin || !isAdmin(admin)) {
-    return { status: "error", round, errors: { form: "Only an administrator can change site settings." }, values };
+    return { status: "error", errors: { form: "Only an administrator can change site settings." }, values };
   }
 
   const errors = {};
@@ -56,11 +55,11 @@ export async function saveSiteSettings(previousState, formData) {
   if (upload && upload.error) errors.logo = upload.error;
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   await updateSiteSettings({ ...values, logoUrl: upload ? upload.dataUrl : null });
   revalidatePath("/", "layout");
 
-  return { status: "saved", round, errors: {}, values };
+  return { status: "saved", errors: {}, values };
 }

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
 import { updatePage } from "@/lib/pageAdminData";
 
@@ -10,8 +9,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function savePage(previousState, formData) {
-  const round = previousState.round + 1;
+export async function savePage(formData) {
   const values = {
     title: readText(formData, "title"),
     body: readText(formData, "body").replace(/\r\n/g, "\n"),
@@ -21,7 +19,7 @@ export async function savePage(previousState, formData) {
 
   const admin = await getCurrentUser();
   if (!admin || !isAdmin(admin)) {
-    return { status: "error", round, errors: { form: "Only an administrator can change website pages." }, values };
+    return { status: "error", errors: { form: "Only an administrator can change website pages." }, values };
   }
 
   const errors = {};
@@ -35,14 +33,14 @@ export async function savePage(previousState, formData) {
   }
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   const saved = await updatePage(readText(formData, "pageId"), values, new Date().toISOString());
   if (!saved) {
-    return { status: "error", round, errors: { form: "This page no longer exists." }, values };
+    return { status: "error", errors: { form: "This page no longer exists." }, values };
   }
 
   revalidatePath("/", "layout");
-  redirect("/admin/pages?saved=updated");
+  return { status: "success", message: "Changes saved.", redirectTo: "/admin/pages" };
 }

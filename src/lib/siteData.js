@@ -1,10 +1,12 @@
-import siteConfig from "@/data/siteConfig";
-import categories from "@/data/categories";
+import { isNull } from "drizzle-orm";
+import { db } from "@/db";
+import { categories } from "@/db/schema";
+import { readSiteConfig } from "@/lib/siteConfigStore";
 
-export function getSiteConfig() {
-  return siteConfig;
+export async function getSiteConfig() {
+  return readSiteConfig();
 }
 
-export function getMainCategories() {
-  return categories.filter((category) => category.parentId === null);
+export async function getMainCategories() {
+  return db.select().from(categories).where(isNull(categories.parentId)).orderBy(categories.id);
 }

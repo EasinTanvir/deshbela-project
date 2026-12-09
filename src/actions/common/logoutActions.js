@@ -1,9 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
-import { deleteSession } from "@/lib/session";
+import { signOut } from "@/auth";
 
 export async function logOut() {
-  await deleteSession();
-  redirect("/");
+  await signOut({ redirect: false });
+  return { status: "success", message: "You are logged out.", redirectTo: "/" };
 }

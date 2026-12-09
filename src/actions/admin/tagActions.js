@@ -18,14 +18,13 @@ async function isAllowed() {
   return Boolean(user && isEditorOrAdmin(user));
 }
 
-export async function submitTag(previousState, formData) {
-  const round = previousState.round + 1;
+export async function submitTag(formData) {
   const id = readText(formData, "tagId");
   const name = readText(formData, "name");
   const values = { name, slug: readText(formData, "slug").toLowerCase() || nameToSlug(name) };
 
   if (!(await isAllowed())) {
-    return { status: "error", round, errors: { form: "Please log in again as an editor." }, values };
+    return { status: "error", errors: { form: "Please log in again as an editor." }, values };
   }
 
   const existing = id ? await getTag(id) : null;
@@ -38,18 +37,18 @@ export async function submitTag(previousState, formData) {
   else if (await isTagSlugTaken(values.slug, id)) errors.slug = "Another tag already uses this web address.";
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   await saveTag({ id: existing ? existing.id : null, ...values });
   revalidatePath("/", "layout");
-  redirect(`/admin/tags?saved=${existing ? "updated" : "added"}`);
+  return { status: "success", message: existing ? "Tag updated." : "Tag added.", redirectTo: "/admin/tags" };
 }
 
 export async function removeTag(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   await deleteTag(readText(formData, "tagId"));
   revalidatePath("/", "layout");
-  redirect("/admin/tags?saved=deleted");
+  return { status: "success", message: "Tag deleted.", redirectTo: "/admin/tags" };
 }

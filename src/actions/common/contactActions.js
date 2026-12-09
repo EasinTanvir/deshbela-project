@@ -9,7 +9,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function sendContactMessage(previousState, formData) {
+export async function sendContactMessage(formData) {
   const values = {
     name: readText(formData, "name"),
     email: readText(formData, "email"),

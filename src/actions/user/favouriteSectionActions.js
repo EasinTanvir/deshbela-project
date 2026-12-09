@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getMainCategoryOptions, setFavouriteCategories } from "@/lib/accountData";
 import { getCurrentUser } from "@/lib/currentUser";
 
-export async function saveFavouriteCategories(previousState, formData) {
+export async function saveFavouriteCategories(formData) {
   const user = await getCurrentUser();
   if (!user) {
     return { status: "error", message: "Please log in again." };

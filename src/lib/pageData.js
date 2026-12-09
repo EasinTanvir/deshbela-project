@@ -1,4 +1,6 @@
-import pages from "@/data/pages";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { pages } from "@/db/schema";
 
 function toBlocks(body) {
   return body.split("\n\n").map((text) =>
@@ -7,7 +9,7 @@ function toBlocks(body) {
 }
 
 export async function getPageBySlug(slug) {
-  const page = pages.find((item) => item.slug === slug);
+  const [page] = await db.select().from(pages).where(eq(pages.slug, slug)).limit(1);
   if (!page) return null;
 
   return { ...page, blocks: toBlocks(page.body) };

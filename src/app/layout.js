@@ -1,4 +1,5 @@
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import AppToaster from "@/components/common/AppToaster";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { getSiteConfig } from "@/lib/siteData";
@@ -15,7 +16,7 @@ const sourceSerif = Source_Serif_4({
 });
 
 export async function generateMetadata() {
-  const site = getSiteConfig();
+  const site = await getSiteConfig();
 
   return {
     metadataBase: new URL(site.siteUrl),
@@ -34,6 +35,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <AppToaster />
       </body>
     </html>
   );

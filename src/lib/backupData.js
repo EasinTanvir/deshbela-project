@@ -1,18 +1,20 @@
-import backupLogs from "@/data/backupLogs";
+import { desc } from "drizzle-orm";
+import { db } from "@/db";
+import { backupLogs } from "@/db/schema";
 import { isoToDhakaInput } from "@/lib/dhakaTime";
 import nextId from "@/lib/nextId";
 
 export async function getBackupLogs() {
-  return [...backupLogs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return db.select().from(backupLogs).orderBy(desc(backupLogs.createdAt));
 }
 
 export async function addBackupLog(now) {
   const stamp = isoToDhakaInput(now).replace("T", "-").replace(":", "");
 
-  backupLogs.push({
-    id: nextId(backupLogs, "backup"),
+  await db.insert(backupLogs).values({
+    id: await nextId(backupLogs, "backup"),
     status: "SUCCESS",
-    location: `atlas://deshbela/backup-${stamp}`,
+    location: `neon://deshbela/backup-${stamp}`,
     createdAt: now,
   });
 }

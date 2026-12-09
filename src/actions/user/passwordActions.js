@@ -9,7 +9,7 @@ function readPassword(formData, name) {
   return typeof value === "string" ? value : "";
 }
 
-export async function changePassword(previousState, formData) {
+export async function changePassword(formData) {
   const user = await getCurrentUser();
   if (!user) {
     return { status: "error", errors: { form: "Please log in again." } };

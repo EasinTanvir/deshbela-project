@@ -15,7 +15,7 @@ export default async function GalleryDetails({ slug }) {
   if (!gallery) notFound();
 
   const otherGalleries = await getOtherGalleries(gallery.id);
-  const site = getSiteConfig();
+  const site = await getSiteConfig();
   const galleryUrl = `${site.siteUrl}/gallery/${gallery.slug}`;
 
   return (

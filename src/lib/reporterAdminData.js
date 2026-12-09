@@ -1,50 +1,62 @@
-import articleAuthors from "@/data/articleAuthors";
-import articles from "@/data/articles";
-import reporterProfiles from "@/data/reporterProfiles";
-import users from "@/data/users";
+import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { db } from "@/db";
+import { articleAuthors, articles, reporterProfiles, users } from "@/db/schema";
 import nextId from "@/lib/nextId";
 
-function publishedCount(userId) {
-  const ids = articleAuthors.filter((link) => link.userId === userId).map((link) => link.articleId);
-  return articles.filter((article) => ids.includes(article.id) && article.status === "PUBLISHED").length;
-}
-
 export async function getReporterProfiles() {
-  return reporterProfiles
-    .map((profile) => {
-      const user = users.find((item) => item.id === profile.userId);
-      return {
-        ...profile,
-        name: user ? user.name : "Unknown",
-        email: user ? user.email : "",
-        isStillReporter: Boolean(user && user.roleId === "role-reporter"),
-        publishedCount: publishedCount(profile.userId),
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const rows = await db
+    .select({ profile: reporterProfiles, user: users, published: count(articles.id) })
+    .from(reporterProfiles)
+    .leftJoin(users, eq(users.id, reporterProfiles.userId))
+    .leftJoin(articleAuthors, eq(articleAuthors.userId, reporterProfiles.userId))
+    .leftJoin(articles, and(eq(articles.id, articleAuthors.articleId), eq(articles.status, "PUBLISHED")))
+    .groupBy(reporterProfiles.id, users.id)
+    .orderBy(asc(users.name));
+
+  return rows.map(({ profile, user, published }) => ({
+    ...profile,
+    name: user ? user.name : "Unknown",
+    email: user ? user.email : "",
+    isStillReporter: Boolean(user && user.roleId === "role-reporter"),
+    publishedCount: published,
+  }));
 }
 
 export async function getReportersWithoutProfile() {
-  return users
-    .filter((user) => user.roleId === "role-reporter")
-    .filter((user) => !reporterProfiles.some((profile) => profile.userId === user.id))
-    .map((user) => ({ id: user.id, name: user.name }));
+  const rows = await db
+    .select({ id: users.id, name: users.name })
+    .from(users)
+    .leftJoin(reporterProfiles, eq(reporterProfiles.userId, users.id))
+    .where(and(eq(users.roleId, "role-reporter"), isNull(reporterProfiles.id)))
+    .orderBy(asc(users.name));
+  return rows;
 }
 
 export async function getProfileForAdmin(profileId) {
-  const profile = reporterProfiles.find((item) => item.id === profileId);
-  if (!profile) return null;
+  const [row] = await db
+    .select({ profile: reporterProfiles, name: users.name })
+    .from(reporterProfiles)
+    .leftJoin(users, eq(users.id, reporterProfiles.userId))
+    .where(eq(reporterProfiles.id, profileId))
+    .limit(1);
+  if (!row) return null;
 
-  const user = users.find((item) => item.id === profile.userId);
-  return { ...profile, name: user ? user.name : "Unknown" };
+  return { ...row.profile, name: row.name || "Unknown" };
 }
 
 export async function saveReporterProfile({ id, userId, designation, bio, payAmount, payViews }) {
-  const existing = reporterProfiles.find((profile) => profile.id === id);
-  if (existing) {
-    Object.assign(existing, { designation, bio, payAmount, payViews });
+  if (id) {
+    await db.update(reporterProfiles).set({ designation, bio, payAmount, payViews }).where(eq(reporterProfiles.id, id));
     return;
   }
 
-  reporterProfiles.push({ id: nextId(reporterProfiles, "rep"), userId, designation, bio, photoUrl: null, payAmount, payViews });
+  await db.insert(reporterProfiles).values({
+    id: await nextId(reporterProfiles, "rep"),
+    userId,
+    designation,
+    bio,
+    photoUrl: null,
+    payAmount,
+    payViews,
+  });
 }

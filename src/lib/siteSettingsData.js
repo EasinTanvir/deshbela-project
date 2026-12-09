@@ -1,6 +1,7 @@
-import siteConfig from "@/data/siteConfig";
+import { readSiteConfig, writeSiteConfig } from "@/lib/siteConfigStore";
 
 export async function getSeoSettings() {
+  const siteConfig = await readSiteConfig();
   return {
     siteTitle: siteConfig.seo.siteTitle,
     description: siteConfig.description,
@@ -12,12 +13,15 @@ export async function getSeoSettings() {
 }
 
 export async function updateSeoSettings({ siteTitle, description, shareImage, googleNewsName, googleNewsLanguage, inGoogleNews }) {
+  const siteConfig = await readSiteConfig();
   siteConfig.description = description;
   Object.assign(siteConfig.seo, { siteTitle, googleNewsName, googleNewsLanguage, inGoogleNews });
   if (shareImage) siteConfig.seo.shareImage = shareImage;
+  await writeSiteConfig(siteConfig);
 }
 
 export async function getSiteSettings() {
+  const siteConfig = await readSiteConfig();
   return {
     name: siteConfig.name,
     tagline: siteConfig.tagline,
@@ -29,6 +33,7 @@ export async function getSiteSettings() {
 }
 
 export async function updateSiteSettings({ name, tagline, logoUrl, adsensePublisherId, analyticsId, socialLinks }) {
+  const siteConfig = await readSiteConfig();
   Object.assign(siteConfig, { name, tagline, adsensePublisherId, analyticsId });
   if (logoUrl) siteConfig.logoUrl = logoUrl;
 
@@ -36,4 +41,5 @@ export async function updateSiteSettings({ name, tagline, logoUrl, adsensePublis
     const changed = socialLinks.find((item) => item.label === link.label);
     if (changed) link.href = changed.href || "#";
   });
+  await writeSiteConfig(siteConfig);
 }

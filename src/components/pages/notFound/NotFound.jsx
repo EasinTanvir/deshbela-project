@@ -7,7 +7,7 @@ import { getLatestForNotFound } from "@/lib/notFoundData";
 import { getMainCategories } from "@/lib/siteData";
 
 export default async function NotFound() {
-  const categories = getMainCategories();
+  const categories = await getMainCategories();
   const latest = await getLatestForNotFound();
 
   return (

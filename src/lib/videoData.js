@@ -1,8 +1,20 @@
-import videos from "@/data/videos";
-import { newestFirst, withCategory } from "@/lib/articleHelpers";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { categories, videos } from "@/db/schema";
+import { resolveImage } from "@/lib/imageValue";
 
-function getSortedVideos() {
-  return [...videos].sort(newestFirst).map(withCategory);
+async function getSortedVideos() {
+  const rows = await db
+    .select({ video: videos, category: categories })
+    .from(videos)
+    .leftJoin(categories, eq(categories.id, videos.categoryId))
+    .orderBy(desc(videos.publishedAt));
+
+  return rows.map(({ video, category }) => ({
+    ...video,
+    thumbnail: resolveImage(video.thumbnail),
+    category: category || undefined,
+  }));
 }
 
 export async function getAllVideos() {
@@ -10,15 +22,16 @@ export async function getAllVideos() {
 }
 
 export async function getVideoSlugs() {
-  return videos.map((video) => video.slug);
+  const rows = await db.select({ slug: videos.slug }).from(videos);
+  return rows.map((row) => row.slug);
 }
 
 export async function getVideoBySlug(slug) {
-  return getSortedVideos().find((video) => video.slug === slug) || null;
+  return (await getSortedVideos()).find((video) => video.slug === slug) || null;
 }
 
 export async function getMoreVideos(video, limit = 4) {
-  const others = getSortedVideos().filter((item) => item.id !== video.id);
+  const others = (await getSortedVideos()).filter((item) => item.id !== video.id);
   const sameCategory = others.filter((item) => item.categoryId === video.categoryId);
   const rest = others.filter((item) => item.categoryId !== video.categoryId);
 
@@ -26,7 +39,5 @@ export async function getMoreVideos(video, limit = 4) {
 }
 
 export async function getLatestVideos(excludeId, limit = 5) {
-  return getSortedVideos()
-    .filter((video) => video.id !== excludeId)
-    .slice(0, limit);
+  return (await getSortedVideos()).filter((video) => video.id !== excludeId).slice(0, limit);
 }

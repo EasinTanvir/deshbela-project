@@ -1,40 +1,38 @@
-import articleAuthors from "@/data/articleAuthors";
-import articles from "@/data/articles";
-import articleTags from "@/data/articleTags";
-import categories from "@/data/categories";
-import editorialReviews from "@/data/editorialReviews";
-import media from "@/data/media";
-import reporterProfiles from "@/data/reporterProfiles";
-import tags from "@/data/tags";
-import users from "@/data/users";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  articleAuthors,
+  articles,
+  articleTags,
+  categories,
+  editorialReviews,
+  media,
+  reporterProfiles,
+  tags,
+  users,
+} from "@/db/schema";
+import { reviewsFor } from "@/lib/adminArticleData";
+import { queryArticles } from "@/lib/articleHelpers";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
-import { withCategory } from "@/lib/articleHelpers";
+import { resolveImage, storeImage } from "@/lib/imageValue";
 import nextId from "@/lib/nextId";
 
-function ownArticleIds(userId) {
-  return articleAuthors.filter((link) => link.userId === userId).map((link) => link.articleId);
+async function ownArticleIds(userId) {
+  const rows = await db.select({ articleId: articleAuthors.articleId }).from(articleAuthors).where(eq(articleAuthors.userId, userId));
+  return rows.map((row) => row.articleId);
 }
 
 function lastChanged(article) {
   return article.updatedAt || article.publishedAt || article.createdAt;
 }
 
-function reviewsFor(articleId) {
-  return editorialReviews
-    .filter((review) => review.articleId === articleId)
-    .sort((a, b) => new Date(b.reviewedAt) - new Date(a.reviewedAt))
-    .map((review) => {
-      const editor = users.find((user) => user.id === review.editorId);
-      return { ...review, editorName: editor ? editor.name : "Editor" };
-    });
-}
-
 export async function getReporterArticles(userId) {
-  const ids = ownArticleIds(userId);
+  const ids = await ownArticleIds(userId);
+  if (ids.length === 0) return [];
 
-  return articles
-    .filter((article) => ids.includes(article.id))
-    .map((article) => ({ ...withCategory(article), lastChangedAt: lastChanged(article) }))
+  const rows = await queryArticles({ where: inArray(articles.id, ids) });
+  return rows
+    .map((article) => ({ ...article, lastChangedAt: lastChanged(article) }))
     .sort((a, b) => new Date(b.lastChangedAt) - new Date(a.lastChangedAt));
 }
 
@@ -50,64 +48,83 @@ export async function getStatusCounts(userId) {
 export async function getRejectedWithFeedback(userId) {
   const own = await getReporterArticles(userId);
 
-  return own
-    .filter((article) => article.status === "REJECTED")
-    .map((article) => ({ ...article, feedback: reviewsFor(article.id)[0] || null }));
+  return Promise.all(
+    own
+      .filter((article) => article.status === "REJECTED")
+      .map(async (article) => ({ ...article, feedback: (await reviewsFor(article.id))[0] || null })),
+  );
 }
 
 export async function getAllArticleIds() {
-  return articles.map((article) => ({ id: article.id }));
+  return db.select({ id: articles.id }).from(articles);
 }
 
 export async function getReporterArticle(userId, articleId) {
-  if (!ownArticleIds(userId).includes(articleId)) return null;
+  if (!(await ownArticleIds(userId)).includes(articleId)) return null;
 
-  const article = articles.find((item) => item.id === articleId);
+  const [article] = await queryArticles({ where: eq(articles.id, articleId), limit: 1 });
   if (!article) return null;
 
+  const tagRows = await db.select().from(articleTags).where(eq(articleTags.articleId, articleId));
+
   return {
-    ...withCategory(article),
-    tagIds: articleTags.filter((link) => link.articleId === articleId).map((link) => link.tagId),
-    reviews: reviewsFor(articleId),
+    ...article,
+    tagIds: tagRows.map((link) => link.tagId),
+    reviews: await reviewsFor(articleId),
   };
 }
 
 export async function getArticleFormOptions(userId) {
-  const sections = categories
+  const allCategories = await db.select().from(categories).orderBy(categories.id);
+  const sections = allCategories
     .filter((category) => !category.parentId)
     .map((parent) => ({
       ...parent,
-      children: categories.filter((category) => category.parentId === parent.id),
+      children: allCategories.filter((category) => category.parentId === parent.id),
     }));
 
-  const photos = media
-    .filter((item) => item.uploadedById === userId && item.type === "IMAGE")
-    .map((item) => ({ id: item.id, file: item.file, altText: item.altText }));
+  const photoRows = await db
+    .select()
+    .from(media)
+    .where(and(eq(media.uploadedById, userId), eq(media.type, "IMAGE")))
+    .orderBy(desc(media.createdAt));
+  const photos = photoRows.map((item) => ({ id: item.id, file: resolveImage(item.file), altText: item.altText }));
 
-  return { sections, tags, photos };
+  const tagRows = await db.select().from(tags).orderBy(tags.name);
+
+  return { sections, tags: tagRows, photos };
 }
 
 export async function isSlugTaken(slug, exceptArticleId) {
-  return articles.some((article) => article.slug === slug && article.id !== exceptArticleId);
+  const rows = await db.select({ id: articles.id }).from(articles).where(eq(articles.slug, slug));
+  return rows.some((row) => row.id !== exceptArticleId);
 }
 
 export async function isValidCategory(categoryId) {
-  return categories.some((category) => category.id === categoryId);
+  const [row] = await db.select({ id: categories.id }).from(categories).where(eq(categories.id, categoryId)).limit(1);
+  return Boolean(row);
 }
 
 export async function filterValidTagIds(tagIds) {
-  return tagIds.filter((tagId) => tags.some((tag) => tag.id === tagId));
+  if (tagIds.length === 0) return [];
+  const rows = await db.select({ id: tags.id }).from(tags).where(inArray(tags.id, tagIds));
+  return rows.map((row) => row.id);
 }
 
 export async function findOwnPhoto(userId, mediaId) {
-  return media.find((item) => item.id === mediaId && item.uploadedById === userId) || null;
+  const [photo] = await db
+    .select()
+    .from(media)
+    .where(and(eq(media.id, mediaId), eq(media.uploadedById, userId)))
+    .limit(1);
+  return photo || null;
 }
 
-function setArticleTags(articleId, tagIds) {
-  for (let index = articleTags.length - 1; index >= 0; index -= 1) {
-    if (articleTags[index].articleId === articleId) articleTags.splice(index, 1);
+async function setArticleTags(articleId, tagIds) {
+  await db.delete(articleTags).where(eq(articleTags.articleId, articleId));
+  if (tagIds.length > 0) {
+    await db.insert(articleTags).values(tagIds.map((tagId) => ({ articleId, tagId })));
   }
-  tagIds.forEach((tagId) => articleTags.push({ articleId, tagId }));
 }
 
 function articleFields(values, photo) {
@@ -125,8 +142,10 @@ function articleFields(values, photo) {
 }
 
 export async function createArticle(userId, values, photo, status, now) {
-  const article = {
-    id: nextId(articles, "art"),
+  const id = await nextId(articles, "art");
+
+  await db.insert(articles).values({
+    id,
     submittedById: userId,
     ...articleFields(values, photo),
     status,
@@ -139,49 +158,44 @@ export async function createArticle(userId, values, photo, status, now) {
     publishedAt: null,
     createdAt: now,
     updatedAt: now,
-  };
+  });
 
-  articles.push(article);
-  articleAuthors.push({ articleId: article.id, userId, position: 1 });
-  setArticleTags(article.id, values.tagIds);
+  await db.insert(articleAuthors).values({ articleId: id, userId, position: 1 });
+  await setArticleTags(id, values.tagIds);
 
-  return article.id;
+  return id;
 }
 
 export async function updateArticle(articleId, values, photo, status, now) {
-  const article = articles.find((item) => item.id === articleId);
-  if (!article) return;
-
-  Object.assign(article, articleFields(values, photo), { status, updatedAt: now });
-  setArticleTags(articleId, values.tagIds);
+  await db
+    .update(articles)
+    .set({ ...articleFields(values, photo), status, updatedAt: now })
+    .where(eq(articles.id, articleId));
+  await setArticleTags(articleId, values.tagIds);
 }
 
 export async function deleteArticle(articleId) {
-  const index = articles.findIndex((item) => item.id === articleId);
-  if (index !== -1) articles.splice(index, 1);
-
-  for (let i = articleAuthors.length - 1; i >= 0; i -= 1) {
-    if (articleAuthors[i].articleId === articleId) articleAuthors.splice(i, 1);
-  }
-  setArticleTags(articleId, []);
+  await db.delete(articles).where(eq(articles.id, articleId));
 }
 
 export async function getReporterMedia(userId) {
-  return media
-    .filter((item) => item.uploadedById === userId)
-    .map((item) => ({
-      ...item,
-      usedIn: articles.filter((article) => article.featuredImageId === item.id).length,
-    }))
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const rows = await db
+    .select({ item: media, usedIn: count(articles.id) })
+    .from(media)
+    .leftJoin(articles, eq(articles.featuredImageId, media.id))
+    .where(eq(media.uploadedById, userId))
+    .groupBy(media.id)
+    .orderBy(desc(media.createdAt));
+
+  return rows.map(({ item, usedIn }) => ({ ...item, file: resolveImage(item.file), usedIn }));
 }
 
 export async function addMedia(userId, { file, altText, caption, sizeBytes }, now) {
-  media.push({
-    id: nextId(media, "media"),
+  await db.insert(media).values({
+    id: await nextId(media, "media"),
     uploadedById: userId,
     type: "IMAGE",
-    file,
+    file: storeImage(file),
     altText,
     caption,
     sizeBytes,
@@ -190,34 +204,39 @@ export async function addMedia(userId, { file, altText, caption, sizeBytes }, no
 }
 
 export async function deleteMedia(userId, mediaId) {
-  const isUsed = articles.some((article) => article.featuredImageId === mediaId);
-  const index = media.findIndex((item) => item.id === mediaId && item.uploadedById === userId);
-  if (isUsed || index === -1) return false;
+  const [used] = await db.select({ total: count() }).from(articles).where(eq(articles.featuredImageId, mediaId));
+  const [owned] = await db
+    .select({ id: media.id })
+    .from(media)
+    .where(and(eq(media.id, mediaId), eq(media.uploadedById, userId)))
+    .limit(1);
+  if (used.total > 0 || !owned) return false;
 
-  media.splice(index, 1);
+  await db.delete(media).where(eq(media.id, mediaId));
   return true;
 }
 
 export async function getReporterProfile(userId) {
-  const user = users.find((item) => item.id === userId);
-  const profile = reporterProfiles.find((item) => item.userId === userId);
-  if (!user || !profile) return null;
+  const [row] = await db
+    .select({ user: users, profile: reporterProfiles })
+    .from(users)
+    .innerJoin(reporterProfiles, eq(reporterProfiles.userId, users.id))
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!row) return null;
 
   return {
-    name: user.name,
-    email: user.email,
-    designation: profile.designation,
-    bio: profile.bio,
-    photoUrl: profile.photoUrl,
+    name: row.user.name,
+    email: row.user.email,
+    designation: row.profile.designation,
+    bio: row.profile.bio,
+    photoUrl: row.profile.photoUrl,
   };
 }
 
 export async function updateReporterProfile(userId, { bio, photoUrl }) {
-  const profile = reporterProfiles.find((item) => item.userId === userId);
-  if (!profile) return;
-
-  profile.bio = bio;
-  if (photoUrl) profile.photoUrl = photoUrl;
+  const changes = photoUrl ? { bio, photoUrl } : { bio };
+  await db.update(reporterProfiles).set(changes).where(eq(reporterProfiles.userId, userId));
 }
 
 export async function getPerformance(userId) {
@@ -225,7 +244,9 @@ export async function getPerformance(userId) {
   const published = own.filter((article) => article.status === "PUBLISHED");
   const totalViews = published.reduce((sum, article) => sum + article.viewCount, 0);
 
-  const reviews = editorialReviews.filter((review) => own.some((article) => article.id === review.articleId));
+  const ownIds = own.map((article) => article.id);
+  const reviews =
+    ownIds.length > 0 ? await db.select().from(editorialReviews).where(inArray(editorialReviews.articleId, ownIds)) : [];
   const approved = reviews.filter((review) => review.decision === "APPROVED").length;
 
   const sectionMap = new Map();
@@ -237,7 +258,7 @@ export async function getPerformance(userId) {
     sectionMap.set(name, current);
   });
 
-  const profile = reporterProfiles.find((item) => item.userId === userId);
+  const [profile] = await db.select().from(reporterProfiles).where(eq(reporterProfiles.userId, userId)).limit(1);
   const payAmount = profile ? profile.payAmount || 0 : 0;
   const payViews = profile ? profile.payViews || 1000 : 1000;
 

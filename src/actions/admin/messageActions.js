@@ -15,15 +15,17 @@ async function isAllowed() {
 }
 
 export async function markReplied(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   await markInquiryReplied(readText(formData, "inquiryId"));
   revalidatePath("/admin", "layout");
+  return { status: "success", message: "Marked as replied." };
 }
 
 export async function removeContactMessage(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   await deleteContactMessage(readText(formData, "messageId"));
   revalidatePath("/admin", "layout");
+  return { status: "success", message: "Message deleted." };
 }

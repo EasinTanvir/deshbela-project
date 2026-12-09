@@ -11,8 +11,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function reviewArticle(previousState, formData) {
-  const round = previousState.round + 1;
+export async function reviewArticle(formData) {
   const values = {
     decision: readText(formData, "decision"),
     comment: readText(formData, "comment"),
@@ -22,7 +21,7 @@ export async function reviewArticle(previousState, formData) {
 
   const user = await getCurrentUser();
   if (!user || !isEditorOrAdmin(user)) {
-    return { status: "error", round, errors: { form: "Please log in again as an editor." }, values };
+    return { status: "error", errors: { form: "Please log in again as an editor." }, values };
   }
 
   const now = new Date().toISOString();
@@ -44,7 +43,7 @@ export async function reviewArticle(previousState, formData) {
   }
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   const saved = await saveReview(
@@ -59,9 +58,10 @@ export async function reviewArticle(previousState, formData) {
   );
 
   if (!saved) {
-    return { status: "error", round, errors: { form: "This article has already been reviewed." }, values };
+    return { status: "error", errors: { form: "This article has already been reviewed." }, values };
   }
 
   revalidatePath("/", "layout");
-  redirect(`/admin/reviews?done=${values.decision === "REJECTED" ? "rejected" : values.publishMode}`);
+  const messages = { rejected: "Article sent back to the reporter.", now: "Article approved and published.", schedule: "Article approved and scheduled." };
+  return { status: "success", message: messages[values.decision === "REJECTED" ? "rejected" : values.publishMode], redirectTo: "/admin/reviews" };
 }

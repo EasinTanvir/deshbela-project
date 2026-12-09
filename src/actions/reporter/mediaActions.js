@@ -5,16 +5,15 @@ import { getCurrentUser } from "@/lib/currentUser";
 import { checkMediaForm } from "@/lib/mediaForm";
 import { addMedia, deleteMedia } from "@/lib/reporterData";
 
-export async function uploadMedia(previousState, formData) {
-  const round = previousState.round + 1;
+export async function uploadMedia(formData) {
   const user = await getCurrentUser();
   if (!user || user.roleId !== "role-reporter") {
-    return { status: "error", round, errors: { form: "Please log in again as a reporter." }, values: {} };
+    return { status: "error", errors: { form: "Please log in again as a reporter." }, values: {} };
   }
 
   const { values, errors, upload } = await checkMediaForm(formData);
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   await addMedia(
@@ -24,16 +23,18 @@ export async function uploadMedia(previousState, formData) {
   );
   revalidatePath("/reporter/media");
 
-  return { status: "saved", round, errors: {}, values: { altText: "", caption: "" } };
+  return { status: "saved", errors: {}, values: { altText: "", caption: "" } };
 }
 
 export async function removeMedia(formData) {
   const user = await getCurrentUser();
-  if (!user || user.roleId !== "role-reporter") return;
+  if (!user || user.roleId !== "role-reporter") return { status: "error", message: "You are not allowed to do this." };
 
   const mediaId = formData.get("mediaId");
-  if (typeof mediaId !== "string" || mediaId === "") return;
+  if (typeof mediaId !== "string" || mediaId === "") return { status: "error", message: "Nothing to delete." };
 
-  await deleteMedia(user.id, mediaId);
+  const removed = await deleteMedia(user.id, mediaId);
   revalidatePath("/reporter/media");
+  if (!removed) return { status: "error", message: "This photo is used in an article, so it can not be deleted." };
+  return { status: "success", message: "Photo deleted." };
 }

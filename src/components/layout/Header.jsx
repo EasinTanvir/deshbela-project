@@ -10,9 +10,9 @@ import NavLinks from "@/components/layout/NavLinks";
 import TranslateButton from "@/components/layout/TranslateButton";
 import { getMainCategories, getSiteConfig } from "@/lib/siteData";
 
-export default function Header() {
-  const site = getSiteConfig();
-  const categories = getMainCategories();
+export default async function Header() {
+  const site = await getSiteConfig();
+  const categories = await getMainCategories();
 
   return (
     <>

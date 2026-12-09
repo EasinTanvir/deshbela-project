@@ -1,54 +1,50 @@
-import articles from "@/data/articles";
-import { getPublished, newestFirst, withCategory } from "@/lib/articleHelpers";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { articles } from "@/db/schema";
+import { queryArticles, queryPublished } from "@/lib/articleHelpers";
 
-function breakingInOrder() {
-  return articles
-    .filter((article) => article.isBreaking)
-    .sort((a, b) => a.breakingPriority - b.breakingPriority);
+async function breakingInOrder() {
+  return db.select().from(articles).where(eq(articles.isBreaking, true)).orderBy(asc(articles.breakingPriority));
 }
 
-function renumber(list) {
-  list.forEach((article, index) => {
-    article.breakingPriority = index + 1;
-  });
+async function renumber(ids) {
+  for (const [index, id] of ids.entries()) {
+    await db.update(articles).set({ breakingPriority: index + 1 }).where(eq(articles.id, id));
+  }
 }
 
 export async function getBreakingNews() {
-  return breakingInOrder().map(withCategory);
+  return queryArticles({ where: eq(articles.isBreaking, true), orderBy: [asc(articles.breakingPriority)] });
 }
 
 export async function getBreakingCandidates() {
-  return getPublished()
-    .filter((article) => !article.isBreaking)
-    .sort(newestFirst)
-    .slice(0, 20)
-    .map((article) => ({ id: article.id, title: article.title }));
+  const rows = await queryPublished({ where: eq(articles.isBreaking, false), limit: 20 });
+  return rows.map((article) => ({ id: article.id, title: article.title }));
 }
 
 export async function moveBreakingNews(articleId, direction) {
-  const list = breakingInOrder();
-  const index = list.findIndex((article) => article.id === articleId);
+  const ids = (await breakingInOrder()).map((article) => article.id);
+  const index = ids.indexOf(articleId);
   const target = direction === "up" ? index - 1 : index + 1;
-  if (index === -1 || target < 0 || target >= list.length) return;
+  if (index === -1 || target < 0 || target >= ids.length) return;
 
-  [list[index], list[target]] = [list[target], list[index]];
-  renumber(list);
+  [ids[index], ids[target]] = [ids[target], ids[index]];
+  await renumber(ids);
 }
 
 export async function addBreakingNews(articleId) {
-  const article = getPublished().find((item) => item.id === articleId);
+  const [article] = await queryPublished({ where: eq(articles.id, articleId), limit: 1 });
   if (!article || article.isBreaking) return;
 
-  const list = breakingInOrder();
-  article.isBreaking = true;
-  renumber([...list, article]);
+  const ids = (await breakingInOrder()).map((item) => item.id);
+  await db.update(articles).set({ isBreaking: true }).where(eq(articles.id, articleId));
+  await renumber([...ids, articleId]);
 }
 
 export async function removeBreakingNews(articleId) {
-  const article = articles.find((item) => item.id === articleId);
+  const [article] = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
   if (!article || !article.isBreaking) return;
 
-  article.isBreaking = false;
-  article.breakingPriority = 0;
-  renumber(breakingInOrder());
+  await db.update(articles).set({ isBreaking: false, breakingPriority: 0 }).where(eq(articles.id, articleId));
+  await renumber((await breakingInOrder()).map((item) => item.id));
 }

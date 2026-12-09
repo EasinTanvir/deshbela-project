@@ -28,8 +28,7 @@ async function isAllowed() {
   return Boolean(user && isAdmin(user));
 }
 
-export async function createAdvertisement(previousState, formData) {
-  const round = previousState.round + 1;
+export async function createAdvertisement(formData) {
   const values = {
     title: readText(formData, "title"),
     type: readText(formData, "type") === "ADSENSE" ? "ADSENSE" : "IMAGE",
@@ -41,7 +40,7 @@ export async function createAdvertisement(previousState, formData) {
   };
 
   if (!(await isAllowed())) {
-    return { status: "error", round, errors: { form: "Only an administrator can add ads." }, values };
+    return { status: "error", errors: { form: "Only an administrator can add ads." }, values };
   }
 
   const errors = {};
@@ -64,7 +63,7 @@ export async function createAdvertisement(previousState, formData) {
   }
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   await addAdvertisement({
@@ -79,22 +78,22 @@ export async function createAdvertisement(previousState, formData) {
   });
 
   revalidatePath("/admin/ads");
-  redirect("/admin/ads?saved=added");
+  return { status: "success", message: "Added.", redirectTo: "/admin/ads" };
 }
 
 export async function toggleAdvertisement(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   const status = readText(formData, "status") === "PAUSED" ? "PAUSED" : "ACTIVE";
   await setAdvertisementStatus(readText(formData, "adId"), status);
   revalidatePath("/admin/ads");
-  redirect(`/admin/ads?saved=${status === "PAUSED" ? "paused" : "running"}`);
+  return { status: "success", message: status === "PAUSED" ? "Ad paused." : "Ad is running again.", redirectTo: "/admin/ads" };
 }
 
 export async function removeAdvertisement(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   await deleteAdvertisement(readText(formData, "adId"));
   revalidatePath("/admin/ads");
-  redirect("/admin/ads?saved=deleted");
+  return { status: "success", message: "Deleted.", redirectTo: "/admin/ads" };
 }

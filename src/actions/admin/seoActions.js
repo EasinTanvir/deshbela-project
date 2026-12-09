@@ -12,8 +12,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function saveSeoSettings(previousState, formData) {
-  const round = previousState.round + 1;
+export async function saveSeoSettings(formData) {
   const values = {
     siteTitle: readText(formData, "siteTitle"),
     description: readText(formData, "description"),
@@ -24,7 +23,7 @@ export async function saveSeoSettings(previousState, formData) {
 
   const admin = await getCurrentUser();
   if (!admin || !isAdmin(admin)) {
-    return { status: "error", round, errors: { form: "Only an administrator can change SEO settings." }, values };
+    return { status: "error", errors: { form: "Only an administrator can change SEO settings." }, values };
   }
 
   const errors = {};
@@ -47,11 +46,11 @@ export async function saveSeoSettings(previousState, formData) {
   if (upload && upload.error) errors.shareImage = upload.error;
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   await updateSeoSettings({ ...values, shareImage: upload ? upload.dataUrl : null });
   revalidatePath("/", "layout");
 
-  return { status: "saved", round, errors: {}, values };
+  return { status: "saved", errors: {}, values };
 }

@@ -10,7 +10,7 @@ import { getSiteConfig } from "@/lib/siteData";
 
 export default async function About() {
   const [page, authors] = await Promise.all([getPageBySlug("about"), getAllAuthors()]);
-  const site = getSiteConfig();
+  const site = await getSiteConfig();
 
   return (
     <Container className="mt-6">

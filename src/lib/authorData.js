@@ -1,39 +1,41 @@
-import articleAuthors from "@/data/articleAuthors";
-import reporterProfiles from "@/data/reporterProfiles";
-import users from "@/data/users";
-import { getPublished, nameToSlug, newestFirst, withCategory } from "@/lib/articleHelpers";
+import { asc, eq, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { articleAuthors, articles, reporterProfiles, users } from "@/db/schema";
+import { nameToSlug, queryPublished } from "@/lib/articleHelpers";
 
-function getAuthors() {
-  return reporterProfiles
-    .map((profile) => {
-      const user = users.find((item) => item.id === profile.userId);
-      return {
-        id: user.id,
-        name: user.name,
-        slug: nameToSlug(user.name),
-        designation: profile.designation,
-        bio: profile.bio,
-        photoUrl: profile.photoUrl,
-      };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+async function getAuthors() {
+  const rows = await db
+    .select({ user: users, profile: reporterProfiles })
+    .from(reporterProfiles)
+    .innerJoin(users, eq(users.id, reporterProfiles.userId))
+    .orderBy(asc(users.name));
+
+  return rows.map(({ user, profile }) => ({
+    id: user.id,
+    name: user.name,
+    slug: nameToSlug(user.name),
+    designation: profile.designation,
+    bio: profile.bio,
+    photoUrl: profile.photoUrl,
+  }));
 }
 
 export async function getAuthorSlugs() {
-  return getAuthors().map((author) => ({ slug: author.slug }));
+  return (await getAuthors()).map((author) => ({ slug: author.slug }));
 }
 
 export async function getAuthorBySlug(slug) {
-  return getAuthors().find((author) => author.slug === slug) || null;
+  return (await getAuthors()).find((author) => author.slug === slug) || null;
 }
 
 export async function getAuthorNews(userId) {
-  const articleIds = articleAuthors.filter((link) => link.userId === userId).map((link) => link.articleId);
+  const links = await db
+    .select({ articleId: articleAuthors.articleId })
+    .from(articleAuthors)
+    .where(eq(articleAuthors.userId, userId));
+  if (links.length === 0) return [];
 
-  return getPublished()
-    .filter((article) => articleIds.includes(article.id))
-    .sort(newestFirst)
-    .map(withCategory);
+  return queryPublished({ where: inArray(articles.id, links.map((link) => link.articleId)) });
 }
 
 export async function getAllAuthors() {
@@ -41,5 +43,5 @@ export async function getAllAuthors() {
 }
 
 export async function getOtherAuthors(userId) {
-  return getAuthors().filter((author) => author.id !== userId);
+  return (await getAuthors()).filter((author) => author.id !== userId);
 }

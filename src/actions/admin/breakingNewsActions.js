@@ -15,23 +15,26 @@ async function isAllowed() {
 }
 
 export async function moveBreaking(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   const direction = readText(formData, "direction") === "up" ? "up" : "down";
   await moveBreakingNews(readText(formData, "articleId"), direction);
   revalidatePath("/", "layout");
+  return { status: "success", message: "Order changed." };
 }
 
 export async function addBreaking(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   await addBreakingNews(readText(formData, "articleId"));
   revalidatePath("/", "layout");
+  return { status: "success", message: "Added to breaking news." };
 }
 
 export async function removeBreaking(formData) {
-  if (!(await isAllowed())) return;
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   await removeBreakingNews(readText(formData, "articleId"));
   revalidatePath("/", "layout");
+  return { status: "success", message: "Removed from breaking news." };
 }

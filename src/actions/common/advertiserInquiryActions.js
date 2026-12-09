@@ -10,7 +10,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function sendAdvertiserInquiry(previousState, formData) {
+export async function sendAdvertiserInquiry(formData) {
   const values = {
     name: readText(formData, "name"),
     email: readText(formData, "email"),

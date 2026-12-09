@@ -1,42 +1,35 @@
-import categories from "@/data/categories";
-import {
-  getCategoryWithChildrenIds,
-  getPublished,
-  mostViewedFirst,
-  newestFirst,
-  withCategory,
-} from "@/lib/articleHelpers";
+import { asc, desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { articles, categories } from "@/db/schema";
+import { getPublishedInCategory } from "@/lib/articleHelpers";
 
 export async function getCategorySlugs() {
-  return categories.map((category) => ({ slug: category.slug }));
+  return db.select({ slug: categories.slug }).from(categories);
 }
 
 export async function getCategoryBySlug(slug) {
-  const category = categories.find((item) => item.slug === slug);
+  const [category] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
   if (!category) return null;
 
-  const parentCategory = categories.find((item) => item.id === category.parentId) || null;
+  let parentCategory = null;
+  if (category.parentId) {
+    [parentCategory = null] = await db.select().from(categories).where(eq(categories.id, category.parentId)).limit(1);
+  }
+
   const mainCategory = parentCategory || category;
-  const subCategories = categories.filter((item) => item.parentId === mainCategory.id);
+  const subCategories = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.parentId, mainCategory.id))
+    .orderBy(asc(categories.id));
 
   return { ...category, parentCategory, mainCategory, subCategories };
 }
 
 export async function getCategoryNews(categoryId) {
-  const categoryIds = getCategoryWithChildrenIds(categoryId);
-
-  return getPublished()
-    .filter((article) => categoryIds.includes(article.categoryId))
-    .sort(newestFirst)
-    .map(withCategory);
+  return getPublishedInCategory(categoryId);
 }
 
 export async function getMostReadInCategory(categoryId, limit = 5) {
-  const categoryIds = getCategoryWithChildrenIds(categoryId);
-
-  return getPublished()
-    .filter((article) => categoryIds.includes(article.categoryId))
-    .sort(mostViewedFirst)
-    .slice(0, limit)
-    .map(withCategory);
+  return getPublishedInCategory(categoryId, { orderBy: [desc(articles.viewCount)], limit });
 }

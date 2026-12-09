@@ -1,91 +1,80 @@
-import categories from "@/data/categories";
-import videos from "@/data/videos";
-import {
-  getCategoryWithChildrenIds,
-  getPublished,
-  mostViewedFirst,
-  newestFirst,
-  withCategory,
-} from "@/lib/articleHelpers";
+import { and, asc, desc, eq, gte, isNull, notInArray } from "drizzle-orm";
+import { db } from "@/db";
+import { articles, categories, videos } from "@/db/schema";
+import { getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
+import { resolveImage } from "@/lib/imageValue";
 
 const HOURS_48 = 48 * 60 * 60 * 1000;
 
 export async function getBreakingNews(limit = 5) {
-  return getPublished()
-    .filter((article) => article.isBreaking)
-    .sort((a, b) => a.breakingPriority - b.breakingPriority)
-    .slice(0, limit)
-    .map(withCategory);
+  return queryPublished({ where: eq(articles.isBreaking, true), orderBy: [asc(articles.breakingPriority)], limit });
 }
 
 export async function getTickerHeadlines(limit = 10) {
   const breaking = await getBreakingNews();
   const breakingIds = breaking.map((article) => article.id);
-  const latest = getPublished()
-    .filter((article) => !breakingIds.includes(article.id))
-    .sort(newestFirst)
-    .map(withCategory);
+  const latest = await queryPublished({
+    where: breakingIds.length > 0 ? notInArray(articles.id, breakingIds) : undefined,
+    limit,
+  });
 
   return [...breaking, ...latest].slice(0, limit);
 }
 
 export async function getTopStories(limit = 4) {
-  return getPublished()
-    .filter((article) => !article.isBreaking && !article.isFeatured)
-    .sort(newestFirst)
-    .slice(0, limit)
-    .map(withCategory);
+  return queryPublished({
+    where: and(eq(articles.isBreaking, false), eq(articles.isFeatured, false)),
+    limit,
+  });
 }
 
 export async function getTrending(limit = 5) {
-  const published = getPublished().sort(newestFirst);
-  if (published.length === 0) return [];
+  const [newest] = await queryPublished({ limit: 1 });
+  if (!newest) return [];
 
-  const newestTime = new Date(published[0].publishedAt).getTime();
-  return published
-    .filter((article) => newestTime - new Date(article.publishedAt).getTime() <= HOURS_48)
-    .sort(mostViewedFirst)
-    .slice(0, limit)
-    .map(withCategory);
+  const since = new Date(new Date(newest.publishedAt).getTime() - HOURS_48).toISOString();
+  return queryPublished({
+    where: gte(articles.publishedAt, since),
+    orderBy: [desc(articles.viewCount)],
+    limit,
+  });
 }
 
 export async function getFeatured(limit = 7, skip = 4) {
-  const published = getPublished().sort(newestFirst);
-  const featured = published.filter((article) => article.isFeatured);
-  const others = published.filter((article) => !article.isBreaking && !article.isFeatured).slice(skip);
+  const featured = await queryPublished({ where: eq(articles.isFeatured, true) });
+  const others = await queryPublished({
+    where: and(eq(articles.isBreaking, false), eq(articles.isFeatured, false)),
+    limit,
+    offset: skip,
+  });
 
-  return [...featured, ...others].slice(0, limit).map(withCategory);
+  return [...featured, ...others].slice(0, limit);
 }
 
 export async function getCategorySections(perCategory = 7) {
-  const published = getPublished().sort(newestFirst);
+  const mainCategories = await db.select().from(categories).where(isNull(categories.parentId)).orderBy(asc(categories.id));
 
-  return categories
-    .filter((category) => category.parentId === null)
-    .map((category) => {
-      const categoryIds = getCategoryWithChildrenIds(category.id);
-      return {
-        category,
-        articles: published
-          .filter((article) => categoryIds.includes(article.categoryId))
-          .slice(0, perCategory)
-          .map(withCategory),
-      };
-    });
+  return Promise.all(
+    mainCategories.map(async (category) => ({
+      category,
+      articles: await getPublishedInCategory(category.id, { limit: perCategory }),
+    })),
+  );
 }
 
 export async function getPopular(limit = 5) {
-  return getPublished().sort(mostViewedFirst).slice(0, limit).map(withCategory);
+  return queryPublished({ orderBy: [desc(articles.viewCount)], limit });
 }
 
 export async function getLatest(limit = 8) {
-  return getPublished().sort(newestFirst).slice(0, limit).map(withCategory);
+  return queryPublished({ limit });
 }
 
 export async function getVideos(limit = 4) {
-  return [...videos].sort(newestFirst).slice(0, limit);
+  const rows = await db.select().from(videos).orderBy(desc(videos.publishedAt)).limit(limit);
+  return rows.map((video) => ({ ...video, thumbnail: resolveImage(video.thumbnail) }));
 }
 
 export async function getMoreNews(skip = 8, limit = 60) {
-  return getPublished().sort(newestFirst).slice(skip, skip + limit).map(withCategory);
+  return queryPublished({ limit, offset: skip });
 }

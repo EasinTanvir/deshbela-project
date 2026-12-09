@@ -10,8 +10,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function submitReporterProfile(previousState, formData) {
-  const round = previousState.round + 1;
+export async function submitReporterProfile(formData) {
   const profileId = readText(formData, "profileId");
   const values = {
     userId: readText(formData, "userId"),
@@ -23,7 +22,7 @@ export async function submitReporterProfile(previousState, formData) {
 
   const admin = await getCurrentUser();
   if (!admin || !isAdmin(admin)) {
-    return { status: "error", round, errors: { form: "Only an administrator can change reporter profiles." }, values };
+    return { status: "error", errors: { form: "Only an administrator can change reporter profiles." }, values };
   }
 
   const existing = profileId ? await getProfileForAdmin(profileId) : null;
@@ -50,10 +49,10 @@ export async function submitReporterProfile(previousState, formData) {
   }
 
   if (Object.keys(errors).length > 0) {
-    return { status: "error", round, errors, values };
+    return { status: "error", errors, values };
   }
 
   await saveReporterProfile({ id: existing ? existing.id : null, ...values, payAmount, payViews });
   revalidatePath("/", "layout");
-  redirect(`/admin/reporters?saved=${existing ? "updated" : "added"}`);
+  return { status: "success", message: existing ? "Reporter profile updated." : "Reporter profile added.", redirectTo: "/admin/reporters" };
 }

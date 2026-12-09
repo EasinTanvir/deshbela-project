@@ -1,12 +1,13 @@
-import media from "@/data/media";
-import podcastEpisodes from "@/data/podcastEpisodes";
-import { newestFirst } from "@/lib/articleHelpers";
-
-function withAudio(episode) {
-  const audio = media.find((item) => item.id === episode.audioMediaId);
-  return { ...episode, audioUrl: audio ? audio.file : null };
-}
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { media, podcastEpisodes } from "@/db/schema";
 
 export async function getPodcastEpisodes() {
-  return [...podcastEpisodes].sort(newestFirst).map(withAudio);
+  const rows = await db
+    .select({ episode: podcastEpisodes, audioUrl: media.file })
+    .from(podcastEpisodes)
+    .leftJoin(media, eq(media.id, podcastEpisodes.audioMediaId))
+    .orderBy(desc(podcastEpisodes.publishedAt));
+
+  return rows.map(({ episode, audioUrl }) => ({ ...episode, audioUrl: audioUrl || null }));
 }

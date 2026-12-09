@@ -1,24 +1,25 @@
-import articles from "@/data/articles";
-import comments from "@/data/comments";
-import users from "@/data/users";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { articles, comments, users } from "@/db/schema";
 import { getArticleCounts } from "@/lib/adminArticleData";
 import { getAdvertiserInquiries, getContactMessages } from "@/lib/messageData";
 import { getReviewQueue } from "@/lib/reviewData";
 
-function latestComments() {
-  return [...comments]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 5)
-    .map((comment) => {
-      const reader = users.find((user) => user.id === comment.userId);
-      const article = articles.find((item) => item.id === comment.articleId);
-      return {
-        ...comment,
-        readerName: reader ? reader.name : "Reader",
-        articleTitle: article ? article.title : "Deleted article",
-        articleSlug: article && article.status === "PUBLISHED" ? article.slug : null,
-      };
-    });
+async function latestComments() {
+  const rows = await db
+    .select({ comment: comments, readerName: users.name, article: articles })
+    .from(comments)
+    .leftJoin(users, eq(users.id, comments.userId))
+    .leftJoin(articles, eq(articles.id, comments.articleId))
+    .orderBy(desc(comments.createdAt))
+    .limit(5);
+
+  return rows.map(({ comment, readerName, article }) => ({
+    ...comment,
+    readerName: readerName || "Reader",
+    articleTitle: article ? article.title : "Deleted article",
+    articleSlug: article && article.status === "PUBLISHED" ? article.slug : null,
+  }));
 }
 
 async function latestMessages() {
@@ -33,12 +34,12 @@ async function latestMessages() {
 }
 
 export async function getDashboard(includeMessages) {
-  const [counts, queue] = await Promise.all([getArticleCounts(), getReviewQueue()]);
+  const [counts, queue, recentComments] = await Promise.all([getArticleCounts(), getReviewQueue(), latestComments()]);
 
   return {
     counts,
     queue: queue.slice(0, 5),
-    comments: latestComments(),
+    comments: recentComments,
     messages: includeMessages ? await latestMessages() : null,
   };
 }

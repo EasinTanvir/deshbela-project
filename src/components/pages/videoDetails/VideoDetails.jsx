@@ -15,7 +15,7 @@ export default async function VideoDetails({ slug }) {
   if (!video) notFound();
 
   const [moreVideos, latestVideos] = await Promise.all([getMoreVideos(video), getLatestVideos(video.id)]);
-  const site = getSiteConfig();
+  const site = await getSiteConfig();
   const videoUrl = `${site.siteUrl}/videos/${video.slug}`;
 
   return (

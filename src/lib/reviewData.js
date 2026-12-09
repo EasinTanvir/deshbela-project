@@ -1,40 +1,38 @@
-import articleAuthors from "@/data/articleAuthors";
-import articles from "@/data/articles";
-import editorialReviews from "@/data/editorialReviews";
-import users from "@/data/users";
+import { asc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { articleAuthors, articles, editorialReviews, users } from "@/db/schema";
+import { queryArticles } from "@/lib/articleHelpers";
 import { reviewsFor } from "@/lib/adminArticleData";
-import { withCategory } from "@/lib/articleHelpers";
 import nextId from "@/lib/nextId";
 
-function authorNames(articleId) {
-  return articleAuthors
-    .filter((link) => link.articleId === articleId)
-    .sort((a, b) => a.position - b.position)
-    .map((link) => users.find((user) => user.id === link.userId))
-    .filter(Boolean)
-    .map((user) => user.name);
+async function authorNames(articleId) {
+  const rows = await db
+    .select({ name: users.name })
+    .from(articleAuthors)
+    .innerJoin(users, eq(users.id, articleAuthors.userId))
+    .where(eq(articleAuthors.articleId, articleId))
+    .orderBy(asc(articleAuthors.position));
+  return rows.map((row) => row.name);
 }
 
 export async function getReviewQueue() {
-  return articles
-    .filter((article) => article.status === "IN_REVIEW")
-    .map((article) => ({ ...withCategory(article), authorNames: authorNames(article.id) }))
-    .sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
+  const queue = await queryArticles({ where: eq(articles.status, "IN_REVIEW"), orderBy: [asc(articles.updatedAt)] });
+  return Promise.all(queue.map(async (article) => ({ ...article, authorNames: await authorNames(article.id) })));
 }
 
 export async function getArticleForReview(articleId) {
-  const article = articles.find((item) => item.id === articleId);
+  const [article] = await queryArticles({ where: eq(articles.id, articleId), limit: 1 });
   if (!article) return null;
 
-  return { ...withCategory(article), authorNames: authorNames(articleId), reviews: reviewsFor(articleId) };
+  return { ...article, authorNames: await authorNames(articleId), reviews: await reviewsFor(articleId) };
 }
 
 export async function saveReview({ articleId, editorId, decision, comment, scheduledAt }, now) {
-  const article = articles.find((item) => item.id === articleId);
+  const [article] = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
   if (!article || article.status !== "IN_REVIEW") return false;
 
-  editorialReviews.push({
-    id: nextId(editorialReviews, "review"),
+  await db.insert(editorialReviews).values({
+    id: await nextId(editorialReviews, "review"),
     articleId,
     editorId,
     decision,
@@ -42,13 +40,15 @@ export async function saveReview({ articleId, editorId, decision, comment, sched
     reviewedAt: now,
   });
 
+  let changes;
   if (decision === "REJECTED") {
-    Object.assign(article, { status: "REJECTED", updatedAt: now });
+    changes = { status: "REJECTED", updatedAt: now };
   } else if (scheduledAt) {
-    Object.assign(article, { status: "SCHEDULED", scheduledAt, updatedAt: now });
+    changes = { status: "SCHEDULED", scheduledAt, updatedAt: now };
   } else {
-    Object.assign(article, { status: "PUBLISHED", scheduledAt: null, publishedAt: now, updatedAt: now });
+    changes = { status: "PUBLISHED", scheduledAt: null, publishedAt: now, updatedAt: now };
   }
+  await db.update(articles).set(changes).where(eq(articles.id, articleId));
 
   return true;
 }

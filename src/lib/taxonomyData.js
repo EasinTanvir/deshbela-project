@@ -1,94 +1,102 @@
-import articles from "@/data/articles";
-import articleTags from "@/data/articleTags";
-import categories from "@/data/categories";
-import tags from "@/data/tags";
+import { asc, count, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { articles, articleTags, categories, tags } from "@/db/schema";
 import nextId from "@/lib/nextId";
 
-function articleCountFor(categoryId) {
-  return articles.filter((article) => article.categoryId === categoryId).length;
-}
-
-function tagUseCount(tagId) {
-  return articleTags.filter((link) => link.tagId === tagId).length;
+async function articleCountFor(categoryId) {
+  const [row] = await db.select({ total: count() }).from(articles).where(eq(articles.categoryId, categoryId));
+  return row.total;
 }
 
 export async function getCategoryTree() {
-  return categories
+  const rows = await db
+    .select({ category: categories, total: count(articles.id) })
+    .from(categories)
+    .leftJoin(articles, eq(articles.categoryId, categories.id))
+    .groupBy(categories.id)
+    .orderBy(asc(categories.id));
+
+  const withCount = rows.map(({ category, total }) => ({ ...category, articleCount: total }));
+
+  return withCount
     .filter((category) => !category.parentId)
     .map((parent) => ({
       ...parent,
-      articleCount: articleCountFor(parent.id),
-      children: categories
-        .filter((category) => category.parentId === parent.id)
-        .map((child) => ({ ...child, articleCount: articleCountFor(child.id) })),
+      children: withCount.filter((category) => category.parentId === parent.id),
     }));
 }
 
 export async function getCategory(categoryId) {
-  return categories.find((category) => category.id === categoryId) || null;
+  const [category] = await db.select().from(categories).where(eq(categories.id, categoryId)).limit(1);
+  return category || null;
 }
 
 export async function isCategorySlugTaken(slug, exceptId) {
-  return categories.some((category) => category.slug === slug && category.id !== exceptId);
+  const rows = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, slug));
+  return rows.some((row) => row.id !== exceptId);
 }
 
 export async function hasSubCategories(categoryId) {
-  return categories.some((category) => category.parentId === categoryId);
+  const [row] = await db.select({ total: count() }).from(categories).where(eq(categories.parentId, categoryId));
+  return row.total > 0;
 }
 
 export async function isTopCategory(categoryId) {
-  return categories.some((category) => category.id === categoryId && !category.parentId);
+  const category = await getCategory(categoryId);
+  return Boolean(category && !category.parentId);
 }
 
 export async function saveCategory({ id, name, slug, parentId }) {
-  const existing = categories.find((category) => category.id === id);
-  if (existing) {
-    Object.assign(existing, { name, slug, parentId: parentId || null });
+  if (id && (await getCategory(id))) {
+    await db
+      .update(categories)
+      .set({ name, slug, parentId: parentId || null })
+      .where(eq(categories.id, id));
     return;
   }
 
-  categories.push({ id: nextId(categories, "cat"), parentId: parentId || null, name, slug });
+  await db.insert(categories).values({ id: await nextId(categories, "cat"), parentId: parentId || null, name, slug });
 }
 
 export async function deleteCategory(categoryId) {
-  const index = categories.findIndex((category) => category.id === categoryId);
-  const isInUse = articleCountFor(categoryId) > 0 || (await hasSubCategories(categoryId));
-  if (index === -1 || isInUse) return false;
+  const existing = await getCategory(categoryId);
+  const isInUse = (await articleCountFor(categoryId)) > 0 || (await hasSubCategories(categoryId));
+  if (!existing || isInUse) return false;
 
-  categories.splice(index, 1);
+  await db.delete(categories).where(eq(categories.id, categoryId));
   return true;
 }
 
 export async function getTagsWithUse() {
-  return [...tags]
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((tag) => ({ ...tag, articleCount: tagUseCount(tag.id) }));
+  const rows = await db
+    .select({ tag: tags, total: count(articleTags.articleId) })
+    .from(tags)
+    .leftJoin(articleTags, eq(articleTags.tagId, tags.id))
+    .groupBy(tags.id)
+    .orderBy(asc(tags.name));
+
+  return rows.map(({ tag, total }) => ({ ...tag, articleCount: total }));
 }
 
 export async function getTag(tagId) {
-  return tags.find((tag) => tag.id === tagId) || null;
+  const [tag] = await db.select().from(tags).where(eq(tags.id, tagId)).limit(1);
+  return tag || null;
 }
 
 export async function isTagSlugTaken(slug, exceptId) {
-  return tags.some((tag) => tag.slug === slug && tag.id !== exceptId);
+  const rows = await db.select({ id: tags.id }).from(tags).where(eq(tags.slug, slug));
+  return rows.some((row) => row.id !== exceptId);
 }
 
 export async function saveTag({ id, name, slug }) {
-  const existing = tags.find((tag) => tag.id === id);
-  if (existing) {
-    Object.assign(existing, { name, slug });
+  if (id && (await getTag(id))) {
+    await db.update(tags).set({ name, slug }).where(eq(tags.id, id));
     return;
   }
 
-  tags.push({ id: nextId(tags, "tag"), name, slug });
+  await db.insert(tags).values({ id: await nextId(tags, "tag"), name, slug });
 }
 
 export async function deleteTag(tagId) {
-  const index = tags.findIndex((tag) => tag.id === tagId);
-  if (index === -1) return;
-
-  tags.splice(index, 1);
-  for (let i = articleTags.length - 1; i >= 0; i -= 1) {
-    if (articleTags[i].tagId === tagId) articleTags.splice(i, 1);
-  }
+  await db.delete(tags).where(eq(tags.id, tagId));
 }

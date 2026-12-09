@@ -3,7 +3,7 @@
 import { setNewsletterSubscription } from "@/lib/accountData";
 import { getCurrentUser } from "@/lib/currentUser";
 
-export async function saveNotificationSettings(previousState, formData) {
+export async function saveNotificationSettings(formData) {
   const user = await getCurrentUser();
   if (!user) {
     return { status: "error", message: "Please log in again." };

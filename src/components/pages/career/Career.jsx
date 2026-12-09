@@ -5,7 +5,7 @@ import { getSiteConfig } from "@/lib/siteData";
 
 export default async function Career() {
   const page = await getPageBySlug("career");
-  const site = getSiteConfig();
+  const site = await getSiteConfig();
 
   return (
     <InfoPageLayout page={page} href="/career">

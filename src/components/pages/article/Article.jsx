@@ -33,7 +33,7 @@ export default async function Article({ slug }) {
     getMostRead(article.id),
   ]);
 
-  const site = getSiteConfig();
+  const site = await getSiteConfig();
   const articleUrl = `${site.siteUrl}/news/${article.slug}`;
 
   const breadcrumbItems = [];

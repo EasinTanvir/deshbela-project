@@ -9,7 +9,7 @@ import { getSiteConfig } from "@/lib/siteData";
 
 export default async function Contact() {
   const page = await getPageBySlug("contact");
-  const site = getSiteConfig();
+  const site = await getSiteConfig();
 
   return (
     <Container className="mt-6">

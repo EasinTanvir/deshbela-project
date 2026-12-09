@@ -1,6 +1,6 @@
 "use server";
 
-import { isEmailTaken } from "@/lib/authData";
+import { createUser, isEmailTaken } from "@/lib/authData";
 import { hashPassword } from "@/lib/passwords";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -10,7 +10,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function registerReader(previousState, formData) {
+export async function registerReader(formData) {
   const values = {
     name: readText(formData, "name"),
     email: readText(formData, "email"),
@@ -40,14 +40,7 @@ export async function registerReader(previousState, formData) {
     return { status: "error", errors, values: { ...values, terms: agreed } };
   }
 
-  const newUser = {
-    roleId: "role-reader",
-    name: values.name,
-    email: values.email.toLowerCase(),
-    passwordHash: hashPassword(password),
-    twoFactorEnabled: false,
-    status: "ACTIVE",
-  };
+  await createUser({ name: values.name, email: values.email, passwordHash: hashPassword(password) });
 
-  return { status: "created", errors: {}, values: { name: newUser.name } };
+  return { status: "created", message: "Your account has been created.", errors: {}, values: { name: values.name } };
 }

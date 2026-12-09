@@ -10,7 +10,7 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function updateProfile(previousState, formData) {
+export async function updateProfile(formData) {
   const user = await getCurrentUser();
   if (!user) {
     return { status: "error", errors: { form: "Please log in again." }, values: {} };
