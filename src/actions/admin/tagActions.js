@@ -14,7 +14,7 @@ function readText(formData, name) {
 }
 
 async function isAllowed() {
-  const user = await getCurrentUser("role-admin");
+  const user = await getCurrentUser();
   return Boolean(user && isEditorOrAdmin(user));
 }
 

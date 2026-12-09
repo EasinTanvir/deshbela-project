@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { sendAdvertiserInquiry } from "@/actions/advertiseActions";
+import { sendAdvertiserInquiry } from "@/actions/common/advertiserInquiryActions";
 import FormField from "@/components/common/FormField";
 
 const initialState = { status: "idle", errors: {}, values: {} };

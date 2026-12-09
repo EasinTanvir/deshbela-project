@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { submitCategory } from "@/actions/categoryActions";
+import { submitCategory } from "@/actions/admin/categoryActions";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";

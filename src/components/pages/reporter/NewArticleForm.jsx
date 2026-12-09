@@ -1,4 +1,4 @@
-import { saveNewArticle } from "@/actions/articleActions";
+import { saveNewArticle } from "@/actions/reporter/articleActions";
 import ArticleForm from "@/components/pages/reporter/ArticleForm";
 import { requireReporter } from "@/lib/currentUser";
 import { getArticleFormOptions } from "@/lib/reporterData";

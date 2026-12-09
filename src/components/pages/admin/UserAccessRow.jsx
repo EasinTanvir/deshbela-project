@@ -1,4 +1,4 @@
-import { changeUserAccess } from "@/actions/userActions";
+import { changeUserAccess } from "@/actions/admin/userAccessActions";
 import { formatDay } from "@/lib/formatDate";
 
 const selectClass = "w-full border border-line bg-paper px-2 py-1.5 text-sm text-ink outline-none focus:border-ink";

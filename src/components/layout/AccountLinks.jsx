@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { logOut } from "@/actions/logoutActions";
+import { logOut } from "@/actions/common/logoutActions";
 import LoginLinks from "@/components/layout/LoginLinks";
 import { getCurrentUser, homePathFor } from "@/lib/currentUser";
 

@@ -1,4 +1,4 @@
-import { removeStaffArticle } from "@/actions/adminArticleActions";
+import { removeStaffArticle } from "@/actions/admin/articleActions";
 
 export default function DeleteArticleForm({ articleId }) {
   return (

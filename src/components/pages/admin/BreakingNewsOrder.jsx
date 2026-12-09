@@ -1,4 +1,4 @@
-import { moveBreaking, removeBreaking } from "@/actions/breakingNewsActions";
+import { moveBreaking, removeBreaking } from "@/actions/admin/breakingNewsActions";
 
 export default function BreakingNewsOrder({ articles }) {
   if (articles.length === 0) {

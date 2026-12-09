@@ -1,4 +1,4 @@
-import { addBreaking } from "@/actions/breakingNewsActions";
+import { addBreaking } from "@/actions/admin/breakingNewsActions";
 
 export default function AddBreakingForm({ candidates }) {
   if (candidates.length === 0) {

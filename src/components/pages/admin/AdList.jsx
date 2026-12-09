@@ -1,4 +1,4 @@
-import { removeAdvertisement, toggleAdvertisement } from "@/actions/adActions";
+import { removeAdvertisement, toggleAdvertisement } from "@/actions/admin/adActions";
 import MediaImage from "@/components/common/MediaImage";
 import { formatDay } from "@/lib/formatDate";
 

@@ -1,4 +1,4 @@
-import { removeContactMessage } from "@/actions/messageActions";
+import { removeContactMessage } from "@/actions/admin/messageActions";
 import formatDate from "@/lib/formatDate";
 
 export default function ContactMessageList({ messages }) {

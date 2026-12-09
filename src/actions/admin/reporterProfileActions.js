@@ -21,7 +21,7 @@ export async function submitReporterProfile(previousState, formData) {
     payViews: readText(formData, "payViews") || "1000",
   };
 
-  const admin = await getCurrentUser("role-admin");
+  const admin = await getCurrentUser();
   if (!admin || !isAdmin(admin)) {
     return { status: "error", round, errors: { form: "Only an administrator can change reporter profiles." }, values };
   }

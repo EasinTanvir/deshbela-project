@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { removeSavedNews } from "@/actions/bookmarkActions";
+import { removeSavedNews } from "@/actions/user/savedNewsActions";
 import NewsCard from "@/components/common/NewsCard";
 import { requireUser } from "@/lib/currentUser";
 import { getBookmarkedNews } from "@/lib/accountData";

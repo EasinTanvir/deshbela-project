@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { registerReader } from "@/actions/registerActions";
+import { registerReader } from "@/actions/common/registerActions";
 import FormField from "@/components/common/FormField";
 
 const initialState = { status: "idle", errors: {}, values: {} };

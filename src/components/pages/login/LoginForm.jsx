@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { logIn } from "@/actions/loginActions";
+import { logIn } from "@/actions/common/loginActions";
 import FormField from "@/components/common/FormField";
 
 const initialState = { status: "idle", errors: {}, values: {} };

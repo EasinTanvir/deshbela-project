@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveNotificationSettings } from "@/actions/notificationActions";
+import { saveNotificationSettings } from "@/actions/user/notificationActions";
 
 export default function NewsletterSettings({ email, isSubscribed }) {
   const [state, formAction, pending] = useActionState(saveNotificationSettings, {

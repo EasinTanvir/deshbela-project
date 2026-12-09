@@ -19,7 +19,7 @@ export async function savePage(previousState, formData) {
     metaDescription: readText(formData, "metaDescription"),
   };
 
-  const admin = await getCurrentUser("role-admin");
+  const admin = await getCurrentUser();
   if (!admin || !isAdmin(admin)) {
     return { status: "error", round, errors: { form: "Only an administrator can change website pages." }, values };
   }

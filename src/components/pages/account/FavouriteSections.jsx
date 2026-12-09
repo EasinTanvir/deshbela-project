@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveFavouriteCategories } from "@/actions/feedActions";
+import { saveFavouriteCategories } from "@/actions/user/favouriteSectionActions";
 
 export default function FavouriteSections({ categories, selectedIds }) {
   const [state, formAction, pending] = useActionState(saveFavouriteCategories, { status: "idle", message: "" });

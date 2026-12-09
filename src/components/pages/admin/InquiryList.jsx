@@ -1,4 +1,4 @@
-import { markReplied } from "@/actions/messageActions";
+import { markReplied } from "@/actions/admin/messageActions";
 import formatDate from "@/lib/formatDate";
 
 export default function InquiryList({ inquiries }) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveSeoSettings } from "@/actions/seoActions";
+import { saveSeoSettings } from "@/actions/admin/seoActions";
 import FormField from "@/components/common/FormField";
 import MediaImage from "@/components/common/MediaImage";
 

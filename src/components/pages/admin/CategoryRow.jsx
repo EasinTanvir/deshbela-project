@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { removeCategory } from "@/actions/categoryActions";
+import { removeCategory } from "@/actions/admin/categoryActions";
 
 export default function CategoryRow({ category, isChild }) {
   const canDelete = category.articleCount === 0 && (!category.children || category.children.length === 0);

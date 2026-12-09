@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { savePage } from "@/actions/pageActions";
+import { savePage } from "@/actions/admin/pageActions";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { createAdvertisement } from "@/actions/adActions";
+import { createAdvertisement } from "@/actions/admin/adActions";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";

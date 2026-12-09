@@ -1,4 +1,4 @@
-import { runBackup } from "@/actions/backupActions";
+import { runBackup } from "@/actions/admin/backupActions";
 import SectionTitle from "@/components/common/SectionTitle";
 import AdminNotice from "@/components/pages/admin/AdminNotice";
 import BackupHistory from "@/components/pages/admin/BackupHistory";

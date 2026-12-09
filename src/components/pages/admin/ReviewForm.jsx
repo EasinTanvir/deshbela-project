@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { reviewArticle } from "@/actions/reviewActions";
+import { reviewArticle } from "@/actions/admin/reviewActions";
 import FormField from "@/components/common/FormField";
 
 const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";

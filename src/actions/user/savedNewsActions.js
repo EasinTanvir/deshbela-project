@@ -5,7 +5,7 @@ import { removeBookmark } from "@/lib/accountData";
 import { getCurrentUser } from "@/lib/currentUser";
 
 export async function removeSavedNews(formData) {
-  const user = await getCurrentUser("role-reader");
+  const user = await getCurrentUser();
   if (!user) return;
 
   const articleId = formData.get("articleId");

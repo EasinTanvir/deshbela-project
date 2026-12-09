@@ -1,4 +1,4 @@
-import { removeMedia, uploadMedia } from "@/actions/mediaActions";
+import { removeMedia, uploadMedia } from "@/actions/reporter/mediaActions";
 import MediaGrid from "@/components/common/MediaGrid";
 import MediaUploadForm from "@/components/common/MediaUploadForm";
 import SectionTitle from "@/components/common/SectionTitle";

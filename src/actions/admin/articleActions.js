@@ -8,7 +8,7 @@ import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
 import { checkStaffArticle, readStaffArticleForm } from "@/lib/staffArticleForm";
 
 async function getEditor() {
-  const user = await getCurrentUser("role-admin");
+  const user = await getCurrentUser();
   return user && isEditorOrAdmin(user) ? user : null;
 }
 

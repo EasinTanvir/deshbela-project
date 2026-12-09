@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { deleteDraft, saveArticleChanges } from "@/actions/articleActions";
+import { deleteDraft, saveArticleChanges } from "@/actions/reporter/articleActions";
 import EditorFeedback from "@/components/common/EditorFeedback";
 import StatusLabel from "@/components/common/StatusLabel";
 import ArticleForm from "@/components/pages/reporter/ArticleForm";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { removeTag } from "@/actions/tagActions";
+import { removeTag } from "@/actions/admin/tagActions";
 
 export default function TagTable({ tags }) {
   return (

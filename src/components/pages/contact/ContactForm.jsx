@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { sendContactMessage } from "@/actions/contactActions";
+import { sendContactMessage } from "@/actions/common/contactActions";
 import FormField from "@/components/common/FormField";
 
 const initialState = { status: "idle", errors: {}, values: {} };

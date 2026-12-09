@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { saveStaffArticle } from "@/actions/adminArticleActions";
+import { saveStaffArticle } from "@/actions/admin/articleActions";
 import FormField from "@/components/common/FormField";
 import PhotoPicker from "@/components/common/PhotoPicker";
 import TagPicker from "@/components/common/TagPicker";
