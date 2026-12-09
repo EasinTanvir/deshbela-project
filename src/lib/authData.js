@@ -1,34 +1,54 @@
-import roles from "@/data/roles";
-import users from "@/data/users";
+import { eq, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { roles, users } from "@/db/schema";
+
+async function findUser(condition) {
+  const [row] = await db
+    .select({ user: users, roleName: roles.name })
+    .from(users)
+    .leftJoin(roles, eq(roles.id, users.roleId))
+    .where(condition)
+    .limit(1);
+
+  return row ? { ...row.user, roleName: row.roleName || "Reader" } : null;
+}
 
 export async function findUserByEmail(email) {
-  const user = users.find((item) => item.email.toLowerCase() === email.toLowerCase());
-  if (!user) return null;
-
-  const role = roles.find((item) => item.id === user.roleId);
-  return { ...user, roleName: role ? role.name : "Reader" };
+  return findUser(eq(sql`lower(${users.email})`, email.toLowerCase()));
 }
 
 export async function findUserById(id) {
-  const user = users.find((item) => item.id === id);
-  if (!user) return null;
-
-  const role = roles.find((item) => item.id === user.roleId);
-  return { ...user, roleName: role ? role.name : "Reader" };
+  return findUser(eq(users.id, id));
 }
 
 export async function isEmailTaken(email) {
-  return users.some((item) => item.email.toLowerCase() === email.toLowerCase());
+  const [row] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(sql`lower(${users.email})`, email.toLowerCase()))
+    .limit(1);
+  return Boolean(row);
+}
+
+export async function createUser({ name, email, passwordHash }) {
+  const id = `user-${Date.now().toString(36)}`;
+  await db.insert(users).values({
+    id,
+    roleId: "role-reader",
+    name,
+    email: email.toLowerCase(),
+    passwordHash,
+    twoFactorEnabled: false,
+    status: "ACTIVE",
+    createdAt: new Date().toISOString(),
+  });
+  return id;
 }
 
 export async function updateUserProfile(userId, { name, email }) {
-  const user = users.find((item) => item.id === userId);
-  if (!user) return;
-  user.name = name;
-  user.email = email.toLowerCase();
+  await db.update(users).set({ name, email: email.toLowerCase() }).where(eq(users.id, userId));
 }
 
 export async function updateUserPassword(userId, passwordHash) {
-  const user = users.find((item) => item.id === userId);
-  if (user) user.passwordHash = passwordHash;
+  await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
 }
