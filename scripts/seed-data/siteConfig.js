@@ -5,8 +5,8 @@ const siteConfig = {
   description:
     "DESHBELA is an online news portal with national, international, politics, economy, sports, technology and entertainment news.",
   logoUrl: null,
-  adsensePublisherId: "ca-pub-1234567890123456",
-  analyticsId: "G-4B7Q2X9KLM",
+  adsensePublisherId: "",
+  analyticsId: "",
 
   seo: {
     siteTitle: "DESHBELA - Latest News",

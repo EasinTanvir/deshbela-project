@@ -28,7 +28,7 @@ npm run dev
 ```
 
 Put `DATABASE_URL` (the Neon connection string) in `.env`, and `AUTH_SECRET` in `.env.local`.
-`db:migrate` creates the tables and `db:seed` loads the sample stories, users and settings.
+`db:migrate` creates the tables and `db:seed` clears them and loads only the base data: roles, categories, membership plans, ad places, static pages, site settings and one administrator.
 
 Open http://localhost:3000 in the browser.
 
@@ -151,8 +151,8 @@ The full set of conventions is in `CLAUDE.md`.
 | `/admin/settings` | Site settings (SRS 4.6, 4.7, 4.11) | Site name, tagline, logo, social media links, Google AdSense publisher ID and Google Analytics ID |
 
 Data lives in Neon PostgreSQL. The tables are in `src/db/schema/` (Drizzle) and the migrations are in `drizzle/`.
-`src/lib/*Data.js` are the only files that run queries. Sample data for the seed script is in `scripts/seed-data/`;
-`npm run db:seed` clears the tables and loads it again.
+`src/lib/*Data.js` are the only files that run queries. The base data for the seed script is in `scripts/seed-data/`;
+`npm run db:seed` clears every table and loads it again, so do not run it on a site with real content.
 
 Login uses Auth.js (`src/auth.js`) with the credentials provider and a 7 day JWT session. `src/proxy.js` sends
 visitors who are not logged in away from `/admin`, `/reporter` and `/account`, and every page and action checks
@@ -164,8 +164,8 @@ Server actions are split by who uses them: `src/actions/user/`, `src/actions/rep
 in `useState` and call the action directly. HTTP calls use the shared Axios client in `src/lib/http/apiClient.js`
 (article views go to `/api/articles/[id]/views`).
 
-Sample accounts use the password `password123` (readers: `kamal.hossain@example.com`; reporter:
-`nusrat.jahan@example.com`; editor: `shahana.parvin@example.com`; admin: `rafiq.islam@example.com`).
+The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`. Set `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` in `.env` before seeding to use your own. Create reporters and editors from the register page and change their role in Admin > Users.
 
 Reporters land on `/reporter` after login. Only the Reporter role can open these pages; other users are
 sent to `/account`. Uploaded photos are kept as data URLs in the database for now; they will move to file storage later.
