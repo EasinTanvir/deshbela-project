@@ -33,5 +33,5 @@ export async function sendContactMessage(formData) {
   }
 
   await saveContactMessage(values, new Date().toISOString());
-  return { status: "sent", errors: {}, values: {} };
+  return { status: "sent", message: "Your message has been sent.", errors: {}, values: {} };
 }

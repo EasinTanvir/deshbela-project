@@ -34,5 +34,5 @@ export async function sendAdvertiserInquiry(formData) {
   }
 
   await saveAdvertiserInquiry(values, new Date().toISOString());
-  return { status: "sent", errors: {}, values: {} };
+  return { status: "sent", message: "Your inquiry has been sent.", errors: {}, values: {} };
 }
