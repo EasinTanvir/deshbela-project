@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 
-export default function ActionButton({ action, fields, children, className, label, confirmText, busyText }) {
+export default function ActionButton({ action, fields = {}, children, className, label, confirmText, busyText, disabled = false }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -32,7 +32,7 @@ export default function ActionButton({ action, fields, children, className, labe
   }
 
   return (
-    <button type="button" onClick={handleClick} disabled={pending} aria-label={label} className={`${className} disabled:opacity-60`}>
+    <button type="button" onClick={handleClick} disabled={pending || disabled} aria-label={label} className={`${className} disabled:opacity-60`}>
       {pending && busyText ? busyText : children}
     </button>
   );

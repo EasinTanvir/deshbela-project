@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ActionButton from "@/components/common/ActionButton";
 import { logOut } from "@/actions/common/logoutActions";
 import LoginLinks from "@/components/layout/LoginLinks";
 import { getCurrentUser, homePathFor } from "@/lib/currentUser";
@@ -13,11 +14,13 @@ export default async function AccountLinks() {
         <span className="sr-only">Logged in as </span>
         {user.name.split(" ")[0]}
       </Link>
-      <form action={logOut}>
-        <button type="submit" className="font-semibold text-muted hover:text-ink hover:underline">
-          Log out
-        </button>
-      </form>
+      <ActionButton
+        action={logOut}
+       
+        className="font-semibold text-muted hover:text-ink hover:underline"
+      >
+        Log out
+      </ActionButton>
     </div>
   );
 }

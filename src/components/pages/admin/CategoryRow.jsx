@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ActionButton from "@/components/common/ActionButton";
 import { removeCategory } from "@/actions/admin/categoryActions";
 
 export default function CategoryRow({ category, isChild }) {
@@ -17,16 +18,14 @@ export default function CategoryRow({ category, isChild }) {
           Edit
         </Link>
         {canDelete && (
-          <form action={removeCategory}>
-            <input type="hidden" name="categoryId" value={category.id} />
-            <button
-              type="submit"
-              aria-label={`Delete the section ${category.name}`}
-              className="font-semibold text-brand hover:underline"
-            >
-              Delete
-            </button>
-          </form>
+          <ActionButton
+            action={removeCategory}
+            fields={{ categoryId: category.id }}
+            className="font-semibold text-brand hover:underline"
+            label={`Delete the section ${category.name}`}
+          >
+            Delete
+          </ActionButton>
         )}
       </div>
     </div>

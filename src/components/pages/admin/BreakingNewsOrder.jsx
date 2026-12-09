@@ -1,4 +1,5 @@
 import { moveBreaking, removeBreaking } from "@/actions/admin/breakingNewsActions";
+import ActionButton from "@/components/common/ActionButton";
 
 export default function BreakingNewsOrder({ articles }) {
   if (articles.length === 0) {
@@ -18,40 +19,32 @@ export default function BreakingNewsOrder({ articles }) {
             </p>
           </div>
           <div className="flex gap-2 text-sm">
-            <form action={moveBreaking}>
-              <input type="hidden" name="articleId" value={article.id} />
-              <input type="hidden" name="direction" value="up" />
-              <button
-                type="submit"
-                disabled={index === 0}
-                aria-label={`Move "${article.title}" up`}
-                className="border border-line px-3 py-1 text-ink hover:bg-surface disabled:opacity-40"
-              >
-                Up
-              </button>
-            </form>
-            <form action={moveBreaking}>
-              <input type="hidden" name="articleId" value={article.id} />
-              <input type="hidden" name="direction" value="down" />
-              <button
-                type="submit"
-                disabled={index === articles.length - 1}
-                aria-label={`Move "${article.title}" down`}
-                className="border border-line px-3 py-1 text-ink hover:bg-surface disabled:opacity-40"
-              >
-                Down
-              </button>
-            </form>
-            <form action={removeBreaking}>
-              <input type="hidden" name="articleId" value={article.id} />
-              <button
-                type="submit"
-                aria-label={`Remove "${article.title}" from breaking news`}
-                className="px-2 py-1 font-semibold text-brand hover:underline"
-              >
-                Remove
-              </button>
-            </form>
+            <ActionButton
+              action={moveBreaking}
+              fields={{ articleId: article.id, direction: "up" }}
+              className="border border-line px-3 py-1 text-ink hover:bg-surface disabled:opacity-40"
+              label={`Move "${article.title}" up`}
+              disabled={index === 0}
+            >
+              Up
+            </ActionButton>
+            <ActionButton
+              action={moveBreaking}
+              fields={{ articleId: article.id, direction: "down" }}
+              className="border border-line px-3 py-1 text-ink hover:bg-surface disabled:opacity-40"
+              label={`Move "${article.title}" down`}
+              disabled={index === articles.length - 1}
+            >
+              Down
+            </ActionButton>
+            <ActionButton
+              action={removeBreaking}
+              fields={{ articleId: article.id }}
+              className="px-2 py-1 font-semibold text-brand hover:underline"
+              label={`Remove "${article.title}" from breaking news`}
+            >
+              Remove
+            </ActionButton>
           </div>
         </li>
       ))}

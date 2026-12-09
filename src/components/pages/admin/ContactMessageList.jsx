@@ -1,4 +1,5 @@
 import { removeContactMessage } from "@/actions/admin/messageActions";
+import ActionButton from "@/components/common/ActionButton";
 import formatDate from "@/lib/formatDate";
 
 export default function ContactMessageList({ messages }) {
@@ -22,16 +23,14 @@ export default function ContactMessageList({ messages }) {
             <a href={`mailto:${message.email}`} className="font-semibold text-brand hover:underline">
               Reply to {message.email}
             </a>
-            <form action={removeContactMessage}>
-              <input type="hidden" name="messageId" value={message.id} />
-              <button
-                type="submit"
-                aria-label={`Delete the message "${message.subject}"`}
-                className="text-muted hover:text-ink hover:underline"
-              >
-                Delete
-              </button>
-            </form>
+            <ActionButton
+              action={removeContactMessage}
+              fields={{ messageId: message.id }}
+              className="text-muted hover:text-ink hover:underline"
+              label={`Delete the message "${message.subject}"`}
+            >
+              Delete
+            </ActionButton>
           </div>
         </li>
       ))}

@@ -1,4 +1,5 @@
 import { removeAdvertisement, toggleAdvertisement } from "@/actions/admin/adActions";
+import ActionButton from "@/components/common/ActionButton";
 import MediaImage from "@/components/common/MediaImage";
 import { formatDay } from "@/lib/formatDate";
 
@@ -38,23 +39,21 @@ export default function AdList({ ads }) {
             {ad.adsenseSlotId && <p className="text-xs text-muted">Slot {ad.adsenseSlotId}</p>}
           </div>
           <div className="flex items-start gap-4 text-sm sm:col-span-3 sm:justify-end">
-            <form action={toggleAdvertisement}>
-              <input type="hidden" name="adId" value={ad.id} />
-              <input type="hidden" name="status" value={ad.status === "PAUSED" ? "ACTIVE" : "PAUSED"} />
-              <button type="submit" className="font-semibold text-ink hover:underline">
-                {ad.status === "PAUSED" ? "Run again" : "Pause"}
-              </button>
-            </form>
-            <form action={removeAdvertisement}>
-              <input type="hidden" name="adId" value={ad.id} />
-              <button
-                type="submit"
-                aria-label={`Remove the ad ${ad.title}`}
-                className="font-semibold text-brand hover:underline"
-              >
-                Remove
-              </button>
-            </form>
+            <ActionButton
+              action={toggleAdvertisement}
+              fields={{ adId: ad.id, status: ad.status === "PAUSED" ? "ACTIVE" : "PAUSED" }}
+              className="font-semibold text-ink hover:underline"
+            >
+              {ad.status === "PAUSED" ? "Run again" : "Pause"}
+            </ActionButton>
+            <ActionButton
+              action={removeAdvertisement}
+              fields={{ adId: ad.id }}
+              className="font-semibold text-brand hover:underline"
+              label={`Remove the ad ${ad.title}`}
+            >
+              Remove
+            </ActionButton>
           </div>
         </li>
       ))}

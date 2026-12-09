@@ -1,4 +1,5 @@
 import { markReplied } from "@/actions/admin/messageActions";
+import ActionButton from "@/components/common/ActionButton";
 import formatDate from "@/lib/formatDate";
 
 export default function InquiryList({ inquiries }) {
@@ -30,12 +31,13 @@ export default function InquiryList({ inquiries }) {
               {inquiry.phone}
             </a>
             {inquiry.status === "NEW" && (
-              <form action={markReplied}>
-                <input type="hidden" name="inquiryId" value={inquiry.id} />
-                <button type="submit" className="font-semibold text-ink hover:underline">
-                  Mark as replied
-                </button>
-              </form>
+              <ActionButton
+                action={markReplied}
+                fields={{ inquiryId: inquiry.id }}
+                className="font-semibold text-ink hover:underline"
+              >
+                Mark as replied
+              </ActionButton>
             )}
           </div>
         </li>

@@ -1,3 +1,4 @@
+import ActionButton from "@/components/common/ActionButton";
 import MediaImage from "@/components/common/MediaImage";
 import formatFileSize from "@/lib/formatFileSize";
 import { formatDay } from "@/lib/formatDate";
@@ -27,16 +28,14 @@ export default function MediaGrid({ items, removeAction }) {
                 In use ({item.usedIn} {item.usedIn === 1 ? "time" : "times"})
               </span>
             ) : (
-              <form action={removeAction}>
-                <input type="hidden" name="mediaId" value={item.id} />
-                <button
-                  type="submit"
-                  aria-label={`Delete the photo "${item.altText}"`}
-                  className="font-semibold text-brand hover:underline"
-                >
-                  Delete
-                </button>
-              </form>
+              <ActionButton
+                action={removeAction}
+                fields={{ mediaId: item.id }}
+                className="font-semibold text-brand hover:underline"
+                label={`Delete the photo "${item.altText}"`}
+              >
+                Delete
+              </ActionButton>
             )}
           </div>
         </li>

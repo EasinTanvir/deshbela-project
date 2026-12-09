@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ActionButton from "@/components/common/ActionButton";
 import { removeSavedNews } from "@/actions/user/savedNewsActions";
 import NewsCard from "@/components/common/NewsCard";
 import { requireUser } from "@/lib/currentUser";
@@ -35,16 +36,14 @@ export default async function SavedNewsList() {
                 Saved on <time dateTime={article.savedAt}>{formatDay(article.savedAt)}</time>
               </p>
             </div>
-            <form action={removeSavedNews} className="shrink-0">
-              <input type="hidden" name="articleId" value={article.id} />
-              <button
-                type="submit"
-                aria-label={`Remove "${article.title}" from saved news`}
-                className="border border-line px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink"
-              >
-                Remove
-              </button>
-            </form>
+            <ActionButton
+              action={removeSavedNews}
+              fields={{ articleId: article.id }}
+              className="border border-line px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink"
+              label={`Remove "${article.title}" from saved news`}
+            >
+              Remove
+            </ActionButton>
           </li>
         ))}
       </ul>

@@ -7,7 +7,7 @@ export default function NewsletterForm() {
 
   function handleSubmit(event) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(event.currentTarget, event.nativeEvent.submitter);
     if (form.get("website")) return;
     setDone(true);
   }

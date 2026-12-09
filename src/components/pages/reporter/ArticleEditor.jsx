@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { deleteDraft, saveArticleChanges } from "@/actions/reporter/articleActions";
+import ActionButton from "@/components/common/ActionButton";
 import EditorFeedback from "@/components/common/EditorFeedback";
 import StatusLabel from "@/components/common/StatusLabel";
 import ArticleForm from "@/components/pages/reporter/ArticleForm";
@@ -52,13 +53,17 @@ export default async function ArticleEditor({ params }) {
           />
 
           {article.status === "DRAFT" && (
-            <form action={deleteDraft} className="mt-8 border-t border-line pt-5">
-              <input type="hidden" name="articleId" value={article.id} />
+            <div className="mt-8 border-t border-line pt-5">
               <p className="mb-2 text-sm text-muted">Don&apos;t need this draft any more?</p>
-              <button type="submit" className="text-sm font-semibold text-brand hover:underline">
+              <ActionButton
+                action={deleteDraft}
+                fields={{ articleId: article.id }}
+                className="text-sm font-semibold text-brand hover:underline"
+                confirmText="Delete this draft?"
+              >
                 Delete this draft
-              </button>
-            </form>
+              </ActionButton>
+            </div>
           )}
         </section>
       ) : (

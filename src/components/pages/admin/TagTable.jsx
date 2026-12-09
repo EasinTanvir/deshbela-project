@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ActionButton from "@/components/common/ActionButton";
 import { removeTag } from "@/actions/admin/tagActions";
 
 export default function TagTable({ tags }) {
@@ -15,16 +16,14 @@ export default function TagTable({ tags }) {
           <Link href={`/admin/tags?edit=${tag.id}`} className="text-sm font-semibold text-ink hover:underline">
             Edit
           </Link>
-          <form action={removeTag}>
-            <input type="hidden" name="tagId" value={tag.id} />
-            <button
-              type="submit"
-              aria-label={`Delete the tag ${tag.name}`}
-              className="text-sm font-semibold text-brand hover:underline"
-            >
-              Delete
-            </button>
-          </form>
+          <ActionButton
+            action={removeTag}
+            fields={{ tagId: tag.id }}
+            className="text-sm font-semibold text-brand hover:underline"
+            label={`Delete the tag ${tag.name}`}
+          >
+            Delete
+          </ActionButton>
         </li>
       ))}
     </ul>
