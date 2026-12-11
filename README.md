@@ -341,3 +341,12 @@ These are components, not separate pages:
   letters, the answer to 400 tokens, each reader gets 5 summaries a minute and finished summaries are cached.
 - Forms use react-hook-form (`src/lib/forms/useActionForm.js`, rules in `src/lib/forms/rules.js`). They check the
   input while you type. The server actions check it again.
+
+## Becoming a reporter
+- Anyone can open `/become-a-reporter`. Logged-out visitors are asked to log in first and come back to the form.
+- A reader sends phone, topics, a short bio, an optional writing link and photo. The page then shows the status
+  (waiting, or the reason if it was rejected, with a new form to apply again).
+- Editors and admins review applications on `/admin/applications`. Approving makes the reader a reporter and creates
+  the reporter profile (pay is set later by an admin). Rejecting needs a reason.
+- Admins can also add a user with any role from `/admin/users`.
+- Paid plans stay on `/membership`.
