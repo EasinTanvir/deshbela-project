@@ -1,41 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { registerReader } from "@/actions/common/registerActions";
 import FormField from "@/components/common/FormField";
+import { useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 
-const initialState = { status: "idle", errors: {}, values: {} };
-
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+const rules = {
+  name: check.text({ label: "your name", min: 2, max: 60 }),
+  email: check.email(),
+  password: check.strongPassword(),
+  confirmPassword: check.sameAs("password", "The two passwords do not match."),
+  terms: { required: "Please accept the Terms and Conditions." },
+};
 
 export default function RegisterForm() {
-  const router = useRouter();
-  const [state, setState] = useState(initialState);
-  const [pending, setPending] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setPending(true);
-    try {
-      const result = await registerReader(new FormData(event.currentTarget, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: registerReader,
+    prefix: "register",
+    rules,
+    initialValues: {},
+    reloadOnRedirect: true,
+  });
 
   if (state.status === "created") {
     return (
@@ -52,19 +38,8 @@ export default function RegisterForm() {
     );
   }
 
-  function fieldProps(name, keepValue = true) {
-    return {
-      id: `register-${name}`,
-      name,
-      defaultValue: keepValue ? values[name] || "" : undefined,
-      "aria-invalid": errors[name] ? true : undefined,
-      "aria-describedby": errors[name] ? `register-${name}-error` : undefined,
-      className: `${fieldClass} ${errors[name] ? "border-brand" : "border-line"}`,
-    };
-  }
-
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       <FormField id="register-name" label="Full name" error={errors.name}>
         <input type="text" autoComplete="name" {...fieldProps("name")} />
       </FormField>
@@ -88,10 +63,8 @@ export default function RegisterForm() {
         <label className="flex items-start gap-2 text-sm text-ink">
           <input
             type="checkbox"
-            name="terms"
             defaultChecked={values.terms === true}
-            aria-invalid={errors.terms ? true : undefined}
-            aria-describedby={errors.terms ? "register-terms-error" : undefined}
+            {...fieldProps("terms", { bare: true })}
             className="mt-1 accent-brand"
           />
           <span>

@@ -1,62 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { savePage } from "@/actions/admin/pageActions";
 import FormField from "@/components/common/FormField";
+import { useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+const rules = {
+  title: check.text({ label: "a title", min: 3, max: 80 }),
+  body: check.text({ label: "the page text", min: 50 }),
+  metaTitle: check.text({ label: "a meta title", min: 3, max: 70 }),
+  metaDescription: check.text({ label: "a meta description", min: 50, max: 160 }),
+};
 
 export default function PageEditor({ page }) {
-  const router = useRouter();
-  const [state, setState] = useState({
-    status: "idle",
-    errors: {},
-    values: {
-      title: page.title,
-      body: page.body,
-      metaTitle: page.metaTitle,
-      metaDescription: page.metaDescription,
-    },
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: savePage,
+    prefix: "page",
+    rules,
+    initialValues: {
+    title: page.title,
+    body: page.body,
+    metaTitle: page.metaTitle,
+    metaDescription: page.metaDescription,
+  },
   });
-  const [pending, setPending] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setPending(true);
-    try {
-      const result = await savePage(new FormData(event.currentTarget, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
-
-  function fieldProps(field) {
-    return {
-      id: `page-${field}`,
-      name: field,
-      defaultValue: values[field],
-      "aria-invalid": errors[field] ? true : undefined,
-      "aria-describedby": errors[field] ? `page-${field}-error` : undefined,
-      className: `${fieldClass} ${errors[field] ? "border-brand" : "border-line"}`,
-    };
-  }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       <input type="hidden" name="pageId" value={page.id} />
 
       {Object.keys(errors).length > 0 && (

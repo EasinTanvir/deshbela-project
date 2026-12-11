@@ -1,60 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { submitReporterProfile } from "@/actions/admin/reporterProfileActions";
 import FormField from "@/components/common/FormField";
+import { useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+const rules = {
+  designation: check.text({ label: "a job title", min: 3, max: 60 }),
+  bio: check.text({ label: "a short bio", min: 20, max: 500 }),
+  payAmount: check.number({ min: 0, max: 100000, message: "Please write an amount from 0 to 100000 taka." }),
+  payViews: check.number({ min: 1, max: 100000000, whole: true, message: "Please write a whole number of views, at least 1." }),
+};
 
 export default function ReporterProfileEditor({ profile, reportersWithoutProfile }) {
-  const router = useRouter();
-  const [state, setState] = useState({
-    status: "idle",
-    errors: {},
-    values: {
-      userId: "",
-      designation: profile ? profile.designation : "",
-      bio: profile ? profile.bio : "",
-      payAmount: profile ? String(profile.payAmount) : "0",
-      payViews: profile ? String(profile.payViews) : "1000",
-    },
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: submitReporterProfile,
+    prefix: "reporter",
+    rules,
+    initialValues: {
+    userId: "",
+    designation: profile ? profile.designation : "",
+    bio: profile ? profile.bio : "",
+    payAmount: profile ? String(profile.payAmount) : "0",
+    payViews: profile ? String(profile.payViews) : "1000",
+  },
   });
-  const [pending, setPending] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setPending(true);
-    try {
-      const result = await submitReporterProfile(new FormData(event.currentTarget, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
-
-  function fieldProps(field) {
-    return {
-      id: `reporter-${field}`,
-      name: field,
-      defaultValue: values[field],
-      "aria-invalid": errors[field] ? true : undefined,
-      "aria-describedby": errors[field] ? `reporter-${field}-error` : undefined,
-      className: `${fieldClass} ${errors[field] ? "border-brand" : "border-line"}`,
-    };
-  }
 
   if (!profile && reportersWithoutProfile.length === 0) {
     return (
@@ -69,7 +40,7 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {profile && <input type="hidden" name="profileId" value={profile.id} />}
 
       {errors.form && (

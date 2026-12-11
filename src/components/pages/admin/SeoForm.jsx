@@ -1,57 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { saveSeoSettings } from "@/actions/admin/seoActions";
 import FormField from "@/components/common/FormField";
+import { fieldClass, useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 import MediaImage from "@/components/common/MediaImage";
 
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+const rules = {
+  shareImage: check.imageFile(),
+  siteTitle: check.text({ label: "a site title", min: 3, max: 60 }),
+  description: check.text({ label: "a description", min: 50, max: 160 }),
+  googleNewsName: check.text({ label: "the publication name", min: 2, max: 40 }),
+  googleNewsLanguage: {
+    validate: (value) => /^[a-z]{2}$/.test((value || "").trim()) || "Please write a two-letter language code, such as en or bn.",
+  },
+};
 
 export default function SeoForm({ settings }) {
-  const router = useRouter();
-  const [state, setState] = useState({
-    status: "idle",
-    errors: {},
-    values: settings,
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: saveSeoSettings,
+    prefix: "seo",
+    rules,
+    initialValues: settings,
   });
-  const [pending, setPending] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setPending(true);
-    try {
-      const result = await saveSeoSettings(new FormData(event.currentTarget, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
-
-  function fieldProps(field) {
-    return {
-      id: `seo-${field}`,
-      name: field,
-      defaultValue: values[field],
-      "aria-invalid": errors[field] ? true : undefined,
-      "aria-describedby": errors[field] ? `seo-${field}-error` : undefined,
-      className: `${fieldClass} ${errors[field] ? "border-brand" : "border-line"}`,
-    };
-  }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-8">
+    <form onSubmit={onSubmit} noValidate className="space-y-8">
       {state.status === "saved" && (
         <p role="status" className="border border-line bg-surface px-3 py-2 text-sm text-ink">
           The SEO settings have been saved.
@@ -90,10 +64,7 @@ export default function SeoForm({ settings }) {
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            id="seo-shareImage"
-            name="shareImage"
-            aria-invalid={errors.shareImage ? true : undefined}
-            aria-describedby={errors.shareImage ? "seo-shareImage-error" : undefined}
+            {...fieldProps("shareImage", { bare: true })}
             className={`${fieldClass} ${errors.shareImage ? "border-brand" : "border-line"} file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-sm file:font-semibold file:text-ink`}
           />
           <p className="mt-1 text-xs text-muted">
