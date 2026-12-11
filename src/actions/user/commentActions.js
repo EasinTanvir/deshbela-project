@@ -18,5 +18,5 @@ export async function postComment(formData) {
   if (Object.keys(errors).length > 0) return { status: "error", errors };
 
   await addComment({ userId: user.id, articleId, parentId: null, body });
-  return { status: "success", message: "Thank you. Your comment will appear after an editor checks it." };
+  return { status: "success", message: "Your comment is posted." };
 }

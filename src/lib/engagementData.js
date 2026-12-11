@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { articles, comments, reactions, users } from "@/db/schema";
+import { articleAuthors, articles, comments, reactions, users } from "@/db/schema";
 import nextId from "@/lib/nextId";
 
 export async function addView(articleId) {
@@ -46,7 +46,7 @@ export async function addComment({ userId, articleId, parentId, body }) {
     userId,
     parentId: parentId || null,
     body,
-    status: "PENDING",
+    status: "APPROVED",
     createdAt: new Date().toISOString(),
   });
 }
@@ -72,4 +72,18 @@ export async function setCommentStatus(commentId, status) {
 
 export async function deleteComment(commentId) {
   await db.delete(comments).where(eq(comments.id, commentId));
+}
+
+export async function getCommentArticleId(commentId) {
+  const [row] = await db.select({ articleId: comments.articleId }).from(comments).where(eq(comments.id, commentId)).limit(1);
+  return row ? row.articleId : null;
+}
+
+export async function isArticleAuthor(userId, articleId) {
+  const [row] = await db
+    .select({ userId: articleAuthors.userId })
+    .from(articleAuthors)
+    .where(and(eq(articleAuthors.articleId, articleId), eq(articleAuthors.userId, userId)))
+    .limit(1);
+  return Boolean(row);
 }
