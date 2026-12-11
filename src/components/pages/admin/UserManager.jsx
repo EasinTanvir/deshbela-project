@@ -1,4 +1,6 @@
 import Link from "next/link";
+import SectionTitle from "@/components/common/SectionTitle";
+import NewUserForm from "@/components/pages/admin/NewUserForm";
 import UserAccessRow from "@/components/pages/admin/UserAccessRow";
 import { requireAdmin } from "@/lib/currentUser";
 import { getRoles, getUsersForAdmin } from "@/lib/userAdminData";
@@ -16,6 +18,10 @@ export default async function UserManager({ searchParams }) {
 
   return (
     <div className="space-y-6">
+      <section className="max-w-2xl">
+        <SectionTitle title="Add a user" />
+        <NewUserForm roles={roles} />
+      </section>
 
       <p className="text-sm text-muted">
         Reporters, editors and administrators must enter a code sent by email when they log in. Blocked users can not

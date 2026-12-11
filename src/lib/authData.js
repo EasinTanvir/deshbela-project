@@ -30,15 +30,15 @@ export async function isEmailTaken(email) {
   return Boolean(row);
 }
 
-export async function createUser({ name, email, passwordHash }) {
+export async function createUser({ name, email, passwordHash, roleId = "role-reader" }) {
   const id = `user-${Date.now().toString(36)}`;
   await db.insert(users).values({
     id,
-    roleId: "role-reader",
+    roleId,
     name,
     email: email.toLowerCase(),
     passwordHash,
-    twoFactorEnabled: false,
+    twoFactorEnabled: roleId !== "role-reader",
     status: "ACTIVE",
     createdAt: new Date().toISOString(),
   });
