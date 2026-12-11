@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/currentUser";
+import { saveUpload } from "@/lib/fileStorage";
 import { checkMediaForm } from "@/lib/mediaForm";
 import { addMedia, deleteMedia } from "@/lib/reporterData";
 
@@ -18,7 +19,7 @@ export async function uploadMedia(formData) {
 
   await addMedia(
     user.id,
-    { file: upload.dataUrl, altText: values.altText, caption: values.caption, sizeBytes: upload.sizeBytes },
+    { file: await saveUpload(upload, "media"), altText: values.altText, caption: values.caption, sizeBytes: upload.sizeBytes },
     new Date().toISOString(),
   );
   revalidatePath("/reporter/media");

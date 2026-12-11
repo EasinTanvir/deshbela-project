@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { nameToSlug } from "@/lib/articleHelpers";
 import { getCurrentUser } from "@/lib/currentUser";
+import { saveUpload } from "@/lib/fileStorage";
 import { readImageUpload } from "@/lib/imageUpload";
 import { updateReporterProfile } from "@/lib/reporterData";
 
@@ -20,17 +21,18 @@ export async function saveReporterProfile(formData) {
   else if (values.bio.length > 400) errors.bio = "Please keep your bio under 400 letters.";
 
   const photo = formData.get("photo");
-  let photoUrl = null;
+  let photoUpload = null;
   if (photo && typeof photo !== "string" && photo.size > 0) {
     const upload = await readImageUpload(photo);
     if (upload.error) errors.photo = upload.error;
-    else photoUrl = upload.dataUrl;
+    else photoUpload = upload;
   }
 
   if (Object.keys(errors).length > 0) {
     return { status: "error", errors, values };
   }
 
+  const photoUrl = photoUpload ? await saveUpload(photoUpload, "profiles") : null;
   await updateReporterProfile(user.id, { bio: values.bio, photoUrl });
   revalidatePath("/reporter/profile");
   revalidatePath(`/author/${nameToSlug(user.name)}`);

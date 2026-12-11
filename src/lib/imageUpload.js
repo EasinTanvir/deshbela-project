@@ -1,9 +1,9 @@
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const imageTypes = [
-  { type: "image/jpeg", signature: [0xff, 0xd8, 0xff] },
-  { type: "image/png", signature: [0x89, 0x50, 0x4e, 0x47] },
-  { type: "image/webp", signature: [0x52, 0x49, 0x46, 0x46] },
+  { type: "image/jpeg", extension: "jpg", signature: [0xff, 0xd8, 0xff] },
+  { type: "image/png", extension: "png", signature: [0x89, 0x50, 0x4e, 0x47] },
+  { type: "image/webp", extension: "webp", signature: [0x52, 0x49, 0x46, 0x46] },
 ];
 
 export async function readImageUpload(file) {
@@ -27,7 +27,8 @@ export async function readImageUpload(file) {
   }
 
   return {
-    dataUrl: `data:${imageType.type};base64,${bytes.toString("base64")}`,
+    bytes,
+    extension: imageType.extension,
     sizeBytes: file.size,
   };
 }

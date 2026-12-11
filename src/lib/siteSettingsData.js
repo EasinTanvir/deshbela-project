@@ -1,3 +1,4 @@
+import { deleteStoredFile } from "@/lib/fileStorage";
 import { readSiteConfig, writeSiteConfig } from "@/lib/siteConfigStore";
 
 export async function getSeoSettings() {
@@ -16,7 +17,10 @@ export async function updateSeoSettings({ siteTitle, description, shareImage, go
   const siteConfig = await readSiteConfig();
   siteConfig.description = description;
   Object.assign(siteConfig.seo, { siteTitle, googleNewsName, googleNewsLanguage, inGoogleNews });
-  if (shareImage) siteConfig.seo.shareImage = shareImage;
+  if (shareImage) {
+    await deleteStoredFile(siteConfig.seo.shareImage);
+    siteConfig.seo.shareImage = shareImage;
+  }
   await writeSiteConfig(siteConfig);
 }
 
@@ -35,7 +39,10 @@ export async function getSiteSettings() {
 export async function updateSiteSettings({ name, tagline, logoUrl, adsensePublisherId, analyticsId, socialLinks }) {
   const siteConfig = await readSiteConfig();
   Object.assign(siteConfig, { name, tagline, adsensePublisherId, analyticsId });
-  if (logoUrl) siteConfig.logoUrl = logoUrl;
+  if (logoUrl) {
+    await deleteStoredFile(siteConfig.logoUrl);
+    siteConfig.logoUrl = logoUrl;
+  }
 
   siteConfig.socialLinks.forEach((link) => {
     const changed = socialLinks.find((item) => item.label === link.label);

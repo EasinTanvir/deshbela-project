@@ -1,3 +1,4 @@
+import { deleteStoredFile } from "@/lib/fileStorage";
 import { count, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, galleryItems, media, users } from "@/db/schema";
@@ -44,6 +45,8 @@ export async function deleteLibraryMedia(mediaId) {
   const [existing] = await db.select({ id: media.id }).from(media).where(eq(media.id, mediaId)).limit(1);
   if (!existing || (await timesUsed(mediaId)) > 0) return false;
 
+  const [item] = await db.select({ file: media.file }).from(media).where(eq(media.id, mediaId)).limit(1);
   await db.delete(media).where(eq(media.id, mediaId));
+  await deleteStoredFile(item.file);
   return true;
 }

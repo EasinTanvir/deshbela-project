@@ -1,3 +1,4 @@
+import { removeMediaIfUnused } from "@/lib/mediaCleanup";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -262,5 +263,7 @@ export async function updateStaffArticle(articleId, values, photo, publishing, n
 }
 
 export async function deleteStaffArticle(articleId) {
+  const [article] = await db.select({ mediaId: articles.featuredImageId }).from(articles).where(eq(articles.id, articleId)).limit(1);
   await db.delete(articles).where(eq(articles.id, articleId));
+  if (article) await removeMediaIfUnused(article.mediaId);
 }

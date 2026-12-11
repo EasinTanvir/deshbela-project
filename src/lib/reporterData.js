@@ -1,3 +1,5 @@
+import { deleteStoredFile } from "@/lib/fileStorage";
+import { removeMediaIfUnused } from "@/lib/mediaCleanup";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -175,7 +177,9 @@ export async function updateArticle(articleId, values, photo, status, now) {
 }
 
 export async function deleteArticle(articleId) {
+  const [article] = await db.select({ mediaId: articles.featuredImageId }).from(articles).where(eq(articles.id, articleId)).limit(1);
   await db.delete(articles).where(eq(articles.id, articleId));
+  if (article) await removeMediaIfUnused(article.mediaId);
 }
 
 export async function getReporterMedia(userId) {
@@ -212,7 +216,9 @@ export async function deleteMedia(userId, mediaId) {
     .limit(1);
   if (used.total > 0 || !owned) return false;
 
+  const [item] = await db.select({ file: media.file }).from(media).where(eq(media.id, mediaId)).limit(1);
   await db.delete(media).where(eq(media.id, mediaId));
+  await deleteStoredFile(item.file);
   return true;
 }
 
@@ -236,6 +242,10 @@ export async function getReporterProfile(userId) {
 
 export async function updateReporterProfile(userId, { bio, photoUrl }) {
   const changes = photoUrl ? { bio, photoUrl } : { bio };
+  if (photoUrl) {
+    const [profile] = await db.select({ photoUrl: reporterProfiles.photoUrl }).from(reporterProfiles).where(eq(reporterProfiles.userId, userId)).limit(1);
+    if (profile) await deleteStoredFile(profile.photoUrl);
+  }
   await db.update(reporterProfiles).set(changes).where(eq(reporterProfiles.userId, userId));
 }
 

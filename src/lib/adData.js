@@ -1,3 +1,4 @@
+import { deleteStoredFile } from "@/lib/fileStorage";
 import { and, desc, eq, gte, inArray, lte, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { adPlacements, advertisements } from "@/db/schema";
@@ -37,7 +38,9 @@ export async function setAdvertisementStatus(adId, status) {
 }
 
 export async function deleteAdvertisement(adId) {
+  const [ad] = await db.select({ imageUrl: advertisements.imageUrl }).from(advertisements).where(eq(advertisements.id, adId)).limit(1);
   await db.delete(advertisements).where(eq(advertisements.id, adId));
+  if (ad) await deleteStoredFile(ad.imageUrl);
 }
 
 export async function getActiveAd(placementIds) {
