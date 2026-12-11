@@ -46,4 +46,5 @@ AGENTS.md
 .claude/
 
 # uploaded files
-/uploads/
+/uploads/*
+!/uploads/.gitkeep
