@@ -9,6 +9,7 @@ export const ADMIN_LINKS = [
   { label: "Tags", href: "/admin/tags" },
   { label: "Media library", href: "/admin/media" },
   { label: "Users and roles", href: "/admin/users", adminOnly: true },
+  { label: "Reporter applications", href: "/admin/applications" },
   { label: "Reporters", href: "/admin/reporters", adminOnly: true },
   { label: "Banner ads", href: "/admin/ads", adminOnly: true },
   { label: "Messages", href: "/admin/messages", adminOnly: true },
