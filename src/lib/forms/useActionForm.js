@@ -67,7 +67,7 @@ export function useActionForm({ action, prefix, rules = {}, initialValues = {}, 
     setPending(true);
     try {
       const result = await action(new FormData(formElement, submitter));
-      setState({ status: "idle", values: {}, ...result, errors: result.errors || {} });
+      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
       setServerErrors(result.errors || {});
       if (result.status === "error") {
         toast.error(result.message || "Please check the form and try again.");

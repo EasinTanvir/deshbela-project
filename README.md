@@ -330,3 +330,14 @@ These are components, not separate pages:
 | Reporter dashboard | 7 |
 | Admin panel | 30 |
 | **Total** | **67** |
+
+## Photos, summaries and forms
+- Uploaded photos are saved in the `uploads/` folder (served from `/uploads/...`). The database keeps only the link.
+  Deleting a photo, an article, an ad or replacing a profile photo also deletes the file. Use object storage such as
+  S3 or Cloudflare R2 when the site is hosted on a service with a read-only disk.
+- Article forms (reporter and admin) can upload a photo without leaving the page.
+- Logged-in readers see a "Summary of this story" button on every story. It uses Groq through LangChain
+  (`src/lib/ai/`). Set `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in `.env`. The story text is cut to 5000
+  letters, the answer to 400 tokens, each reader gets 5 summaries a minute and finished summaries are cached.
+- Forms use react-hook-form (`src/lib/forms/useActionForm.js`, rules in `src/lib/forms/rules.js`). They check the
+  input while you type. The server actions check it again.
