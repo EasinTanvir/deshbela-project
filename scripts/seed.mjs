@@ -1,3 +1,4 @@
+import { readdir, rm } from "node:fs/promises";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "../src/db/schema/index.js";
@@ -70,6 +71,10 @@ const steps = [
   [schema.adPlacements, adPlacements],
   [schema.siteSettings, [{ key: "config", value: siteConfig }]],
 ];
+
+for (const folder of await readdir("uploads", { withFileTypes: true }).catch(() => [])) {
+  if (folder.isDirectory()) await rm(`uploads/${folder.name}`, { recursive: true, force: true });
+}
 
 for (const table of clearOrder) {
   await db.delete(table);

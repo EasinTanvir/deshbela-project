@@ -1,56 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import FormField from "@/components/common/FormField";
+import { fieldClass, useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+const rules = {
+  file: check.imageFile({ required: true }),
+  altText: check.text({ label: "what the photo shows", min: 5, max: 150 }),
+  caption: check.text({ label: "a caption", max: 200, required: false }),
+};
 
 export default function MediaUploadForm({ action }) {
-  const router = useRouter();
-  const [state, setState] = useState({
-    status: "idle",
-    errors: {},
-    values: { altText: "", caption: "" },
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: action,
+    prefix: "media",
+    rules,
+    initialValues: { altText: "", caption: "" },
+    resetOnSuccess: true,
   });
-  const [pending, setPending] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setPending(true);
-    try {
-      const result = await action(new FormData(form, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      form.reset();
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
-
-  function fieldProps(field) {
-    return {
-      id: `media-${field}`,
-      name: field,
-      "aria-invalid": errors[field] ? true : undefined,
-      "aria-describedby": errors[field] ? `media-${field}-error` : undefined,
-      className: `${fieldClass} ${errors[field] ? "border-brand" : "border-line"}`,
-    };
-  }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {state.status === "saved" && (
         <p role="status" className="border border-line bg-surface px-3 py-2 text-sm text-ink">
           The photo has been uploaded. It can now be used in articles.
@@ -66,19 +36,19 @@ export default function MediaUploadForm({ action }) {
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          {...fieldProps("file")}
-          className={`${fieldProps("file").className} file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-sm file:font-semibold file:text-ink`}
+          {...fieldProps("file", { bare: true })}
+          className={`${fieldClass} ${errors.file ? "border-brand" : "border-line"} file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-sm file:font-semibold file:text-ink`}
         />
         <p className="mt-1 text-xs text-muted">JPG, PNG or WebP, up to 2 MB.</p>
       </FormField>
 
       <FormField id="media-altText" label="What does the photo show?" error={errors.altText}>
-        <input type="text" defaultValue={values.altText} {...fieldProps("altText")} />
+        <input type="text" {...fieldProps("altText")} />
         <p className="mt-1 text-xs text-muted">Read out to blind readers and shown if the photo does not load.</p>
       </FormField>
 
       <FormField id="media-caption" label="Caption (optional)" error={errors.caption}>
-        <input type="text" defaultValue={values.caption} {...fieldProps("caption")} />
+        <input type="text" {...fieldProps("caption")} />
       </FormField>
 
       <button

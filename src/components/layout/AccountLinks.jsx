@@ -16,7 +16,7 @@ export default async function AccountLinks() {
       </Link>
       <ActionButton
         action={logOut}
-       
+        reload
         className="font-semibold text-muted hover:text-ink hover:underline"
       >
         Log out

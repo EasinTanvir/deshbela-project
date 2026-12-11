@@ -2,12 +2,24 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { postComment } from "@/actions/user/commentActions";
 
+const bodyRules = {
+  validate: (value) => {
+    const length = (value || "").trim().length;
+    if (length === 0) return "Please write your comment.";
+    if (length < 3) return "Your comment is too short.";
+    return length <= 1000 || "Please keep your comment under 1000 letters.";
+  },
+};
+
 export default function CommentForm({ articleId, isLoggedIn }) {
-  const [error, setError] = useState("");
+  const [serverError, setServerError] = useState("");
   const [pending, setPending] = useState(false);
+  const { register, handleSubmit, reset, formState } = useForm({ mode: "onChange" });
+  const error = formState.errors.body ? formState.errors.body.message : serverError;
 
   if (!isLoggedIn) {
     return (
@@ -24,19 +36,20 @@ export default function CommentForm({ articleId, isLoggedIn }) {
     );
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
+  async function send(data) {
+    const formData = new FormData();
+    formData.set("articleId", articleId);
+    formData.set("body", data.body);
     setPending(true);
-    setError("");
+    setServerError("");
     try {
-      const result = await postComment(new FormData(form));
+      const result = await postComment(formData);
       if (result.status === "error") {
-        setError(result.errors.body || result.errors.form);
+        setServerError(result.errors.body || result.errors.form);
         return;
       }
       toast.success(result.message);
-      form.reset();
+      reset();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
@@ -45,15 +58,18 @@ export default function CommentForm({ articleId, isLoggedIn }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-3">
-      <input type="hidden" name="articleId" value={articleId} />
+    <form onSubmit={handleSubmit(send)} noValidate className="space-y-3">
       <label htmlFor="comment-body" className="block text-sm font-semibold text-ink">
         Write a comment
       </label>
       <textarea
         id="comment-body"
-        name="body"
         rows={4}
+        {...register("body", bodyRules)}
+        onChange={(event) => {
+          setServerError("");
+          return register("body", bodyRules).onChange(event);
+        }}
         aria-invalid={error ? true : undefined}
         className={`w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink ${error ? "border-brand" : "border-line"}`}
       />

@@ -139,3 +139,15 @@ export async function getLatestNews(excludeId, limit = 5) {
 export async function getMostRead(excludeId, limit = 5) {
   return queryPublished({ where: ne(articles.id, excludeId), orderBy: [desc(articles.viewCount)], limit });
 }
+
+export async function getArticleTextForSummary(articleId) {
+  const [article] = await queryPublished({ where: eq(articles.id, articleId), limit: 1 });
+  if (!article) return null;
+
+  const paragraphs = article.body.split("\n\n");
+  return {
+    title: article.title,
+    text: article.isMembersOnly ? paragraphs[0] : article.body,
+    cacheKey: `${article.id}:${article.updatedAt}`,
+  };
+}

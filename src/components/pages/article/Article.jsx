@@ -8,6 +8,7 @@ import ArticleHeader from "@/components/pages/article/ArticleHeader";
 import ArticleImage from "@/components/pages/article/ArticleImage";
 import ArticleSchema from "@/components/pages/article/ArticleSchema";
 import ArticleSidebar from "@/components/pages/article/ArticleSidebar";
+import ArticleSummary from "@/components/pages/article/ArticleSummary";
 import ArticleTags from "@/components/pages/article/ArticleTags";
 import ViewTracker from "@/components/pages/article/ViewTracker";
 import CommentSection from "@/components/pages/article/CommentSection";
@@ -63,6 +64,7 @@ export default async function Article({ slug }) {
           <article className="min-w-0 lg:col-span-8 lg:pr-8">
             <ArticleHeader article={article} articleUrl={articleUrl} isLoggedIn={Boolean(user)} isSaved={saved} />
             <ArticleImage image={article.image} caption={article.imageAlt} />
+            <ArticleSummary articleId={article.id} isLoggedIn={Boolean(user)} />
             <ArticleBody paragraphs={article.paragraphs} isMembersOnly={article.isMembersOnly} />
             <ArticleTags tags={article.tags} />
             <ArticleActions articleId={article.id} reactions={reactions} isLoggedIn={Boolean(user)} userReaction={userReaction} />

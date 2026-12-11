@@ -1,58 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import { uploadMediaInline } from "@/actions/reporter/mediaActions";
 import FormField from "@/components/common/FormField";
+import { useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 import PhotoPicker from "@/components/common/PhotoPicker";
 import TagPicker from "@/components/common/TagPicker";
 import { MAX_TAGS } from "@/constants/articleRules";
 
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+const rules = {
+  title: check.text({ label: "a title", min: 10, max: 150 }),
+  slug: check.slug({ required: false }),
+  summary: check.text({ label: "a summary", max: 300, required: false }),
+  metaTitle: check.text({ label: "a search title", max: 70, required: false }),
+};
 
 export default function ArticleForm({ action, articleId, initialValues, options, draftLabel = "Save as draft" }) {
-  const router = useRouter();
-  const [state, setState] = useState({
-    status: "idle",
-    errors: {},
-    values: initialValues,
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: action,
+    prefix: "article",
+    rules,
+    initialValues: initialValues,
   });
-  const [pending, setPending] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setPending(true);
-    try {
-      const result = await action(new FormData(event.currentTarget, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
-
-  function fieldProps(field) {
-    return {
-      id: `article-${field}`,
-      name: field,
-      defaultValue: values[field] || "",
-      "aria-invalid": errors[field] ? true : undefined,
-      "aria-describedby": errors[field] ? `article-${field}-error` : `article-${field}-hint`,
-      className: `${fieldClass} ${errors[field] ? "border-brand" : "border-line"}`,
-    };
-  }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       {articleId && <input type="hidden" name="articleId" value={articleId} />}
 
       {Object.keys(errors).length > 0 && (
@@ -117,8 +89,7 @@ export default function ArticleForm({ action, articleId, initialValues, options,
         photos={options.photos}
         selectedId={values.photoId}
         error={errors.photoId}
-        uploadHref="/reporter/media"
-        uploadLabel="Upload one in My media"
+        uploadAction={uploadMediaInline}
       />
 
       <TagPicker tags={options.tags} selectedIds={values.tagIds} error={errors.tagIds} maxTags={MAX_TAGS} />

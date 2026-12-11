@@ -29,8 +29,9 @@ export async function getMediaLibrary() {
 }
 
 export async function addLibraryMedia(userId, { file, altText, caption, sizeBytes }, now) {
+  const id = await nextId(media, "media");
   await db.insert(media).values({
-    id: await nextId(media, "media"),
+    id,
     uploadedById: userId,
     type: "IMAGE",
     file: storeImage(file),
@@ -39,6 +40,7 @@ export async function addLibraryMedia(userId, { file, altText, caption, sizeByte
     sizeBytes,
     createdAt: now,
   });
+  return { id, file: resolveImage(file), altText };
 }
 
 export async function deleteLibraryMedia(mediaId) {

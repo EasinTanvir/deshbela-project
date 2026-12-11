@@ -1,50 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { reviewArticle } from "@/actions/admin/reviewActions";
 import FormField from "@/components/common/FormField";
-
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+import { useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 
 const decisions = [
   { value: "APPROVED", label: "Approve", hint: "The article is ready to go out." },
   { value: "REJECTED", label: "Send back", hint: "The reporter must change it and send it again." },
 ];
 
-export default function ReviewForm({ articleId }) {
-  const router = useRouter();
-  const [state, setState] = useState({
-    status: "idle",
-    errors: {},
-    values: { decision: "", comment: "", publishMode: "now", scheduledAt: "" },
-  });
-  const [pending, setPending] = useState(false);
+const rules = {
+  decision: check.choice("Please approve or reject the article."),
+  comment: {
+    validate: (value, values) => {
+      const entry = (value || "").trim();
+      if (entry.length > 1000) return "Please keep the feedback under 1000 letters.";
+      return values.decision !== "REJECTED" || entry.length > 0 || "Please tell the reporter what to change.";
+    },
+  },
+};
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setPending(true);
-    try {
-      const result = await reviewArticle(new FormData(event.currentTarget, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
+export default function ReviewForm({ articleId }) {
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: reviewArticle,
+    prefix: "review",
+    rules,
+    initialValues: { decision: "", comment: "", publishMode: "now", scheduledAt: "" },
+  });
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       <input type="hidden" name="articleId" value={articleId} />
 
       {Object.keys(errors).length > 0 && (
@@ -62,9 +48,10 @@ export default function ReviewForm({ articleId }) {
                 <span className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <input
                     type="radio"
-                    name="decision"
                     value={decision.value}
                     defaultChecked={values.decision === decision.value}
+                    {...fieldProps("decision", { bare: true })}
+                    id={`review-decision-${decision.value}`}
                     className="h-4 w-4 accent-brand"
                   />
                   {decision.label}
@@ -82,15 +69,7 @@ export default function ReviewForm({ articleId }) {
       </fieldset>
 
       <FormField id="review-comment" label="Feedback for the reporter" error={errors.comment}>
-        <textarea
-          id="review-comment"
-          name="comment"
-          rows={4}
-          defaultValue={values.comment}
-          aria-invalid={errors.comment ? true : undefined}
-          aria-describedby={errors.comment ? "review-comment-error" : "review-comment-hint"}
-          className={`${fieldClass} ${errors.comment ? "border-brand" : "border-line"}`}
-        />
+        <textarea rows={4} {...fieldProps("comment")} />
         <p id="review-comment-hint" className="mt-1 text-xs text-muted">
           Needed when you send the article back. Optional when you approve it.
         </p>
@@ -122,15 +101,7 @@ export default function ReviewForm({ articleId }) {
         </div>
         <div className="mt-4 max-w-xs">
           <FormField id="review-scheduledAt" label="Publish on (Dhaka time)" error={errors.scheduledAt}>
-            <input
-              type="datetime-local"
-              id="review-scheduledAt"
-              name="scheduledAt"
-              defaultValue={values.scheduledAt}
-              aria-invalid={errors.scheduledAt ? true : undefined}
-              aria-describedby={errors.scheduledAt ? "review-scheduledAt-error" : undefined}
-              className={`${fieldClass} ${errors.scheduledAt ? "border-brand" : "border-line"}`}
-            />
+            <input type="datetime-local" {...fieldProps("scheduledAt")} />
           </FormField>
         </div>
       </fieldset>

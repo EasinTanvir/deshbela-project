@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
 import { createAdvertisement } from "@/actions/admin/adActions";
 import FormField from "@/components/common/FormField";
-
-const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+import { fieldClass, useActionForm } from "@/lib/forms/useActionForm";
+import * as check from "@/lib/forms/rules";
 
 const emptyAd = {
   title: "",
@@ -18,50 +16,35 @@ const emptyAd = {
   endDate: "",
 };
 
+const baseRules = {
+  title: check.text({ label: "a name", min: 3, max: 80 }),
+  placement: check.choice("Please choose a place."),
+  startDate: check.choice("Please choose the first day."),
+  endDate: {
+    validate: (value, values) => {
+      if (!value) return "Please choose the last day.";
+      return !values.startDate || value >= values.startDate || "The last day must be after the first day.";
+    },
+  },
+};
+
 export default function AdForm({ placements }) {
-  const router = useRouter();
-  const [state, setState] = useState({
-    status: "idle",
-    errors: {},
-    values: emptyAd,
+  const [type, setType] = useState("IMAGE");
+  const rules = {
+    ...baseRules,
+    image: check.imageFile({ required: type === "IMAGE" }),
+    targetUrl: check.webAddress({ required: true }),
+    adsenseSlotId: { validate: (value) => /^\d{6,20}$/.test((value || "").trim()) || "Please write the ad slot number from Google AdSense." },
+  };
+  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+    action: createAdvertisement,
+    prefix: "ad",
+    rules,
+    initialValues: emptyAd,
   });
-  const [pending, setPending] = useState(false);
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setPending(true);
-    try {
-      const result = await createAdvertisement(new FormData(event.currentTarget, event.nativeEvent.submitter));
-      setState((current) => ({ ...current, ...result, errors: result.errors || {} }));
-      if (result.status === "error") {
-        toast.error(result.message || "Please check the form and try again.");
-        return;
-      }
-      toast.success(result.message || "Saved.");
-      if (result.redirectTo) router.push(result.redirectTo);
-      router.refresh();
-    } catch {
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
-  const { errors, values } = state;
-  const [type, setType] = useState(values.type);
-
-  function fieldProps(field) {
-    return {
-      id: `ad-${field}`,
-      name: field,
-      defaultValue: values[field],
-      "aria-invalid": errors[field] ? true : undefined,
-      "aria-describedby": errors[field] ? `ad-${field}-error` : undefined,
-      className: `${fieldClass} ${errors[field] ? "border-brand" : "border-line"}`,
-    };
-  }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {Object.keys(errors).length > 0 && (
         <p role="alert" className="border border-brand px-3 py-2 text-sm text-brand">
           {errors.form || "Please fix the marked fields below."}
@@ -118,10 +101,7 @@ export default function AdForm({ placements }) {
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              id="ad-image"
-              name="image"
-              aria-invalid={errors.image ? true : undefined}
-              aria-describedby={errors.image ? "ad-image-error" : undefined}
+              {...fieldProps("image", { bare: true })}
               className={`${fieldClass} ${errors.image ? "border-brand" : "border-line"} file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-sm file:font-semibold file:text-ink`}
             />
             <p className="mt-1 text-xs text-muted">JPG, PNG or WebP, up to 2 MB, in the size of the chosen place.</p>

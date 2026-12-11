@@ -39,3 +39,24 @@ export async function removeMedia(formData) {
   if (!removed) return { status: "error", message: "This photo is used in an article, so it can not be deleted." };
   return { status: "success", message: "Photo deleted." };
 }
+
+export async function uploadMediaInline(formData) {
+  const user = await getCurrentUser();
+  if (!user || user.roleId !== "role-reporter") {
+    return { status: "error", message: "Please log in again as a reporter." };
+  }
+
+  const { errors, upload, values } = await checkMediaForm(formData);
+  if (Object.keys(errors).length > 0) {
+    return { status: "error", errors, message: Object.values(errors)[0] };
+  }
+
+  const photo = await addMedia(
+    user.id,
+    { file: await saveUpload(upload, "media"), altText: values.altText, caption: values.caption, sizeBytes: upload.sizeBytes },
+    new Date().toISOString(),
+  );
+  revalidatePath("/reporter/media");
+
+  return { status: "success", message: "Photo uploaded.", photo };
+}
