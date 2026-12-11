@@ -9,6 +9,7 @@ const accountLinks = [
   { label: "My news feed", href: "/account/feed" },
   { label: "Notifications", href: "/account/notifications" },
   { label: "My membership", href: "/account/membership" },
+  { label: "Become a reporter", href: "/become-a-reporter" },
 ];
 
 export default function AccountShell({ title, href, children }) {

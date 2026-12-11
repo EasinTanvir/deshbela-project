@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/currentUser";
 import { saveUpload } from "@/lib/fileStorage";
 import { readImageUpload } from "@/lib/imageUpload";
 
-const PHONE_PATTERN = /^\+?[0-9\s-]{9,16}$/;
+const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{6,17}$/;
 const WEB_PATTERN = /^https?:\/\/[^\s]+\.[^\s]+$/;
 
 function readText(formData, name) {
