@@ -8,6 +8,13 @@
       "when": 1796841570176,
       "tag": "0000_little_scarecrow",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797011393643,
+      "tag": "0001_premium_warstar",
+      "breakpoints": true
     }
   ]
 }

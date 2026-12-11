@@ -32,3 +32,20 @@ export const reporterProfiles = pgTable("reporter_profiles", {
   payAmount: doublePrecision("pay_amount").notNull().default(0),
   payViews: integer("pay_views").notNull().default(1000),
 });
+
+export const reporterApplications = pgTable("reporter_applications", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  phone: text("phone").notNull(),
+  topics: text("topics").notNull(),
+  bio: text("bio").notNull(),
+  sampleLink: text("sample_link").notNull().default(""),
+  photoUrl: text("photo_url"),
+  status: text("status").notNull().default("PENDING"),
+  reviewNote: text("review_note").notNull().default(""),
+  reviewedBy: text("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: isoTime("created_at").notNull(),
+  reviewedAt: isoTime("reviewed_at"),
+});
