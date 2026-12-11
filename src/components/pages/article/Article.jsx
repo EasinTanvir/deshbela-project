@@ -22,8 +22,8 @@ import {
   getRelatedNews,
 } from "@/lib/articleData";
 import { isBookmarked } from "@/lib/accountData";
-import { getCurrentUser } from "@/lib/currentUser";
-import { getUserReaction } from "@/lib/engagementData";
+import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
+import { getUserReaction, isArticleAuthor } from "@/lib/engagementData";
 import { getSiteConfig } from "@/lib/siteData";
 
 export default async function Article({ slug }) {
@@ -42,6 +42,8 @@ export default async function Article({ slug }) {
   const [userReaction, saved] = user
     ? await Promise.all([getUserReaction(user.id, article.id), isBookmarked(user.id, article.id)])
     : [null, false];
+
+  const canDelete = user ? isEditorOrAdmin(user) || (await isArticleAuthor(user.id, article.id)) : false;
 
   const site = await getSiteConfig();
   const articleUrl = `${site.siteUrl}/news/${article.slug}`;
@@ -82,7 +84,7 @@ export default async function Article({ slug }) {
 
       <Container className="mt-10 lg:grid lg:grid-cols-12">
         <div className="lg:col-span-8 lg:pr-8">
-          <CommentSection comments={comments} articleId={article.id} isLoggedIn={Boolean(user)} />
+          <CommentSection comments={comments} articleId={article.id} isLoggedIn={Boolean(user)} canDelete={canDelete} />
         </div>
       </Container>
 
