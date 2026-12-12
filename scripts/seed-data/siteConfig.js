@@ -26,7 +26,6 @@ const siteConfig = {
   },
 
   extraNavLinks: [
-    { label: "Video", href: "/videos" },
     { label: "Gallery", href: "/gallery" },
     { label: "Live", href: "/live" },
     { label: "Podcasts", href: "/podcasts" },

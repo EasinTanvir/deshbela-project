@@ -39,7 +39,7 @@ export default function EpisodeForm({ episode }) {
       <FormField id="episode-audioUrl" label="Link of the audio or video" error={errors.audioUrl}>
         <input type="url" placeholder="https://" {...fieldProps("audioUrl")} />
         <p className="mt-1 text-xs text-muted">
-          Paste a YouTube, Facebook or Vimeo link, or a direct link to an audio file (.mp3) or video file (.mp4). It plays on the Podcasts page.
+          Paste any link: YouTube, Facebook, Vimeo, Spotify, a direct audio or video file, or any other page. It plays here when the site allows it, otherwise it opens on the original site.
         </p>
       </FormField>
 
