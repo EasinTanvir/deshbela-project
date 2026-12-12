@@ -22,6 +22,7 @@ export default async function Category({ slug }) {
   const leadArticle = news[0];
   const sideArticles = news.slice(1, 5);
   const moreArticles = news.slice(5);
+  const hasMore = moreArticles.length > 0;
 
   const breadcrumbItems = [];
   if (category.parentCategory) {
@@ -42,18 +43,30 @@ export default async function Category({ slug }) {
         <p className="mt-6 border-y border-line py-10 text-center text-muted">No news in this section yet.</p>
       )}
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-0">
-        <div className="min-w-0 lg:col-span-8 lg:pr-8">
-          <CategoryNewsList articles={moreArticles} />
-        </div>
+      {hasMore ? (
+        <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-0">
+          <div className="min-w-0 lg:col-span-8 lg:pr-8">
+            <CategoryNewsList articles={moreArticles} />
+          </div>
 
-        <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
-          <RankedNewsList title={`Most Read in ${category.name}`} articles={mostRead} />
-          <div className="flex justify-center">
+          <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
+            <RankedNewsList title={`Most Read in ${category.name}`} articles={mostRead} />
+            <div className="flex justify-center">
+              <AdSlot size="rectangle" />
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-0">
+          <div className="min-w-0 lg:col-span-8 lg:pr-8">
+            <RankedNewsList title={`Most Read in ${category.name}`} articles={mostRead} twoColumns />
+          </div>
+
+          <div className="flex justify-center lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
             <AdSlot size="rectangle" />
           </div>
-        </aside>
-      </div>
+        </div>
+      )}
 
       <div className="mt-10">
         <OtherSections articles={otherNews} />
