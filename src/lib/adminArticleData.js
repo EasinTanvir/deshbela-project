@@ -8,6 +8,7 @@ import {
   categories,
   editorialReviews,
   media,
+  reporterProfiles,
   tags,
   users,
 } from "@/db/schema";
@@ -22,16 +23,17 @@ async function authorsOf(articleIds) {
   if (articleIds.length === 0) return new Map();
 
   const rows = await db
-    .select({ articleId: articleAuthors.articleId, id: users.id, name: users.name })
+    .select({ articleId: articleAuthors.articleId, id: users.id, name: users.name, payAmount: reporterProfiles.payAmount })
     .from(articleAuthors)
     .innerJoin(users, eq(users.id, articleAuthors.userId))
+    .leftJoin(reporterProfiles, eq(reporterProfiles.userId, users.id))
     .where(inArray(articleAuthors.articleId, articleIds))
     .orderBy(asc(articleAuthors.position));
 
   const byArticle = new Map();
   rows.forEach((row) => {
     const list = byArticle.get(row.articleId) || [];
-    list.push({ id: row.id, name: row.name });
+    list.push({ id: row.id, name: row.name, isMonetized: (row.payAmount || 0) > 0 });
     byArticle.set(row.articleId, list);
   });
   return byArticle;
