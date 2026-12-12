@@ -3,7 +3,7 @@ import ArticleTable from "@/components/pages/reporter/ArticleTable";
 import StatusFilter from "@/components/common/StatusFilter";
 import { statusFromSlug } from "@/lib/articleStatus";
 import { requireReporter } from "@/lib/currentUser";
-import { getReporterArticles, getStatusCounts } from "@/lib/reporterData";
+import { getPayRate, getReporterArticles, getStatusCounts } from "@/lib/reporterData";
 
 const notices = {
   draft: "Your draft has been saved.",
@@ -17,7 +17,11 @@ export default async function ArticleList({ searchParams }) {
   const activeStatus = statusFromSlug(params.status);
   const notice = notices[params.saved];
 
-  const [articles, counts] = await Promise.all([getReporterArticles(user.id), getStatusCounts(user.id)]);
+  const [articles, counts, payRate] = await Promise.all([
+    getReporterArticles(user.id),
+    getStatusCounts(user.id),
+    getPayRate(user.id),
+  ]);
   const shown = activeStatus ? articles.filter((article) => article.status === activeStatus) : articles;
 
   return (
@@ -43,7 +47,7 @@ export default async function ArticleList({ searchParams }) {
           </Link>
         </div>
       ) : (
-        <ArticleTable articles={shown} />
+        <ArticleTable articles={shown} payRate={payRate} />
       )}
     </div>
   );

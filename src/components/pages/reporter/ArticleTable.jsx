@@ -1,8 +1,9 @@
 import Link from "next/link";
 import StatusLabel from "@/components/common/StatusLabel";
+import { earningFor, formatTaka } from "@/lib/earnings";
 import { formatDay } from "@/lib/formatDate";
 
-export default function ArticleTable({ articles }) {
+export default function ArticleTable({ articles, payRate }) {
   return (
     <ul className="divide-y divide-line border-y border-line">
       {articles.map((article) => (
