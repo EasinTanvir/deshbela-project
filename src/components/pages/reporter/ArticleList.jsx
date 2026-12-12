@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArticleTable from "@/components/pages/reporter/ArticleTable";
 import StatusFilter from "@/components/common/StatusFilter";
+import { earningFor, formatTaka } from "@/lib/earnings";
 import { statusFromSlug } from "@/lib/articleStatus";
 import { requireReporter } from "@/lib/currentUser";
 import { getPayRate, getReporterArticles, getStatusCounts } from "@/lib/reporterData";
@@ -24,6 +25,10 @@ export default async function ArticleList({ searchParams }) {
   ]);
   const shown = activeStatus ? articles.filter((article) => article.status === activeStatus) : articles;
 
+  const published = articles.filter((article) => article.status === "PUBLISHED");
+  const totalViews = published.reduce((sum, article) => sum + article.viewCount, 0);
+  const totalEarning = earningFor(totalViews, payRate.payAmount, payRate.payViews);
+
   return (
     <div className="space-y-6">
       {notice && (
@@ -31,6 +36,12 @@ export default async function ArticleList({ searchParams }) {
           {notice}
         </p>
       )}
+
+      <p className="border border-line bg-surface px-4 py-3 text-sm text-muted">
+        Total earning from {published.length} published {published.length === 1 ? "article" : "articles"}:{" "}
+        <span className="font-serif text-lg font-bold text-ink">{formatTaka(totalEarning)}</span>
+        {" "}· {totalViews.toLocaleString("en-US")} views
+      </p>
 
       <StatusFilter
         counts={counts}
