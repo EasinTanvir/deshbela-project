@@ -9,7 +9,7 @@ export default function FeaturedNews({ articles }) {
   const [lead, ...others] = articles;
 
   return (
-    <section aria-label="Featured news" className="border border-line p-4">
+    <section aria-label="Featured news" className="border-t border-line pt-6 lg:border-t-0 lg:pt-0">
       <article className="grid gap-4 md:grid-cols-12">
         <Link href={`/news/${lead.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-surface md:col-span-7">
           <Image

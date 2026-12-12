@@ -29,12 +29,16 @@ export default async function Header() {
           </Container>
         </div>
 
-        <Container className="relative flex items-center justify-between py-4 lg:justify-center lg:py-6">
+        <Container className="relative flex items-center justify-between py-4 lg:justify-center lg:py-7">
           <Link href="/" className="lg:text-center">
-            <span className="block font-serif text-4xl font-bold leading-none tracking-tight text-ink md:text-5xl lg:text-6xl">
+            <span className="block font-serif text-4xl font-black uppercase leading-none tracking-tight text-ink md:text-5xl lg:text-7xl">
               {site.name}
             </span>
-            <span className="mt-1 hidden font-serif text-sm italic text-muted sm:block">{site.tagline}</span>
+            <span className="mt-2 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted sm:flex lg:justify-center">
+              <span className="h-px w-8 bg-ink lg:w-16" />
+              {site.tagline}
+              <span className="h-px w-8 bg-ink lg:w-16" />
+            </span>
           </Link>
 
           <div className="flex items-center gap-1 lg:absolute lg:right-8 lg:top-1/2 lg:-translate-y-1/2">

@@ -1,42 +1,43 @@
 import NewsCard from "@/components/common/NewsCard";
-import OverlayNewsCard from "@/components/common/OverlayNewsCard";
 import SectionTitle from "@/components/common/SectionTitle";
 
-export default function CategorySection({ category, articles, layout = "grid" }) {
+export default function CategorySection({ category, articles }) {
   if (articles.length === 0) return null;
   const [lead, ...others] = articles;
+  const photoCards = others.slice(0, 2);
+  const textCards = others.slice(2, 6);
 
   return (
     <section aria-label={`${category.name} news`}>
       <SectionTitle title={category.name} href={`/category/${category.slug}`} />
 
-      {layout === "photo" ? (
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className={others.length > 0 ? "lg:col-span-6" : "lg:col-span-12"}>
-            <OverlayNewsCard article={lead} size="large" />
-          </div>
-          {others.length > 0 && (
-            <ul className="grid grid-cols-2 gap-4 lg:col-span-6">
-              {others.slice(0, 4).map((article) => (
-                <li key={article.id}>
-                  <OverlayNewsCard article={article} />
-                </li>
-              ))}
-            </ul>
-          )}
+      {others.length === 0 ? (
+        <div className="max-w-3xl">
+          <NewsCard article={lead} variant="horizontal" showCategory={false} showSummary />
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className={others.length > 0 ? "lg:col-span-5" : "lg:col-span-12"}>
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-0">
+          <div className="lg:col-span-5 lg:pr-6">
             <NewsCard article={lead} variant="large" showCategory={false} />
           </div>
-          {others.length > 0 && (
-            <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-3 lg:border-l lg:border-line lg:pl-6">
-              {others.slice(0, 6).map((article) => (
+
+          <div className="space-y-6 lg:col-span-7 lg:border-l lg:border-line lg:pl-6">
+            <div className="grid gap-6 sm:grid-cols-2">
+              {photoCards.map((article) => (
                 <NewsCard key={article.id} article={article} showCategory={false} />
               ))}
             </div>
-          )}
+
+            {textCards.length > 0 && (
+              <ul className="grid gap-x-6 border-t border-line sm:grid-cols-2">
+                {textCards.map((article) => (
+                  <li key={article.id} className="border-b border-line py-3">
+                    <NewsCard article={article} variant="text" showCategory={false} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
     </section>

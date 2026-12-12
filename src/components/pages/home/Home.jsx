@@ -69,9 +69,9 @@ export default async function Home() {
         </div>
       </Container>
 
-      {categorySections.map(({ category, articles }, index) => (
+      {categorySections.map(({ category, articles }) => (
         <Container key={category.id} className="mt-12">
-          <CategorySection category={category} articles={articles} layout={index % 2 === 0 ? "photo" : "grid"} />
+          <CategorySection category={category} articles={articles} />
         </Container>
       ))}
 
