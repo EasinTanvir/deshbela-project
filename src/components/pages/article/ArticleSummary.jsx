@@ -39,8 +39,8 @@ export default function ArticleSummary({ articleId, isLoggedIn }) {
           {pending ? "Writing the summary..." : summary ? "Write the summary again" : "Summary of this story"}
         </button>
       ) : (
-        <p className="border border-line bg-surface px-4 py-3 text-base text-ink">
-          <Link href="/login" className="font-semibold text-brand hover:underline">
+        <p className="bg-brand px-4 py-3 text-base text-paper">
+          <Link href="/login" className="font-semibold underline underline-offset-2">
             Log in
           </Link>{" "}
           to get a short summary of this story.
