@@ -1,3 +1,5 @@
+import { formatTaka } from "@/lib/earnings";
+
 export default function PerformanceTotals({ performance }) {
   const approval =
     performance.approvalRate === null
@@ -14,7 +16,7 @@ export default function PerformanceTotals({ performance }) {
     { label: "Approval rate", value: approval.value, note: approval.note },
     {
       label: "Earnings",
-      value: `${performance.earnings.toLocaleString("en-US")} taka`,
+      value: formatTaka(performance.earnings),
       note:
         performance.payAmount > 0
           ? `${performance.payAmount} taka per ${performance.payViews.toLocaleString("en-US")} views`

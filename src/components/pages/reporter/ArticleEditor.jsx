@@ -8,7 +8,7 @@ import ArticlePreview from "@/components/pages/reporter/ArticlePreview";
 import { canReporterEdit } from "@/lib/articleStatus";
 import { requireReporter } from "@/lib/currentUser";
 import { formatDay } from "@/lib/formatDate";
-import { getArticleFormOptions, getReporterArticle } from "@/lib/reporterData";
+import { getArticleFormOptions, getPayRate, getReporterArticle } from "@/lib/reporterData";
 
 export default async function ArticleEditor({ params }) {
   const user = await requireReporter();
@@ -18,6 +18,7 @@ export default async function ArticleEditor({ params }) {
 
   const isEditable = canReporterEdit(article.status);
   const options = isEditable ? await getArticleFormOptions(user.id) : null;
+  const payRate = await getPayRate(user.id);
   const lastChanged = article.updatedAt || article.publishedAt;
 
   return (
@@ -67,7 +68,7 @@ export default async function ArticleEditor({ params }) {
           )}
         </section>
       ) : (
-        <ArticlePreview article={article} />
+        <ArticlePreview article={article} payRate={payRate} />
       )}
     </div>
   );
