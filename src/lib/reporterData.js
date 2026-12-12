@@ -17,6 +17,7 @@ import { reviewsFor } from "@/lib/adminArticleData";
 import { queryArticles } from "@/lib/articleHelpers";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
 import { earningFor } from "@/lib/earnings";
+import { getPaidTotal } from "@/lib/earningsData";
 import { resolveImage, storeImage } from "@/lib/imageValue";
 import nextId from "@/lib/nextId";
 
@@ -277,13 +278,17 @@ export async function getPerformance(userId) {
   });
 
   const { payAmount, payViews } = await getPayRate(userId);
+  const earnings = earningFor(totalViews, payAmount, payViews);
+  const paid = await getPaidTotal(userId);
 
   return {
     publishedCount: published.length,
     totalViews,
     payAmount,
     payViews,
-    earnings: earningFor(totalViews, payAmount, payViews),
+    earnings,
+    paid,
+    due: Math.round(Math.max(0, earnings - paid) * 100) / 100,
     averageViews: published.length > 0 ? Math.round(totalViews / published.length) : 0,
     reviewCount: reviews.length,
     approvedCount: approved,

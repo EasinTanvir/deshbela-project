@@ -1,7 +1,7 @@
 import { formatTaka, isPaidReporter } from "@/lib/earnings";
 
 export default function EarningsPanel({ performance }) {
-  const paid = isPaidReporter(performance);
+  const isPaid = isPaidReporter(performance);
 
   return (
     <section aria-label="Earnings" className="border border-line bg-surface p-5">
@@ -10,13 +10,19 @@ export default function EarningsPanel({ performance }) {
           <p className="text-sm text-muted">Total earnings</p>
           <p className="font-serif text-4xl font-bold text-ink">{formatTaka(performance.earnings)}</p>
           <p className="text-xs text-muted">
-            {paid
+            {isPaid
               ? `${performance.payAmount} taka for every ${performance.payViews.toLocaleString("en-US")} views`
               : "From all your published stories"}
           </p>
+          {isPaid && (
+            <p className="mt-1 text-sm text-ink">
+              Paid to you: <span className="font-semibold">{formatTaka(performance.paid)}</span> · Waiting for payment:{" "}
+              <span className="font-semibold">{formatTaka(performance.due)}</span>
+            </p>
+          )}
         </div>
 
-        {paid ? (
+        {isPaid ? (
           <div className="border border-ink px-4 py-3 sm:max-w-sm">
             <p className="text-sm font-semibold uppercase tracking-wide text-ink">Paid member</p>
             <p className="text-sm text-muted">
