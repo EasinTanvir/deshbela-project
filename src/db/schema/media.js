@@ -47,7 +47,8 @@ export const videos = pgTable("videos", {
 
 export const podcastEpisodes = pgTable("podcast_episodes", {
   id: text("id").primaryKey(),
-  audioMediaId: text("audio_media_id").notNull(),
+  audioMediaId: text("audio_media_id"),
+  audioUrl: text("audio_url"),
   title: text("title").notNull(),
   duration: integer("duration").notNull().default(0),
   publishedAt: isoTime("published_at").notNull(),

@@ -49,3 +49,26 @@ export const reporterApplications = pgTable("reporter_applications", {
   createdAt: isoTime("created_at").notNull(),
   reviewedAt: isoTime("reviewed_at"),
 });
+
+export const reporterPayouts = pgTable("reporter_payouts", {
+  id: text("id").primaryKey(),
+  reporterId: text("reporter_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  amount: doublePrecision("amount").notNull(),
+  note: text("note").notNull().default(""),
+  recordedBy: text("recorded_by").references(() => users.id, { onDelete: "set null" }),
+  paidAt: isoTime("paid_at").notNull(),
+});
+
+export const reporterMessages = pgTable("reporter_messages", {
+  id: text("id").primaryKey(),
+  reporterId: text("reporter_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  senderId: text("sender_id").references(() => users.id, { onDelete: "set null" }),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  emailed: boolean("emailed").notNull().default(false),
+  createdAt: isoTime("created_at").notNull(),
+});
