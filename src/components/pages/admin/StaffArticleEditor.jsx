@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ArticleEarnings from "@/components/common/ArticleEarnings";
 import StatusLabel from "@/components/common/StatusLabel";
 import DeleteArticleForm from "@/components/pages/admin/DeleteArticleForm";
 import StaffArticleForm from "@/components/pages/admin/StaffArticleForm";
@@ -7,6 +8,7 @@ import { getArticleForStaff, getStaffArticleFormOptions } from "@/lib/adminArtic
 import { canStaffEdit } from "@/lib/articleStatus";
 import { requireEditor } from "@/lib/currentUser";
 import { isoToDhakaInput } from "@/lib/dhakaTime";
+import { getArticleEarningsFor } from "@/lib/earningsData";
 import { formatDay } from "@/lib/formatDate";
 
 function publishModeFor(status) {
@@ -16,11 +18,12 @@ function publishModeFor(status) {
 }
 
 export default async function StaffArticleEditor({ params }) {
-  await requireEditor();
+  const user = await requireEditor();
   const { id } = await params;
   const article = await getArticleForStaff(id);
   if (!article) notFound();
 
+  const earnings = article.status === "PUBLISHED" ? await getArticleEarningsFor(user, article.id) : null;
   const lastChanged = article.updatedAt || article.publishedAt;
   const isEditable = canStaffEdit(article.status);
   const options = isEditable ? await getStaffArticleFormOptions() : null;
@@ -40,6 +43,8 @@ export default async function StaffArticleEditor({ params }) {
           </Link>
         )}
       </div>
+
+      {earnings && <ArticleEarnings earnings={earnings} />}
 
       {article.status === "IN_REVIEW" && (
         <p className="border border-line bg-surface px-3 py-2 text-sm text-ink">

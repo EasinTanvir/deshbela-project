@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import ArticleEarnings from "@/components/common/ArticleEarnings";
 import AdSlot from "@/components/common/AdSlot";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import Container from "@/components/common/Container";
@@ -24,6 +25,7 @@ import {
 import { isBookmarked } from "@/lib/accountData";
 import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
 import { getUserReaction, isArticleAuthor } from "@/lib/engagementData";
+import { getArticleEarningsFor } from "@/lib/earningsData";
 import { getSiteConfig } from "@/lib/siteData";
 
 export default async function Article({ slug }) {
@@ -44,6 +46,8 @@ export default async function Article({ slug }) {
     : [null, false];
 
   const canDelete = user ? isEditorOrAdmin(user) || (await isArticleAuthor(user.id, article.id)) : false;
+
+  const earnings = user ? await getArticleEarningsFor(user, article.id) : null;
 
   const site = await getSiteConfig();
   const articleUrl = `${site.siteUrl}/news/${article.slug}`;
@@ -69,6 +73,7 @@ export default async function Article({ slug }) {
             <ArticleSummary articleId={article.id} isLoggedIn={Boolean(user)} />
             <ArticleBody paragraphs={article.paragraphs} isMembersOnly={article.isMembersOnly} />
             <ArticleTags tags={article.tags} />
+            {earnings && <ArticleEarnings earnings={earnings} />}
             <ArticleActions articleId={article.id} reactions={reactions} isLoggedIn={Boolean(user)} userReaction={userReaction} />
           </article>
 

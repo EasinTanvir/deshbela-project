@@ -8,6 +8,7 @@ import {
   reporterProfiles,
   users,
 } from "@/db/schema";
+import { isEditorOrAdmin } from "@/lib/currentUser";
 import { earningFor } from "@/lib/earnings";
 import nextId from "@/lib/nextId";
 
@@ -146,4 +147,41 @@ export async function deletePayout(payoutId) {
 export async function getPaidTotal(userId) {
   const paidMap = await payoutTotals();
   return round(paidMap.get(userId) || 0);
+}
+
+export async function getArticleEarningsFor(user, articleId) {
+  const [article] = await db.select({ viewCount: articles.viewCount }).from(articles).where(eq(articles.id, articleId)).limit(1);
+  if (!article) return null;
+
+  const rows = await db
+    .select({ userId: users.id, name: users.name, payAmount: reporterProfiles.payAmount, payViews: reporterProfiles.payViews })
+    .from(articleAuthors)
+    .innerJoin(users, eq(users.id, articleAuthors.userId))
+    .leftJoin(reporterProfiles, eq(reporterProfiles.userId, users.id))
+    .where(eq(articleAuthors.articleId, articleId))
+    .orderBy(asc(articleAuthors.position));
+
+  const isStaff = isEditorOrAdmin(user);
+  const isAuthor = rows.some((row) => row.userId === user.id);
+  if (!isStaff && !isAuthor) return null;
+
+  const reporters = rows.map((row) => {
+    const payAmount = row.payAmount || 0;
+    return {
+      userId: row.userId,
+      name: row.name,
+      payAmount,
+      isMonetized: payAmount > 0,
+      earned: earningFor(article.viewCount, payAmount, row.payViews || 1000),
+    };
+  });
+
+  const shown = isStaff ? reporters : reporters.filter((reporter) => reporter.userId === user.id);
+
+  return {
+    views: article.viewCount,
+    reporters: shown,
+    total: round(shown.reduce((sum, reporter) => sum + reporter.earned, 0)),
+    isStaff,
+  };
 }
