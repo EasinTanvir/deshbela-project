@@ -48,3 +48,7 @@ AGENTS.md
 # uploaded files
 /uploads/*
 !/uploads/.gitkeep
+
+# demo seed and its login list
+/userinfo.md
+/scripts/seed-demo.mjs
