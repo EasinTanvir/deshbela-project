@@ -10,7 +10,6 @@ import { MAX_TAGS } from "@/constants/articleRules";
 
 const rules = {
   title: check.text({ label: "a title", min: 10, max: 150 }),
-  slug: check.slug({ required: false }),
   summary: check.text({ label: "a summary", max: 300, required: false }),
   metaTitle: check.text({ label: "a search title", max: 70, required: false }),
 };
@@ -37,18 +36,6 @@ export default function ArticleForm({ action, articleId, initialValues, options,
         <input type="text" {...fieldProps("title")} />
         <p id="article-title-hint" className="mt-1 text-xs text-muted">
           A short, clear headline. Between 10 and 150 letters.
-        </p>
-      </FormField>
-
-      <FormField id="article-slug" label="Web address" error={errors.slug}>
-        <div className="flex">
-          <span className="hidden shrink-0 items-center border border-r-0 border-line bg-surface px-3 text-sm text-muted sm:flex">
-            /news/
-          </span>
-          <input type="text" {...fieldProps("slug")} />
-        </div>
-        <p id="article-slug-hint" className="mt-1 text-xs text-muted">
-          Small letters, numbers and dashes. Leave it empty to make it from the headline.
         </p>
       </FormField>
 

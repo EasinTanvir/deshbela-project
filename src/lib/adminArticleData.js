@@ -131,11 +131,6 @@ export async function getStaffArticleFormOptions() {
   return { sections, tags: tagRows, photos, authors: authorRows };
 }
 
-export async function isSlugUsed(slug, exceptArticleId) {
-  const rows = await db.select({ id: articles.id }).from(articles).where(eq(articles.slug, slug));
-  return rows.some((row) => row.id !== exceptArticleId);
-}
-
 export async function isCategory(categoryId) {
   const [row] = await db.select({ id: categories.id }).from(categories).where(eq(categories.id, categoryId)).limit(1);
   return Boolean(row);

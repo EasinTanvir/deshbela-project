@@ -24,14 +24,14 @@ export async function saveNewArticle(formData) {
   const values = readArticleForm(formData);
   if (!user) return loginAgain(values);
 
-  const { errors, photo, tagIds } = await checkArticle(user.id, values, null);
+  const { errors, photo, tagIds, slug } = await checkArticle(user.id, values, null);
 
   if (Object.keys(errors).length > 0) {
     return { status: "error", errors, values };
   }
 
   const status = values.intent === "submit" ? "IN_REVIEW" : "DRAFT";
-  await createArticle(user.id, { ...values, tagIds }, photo, status, new Date().toISOString());
+  await createArticle(user.id, { ...values, tagIds, slug }, photo, status, new Date().toISOString());
 
   revalidatePath("/reporter", "layout");
   return {
@@ -57,13 +57,13 @@ export async function saveArticleChanges(formData) {
     };
   }
 
-  const { errors, photo, tagIds } = await checkArticle(user.id, values, article.id);
+  const { errors, photo, tagIds, slug } = await checkArticle(user.id, values, article.id);
   if (Object.keys(errors).length > 0) {
     return { status: "error", errors, values };
   }
 
   const status = values.intent === "submit" ? "IN_REVIEW" : article.status;
-  await updateArticle(article.id, { ...values, tagIds }, photo, status, new Date().toISOString());
+  await updateArticle(article.id, { ...values, tagIds, slug }, photo, status, new Date().toISOString());
 
   revalidatePath("/reporter", "layout");
   return {

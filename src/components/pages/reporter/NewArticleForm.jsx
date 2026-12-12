@@ -5,7 +5,6 @@ import { getArticleFormOptions } from "@/lib/reporterData";
 
 const emptyArticle = {
   title: "",
-  slug: "",
   categoryId: "",
   summary: "",
   body: "",

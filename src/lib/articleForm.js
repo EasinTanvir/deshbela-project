@@ -1,8 +1,6 @@
 import { MAX_TAGS } from "@/constants/articleRules";
-import { nameToSlug } from "@/lib/articleHelpers";
-import { filterValidTagIds, findOwnPhoto, isSlugTaken, isValidCategory } from "@/lib/reporterData";
-
-const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+import { makeUniqueSlug } from "@/lib/articleHelpers";
+import { filterValidTagIds, findOwnPhoto, isValidCategory } from "@/lib/reporterData";
 
 function readText(formData, name) {
   const value = formData.get(name);
@@ -11,11 +9,9 @@ function readText(formData, name) {
 
 export function readArticleForm(formData) {
   const title = readText(formData, "title");
-  const slug = readText(formData, "slug").toLowerCase();
 
   return {
     title,
-    slug: slug || nameToSlug(title),
     categoryId: readText(formData, "categoryId"),
     summary: readText(formData, "summary"),
     body: readText(formData, "body").replace(/\r\n/g, "\n"),
@@ -31,12 +27,6 @@ export async function checkArticle(userId, values, articleId) {
 
   if (values.title.length < 10) errors.title = "Please write a title of at least 10 letters.";
   else if (values.title.length > 150) errors.title = "Please keep the title under 150 letters.";
-
-  if (!SLUG_PATTERN.test(values.slug)) {
-    errors.slug = "Use only small letters, numbers and dashes.";
-  } else if (await isSlugTaken(values.slug, articleId)) {
-    errors.slug = "Another article already uses this web address.";
-  }
 
   if (values.categoryId && !(await isValidCategory(values.categoryId))) {
     errors.categoryId = "Please choose a section from the list.";
@@ -60,5 +50,7 @@ export async function checkArticle(userId, values, articleId) {
     if (!photo) errors.photoId = "Please choose a photo for the story.";
   }
 
-  return { errors, photo, tagIds };
+  const slug = await makeUniqueSlug(values.title, articleId);
+
+  return { errors, photo, tagIds, slug };
 }

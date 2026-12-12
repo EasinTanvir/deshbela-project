@@ -27,10 +27,10 @@ export async function saveStaffArticle(formData) {
   }
 
   const now = new Date().toISOString();
-  const { errors, photo, tagIds, authorIds, publishing } = await checkStaffArticle(values, article ? article.id : null, now);
+  const { errors, photo, tagIds, authorIds, publishing, slug } = await checkStaffArticle(values, article ? article.id : null, now);
   if (Object.keys(errors).length > 0) return errorState(errors, values);
 
-  const cleanValues = { ...values, tagIds, authorIds };
+  const cleanValues = { ...values, tagIds, authorIds, slug };
   if (article) await updateStaffArticle(article.id, cleanValues, photo, publishing, now);
   else await createStaffArticle(user.id, cleanValues, photo, publishing, now);
 

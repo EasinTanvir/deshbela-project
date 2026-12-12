@@ -43,7 +43,6 @@ export default async function ArticleEditor({ params }) {
             draftLabel="Save changes"
             initialValues={{
               title: article.title,
-              slug: article.slug,
               categoryId: article.categoryId || "",
               summary: article.metaDescription,
               body: article.body,

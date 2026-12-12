@@ -1,9 +1,8 @@
 import { MAX_TAGS } from "@/constants/articleRules";
-import { findPhoto, isCategory, isSlugUsed, keepStaffIds, keepValidTagIds } from "@/lib/adminArticleData";
-import { nameToSlug } from "@/lib/articleHelpers";
+import { findPhoto, isCategory, keepStaffIds, keepValidTagIds } from "@/lib/adminArticleData";
+import { makeUniqueSlug } from "@/lib/articleHelpers";
 import { dhakaInputToIso } from "@/lib/dhakaTime";
 
-const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PUBLISH_MODES = ["draft", "now", "schedule"];
 
 function readText(formData, name) {
@@ -17,12 +16,10 @@ function readList(formData, name) {
 
 export function readStaffArticleForm(formData) {
   const title = readText(formData, "title");
-  const slug = readText(formData, "slug").toLowerCase();
   const publishMode = readText(formData, "publishMode");
 
   return {
     title,
-    slug: slug || nameToSlug(title),
     categoryId: readText(formData, "categoryId"),
     summary: readText(formData, "summary"),
     body: readText(formData, "body").replace(/\r\n/g, "\n"),
@@ -42,12 +39,6 @@ export async function checkStaffArticle(values, articleId, now) {
 
   if (values.title.length < 10) errors.title = "Please write a title of at least 10 letters.";
   else if (values.title.length > 150) errors.title = "Please keep the title under 150 letters.";
-
-  if (!SLUG_PATTERN.test(values.slug)) {
-    errors.slug = "Use only small letters, numbers and dashes.";
-  } else if (await isSlugUsed(values.slug, articleId)) {
-    errors.slug = "Another article already uses this web address.";
-  }
 
   if (values.categoryId && !(await isCategory(values.categoryId))) {
     errors.categoryId = "Please choose a section from the list.";
@@ -82,5 +73,7 @@ export async function checkStaffArticle(values, articleId, now) {
     else if (new Date(publishing.scheduledAt) <= new Date(now)) errors.scheduledAt = "Please choose a time in the future.";
   }
 
-  return { errors, photo, tagIds, authorIds, publishing };
+  const slug = await makeUniqueSlug(values.title, articleId);
+
+  return { errors, photo, tagIds, authorIds, publishing, slug };
 }

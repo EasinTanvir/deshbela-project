@@ -99,11 +99,6 @@ export async function getArticleFormOptions(userId) {
   return { sections, tags: tagRows, photos };
 }
 
-export async function isSlugTaken(slug, exceptArticleId) {
-  const rows = await db.select({ id: articles.id }).from(articles).where(eq(articles.slug, slug));
-  return rows.some((row) => row.id !== exceptArticleId);
-}
-
 export async function isValidCategory(categoryId) {
   const [row] = await db.select({ id: categories.id }).from(categories).where(eq(categories.id, categoryId)).limit(1);
   return Boolean(row);
