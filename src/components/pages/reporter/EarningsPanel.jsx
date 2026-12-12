@@ -1,3 +1,4 @@
+import StatCard from "@/components/common/StatCard";
 import { formatTaka, isPaidReporter } from "@/lib/earnings";
 
 export default function EarningsPanel({ performance }) {
@@ -16,7 +17,7 @@ export default function EarningsPanel({ performance }) {
       >
         {isMonetized ? (
           <>
-            <p className="text-sm font-semibold uppercase tracking-wide text-ink">Monetized Author</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-ink">Monetized Reporter</p>
             <p className="text-sm text-muted">
               Your stories earn {performance.payAmount} taka for every {performance.payViews.toLocaleString("en-US")} views. Write and
               share more news to earn more.
@@ -24,7 +25,7 @@ export default function EarningsPanel({ performance }) {
           </>
         ) : (
           <>
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand">Regular Author</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand">Regular Reporter</p>
             <p className="text-sm text-muted">
               Your stories are not earning money yet. Keep publishing good stories. When the administrator monetizes your account, your
               views will turn into earnings.
@@ -33,15 +34,11 @@ export default function EarningsPanel({ performance }) {
         )}
       </div>
 
-      <dl className="grid grid-cols-1 border-l border-t border-line sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {boxes.map((box) => (
-          <div key={box.label} className="border-b border-r border-line px-4 py-4">
-            <dt className="text-sm text-muted">{box.label}</dt>
-            <dd className={`font-serif text-3xl font-bold ${box.tone}`}>{box.value}</dd>
-            <dd className="text-xs text-muted">{box.note}</dd>
-          </div>
+          <StatCard key={box.label} {...box} />
         ))}
-      </dl>
+      </div>
     </section>
   );
 }

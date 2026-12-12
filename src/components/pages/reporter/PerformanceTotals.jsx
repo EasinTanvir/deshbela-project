@@ -1,3 +1,4 @@
+import StatCard from "@/components/common/StatCard";
 import { formatTaka } from "@/lib/earnings";
 
 export default function PerformanceTotals({ performance }) {
@@ -20,19 +21,15 @@ export default function PerformanceTotals({ performance }) {
       note:
         performance.payAmount > 0
           ? `${performance.payAmount} taka per ${performance.payViews.toLocaleString("en-US")} views`
-          : "Regular Author: no pay rate yet",
+          : "Regular Reporter: no pay rate yet",
     },
   ];
 
   return (
-    <dl className="grid grid-cols-2 border-l border-t border-line lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
       {totals.map((total) => (
-        <div key={total.label} className="border-b border-r border-line px-4 py-4">
-          <dt className="text-sm text-muted">{total.label}</dt>
-          <dd className="font-serif text-3xl font-bold text-ink">{total.value}</dd>
-          <dd className="text-xs text-muted">{total.note}</dd>
-        </div>
+        <StatCard key={total.label} label={total.label} value={total.value} note={total.note} />
       ))}
-    </dl>
+    </div>
   );
 }

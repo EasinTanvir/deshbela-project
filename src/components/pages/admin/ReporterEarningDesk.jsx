@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import StatCard from "@/components/common/StatCard";
 import ReporterPhoto from "@/components/common/ReporterPhoto";
 import SectionTitle from "@/components/common/SectionTitle";
 import EarningArticles from "@/components/pages/admin/EarningArticles";
-import ContactAuthor from "@/components/pages/admin/ContactAuthor";
+import ContactReporter from "@/components/pages/admin/ContactReporter";
 import PayoutForm from "@/components/pages/admin/PayoutForm";
 import PayoutHistory from "@/components/pages/admin/PayoutHistory";
 import { isAdmin, requireEditor } from "@/lib/currentUser";
@@ -25,7 +26,7 @@ export default async function ReporterEarningDesk({ params }) {
     { label: "Views", value: reporter.views.toLocaleString("en-US"), note: `${reporter.stories} published stories` },
     { label: "Earned", value: formatTaka(reporter.earned), note: "From all views" },
     { label: "Paid", value: formatTaka(reporter.paid), note: `${payouts.length} payments` },
-    { label: "Due now", value: formatTaka(reporter.due), note: "Earned minus paid" },
+    { label: "Due now", value: formatTaka(reporter.due), note: "Earned minus paid", tone: "text-brand" },
   ];
 
   return (
@@ -41,10 +42,10 @@ export default async function ReporterEarningDesk({ params }) {
             <p className="mt-1 text-sm">
               {reporter.isApproved ? (
                 <span className="font-semibold text-ink">
-                  Monetized Author: {reporter.payAmount} taka per {reporter.payViews.toLocaleString("en-US")} views
+                  Monetized Reporter: {reporter.payAmount} taka per {reporter.payViews.toLocaleString("en-US")} views
                 </span>
               ) : (
-                <span className="font-semibold text-brand">Regular Author (no pay rate yet)</span>
+                <span className="font-semibold text-brand">Regular Reporter (no pay rate yet)</span>
               )}
             </p>
           </div>
@@ -56,22 +57,18 @@ export default async function ReporterEarningDesk({ params }) {
             </Link>
           )}
           <Link href="/admin/earnings" className="text-muted hover:underline">
-            All monetized authors
+            All monetized reporters
           </Link>
         </div>
       </section>
 
-      <ContactAuthor reporterId={reporter.userId} firstName={reporter.name.split(" ")[0]} />
+      <ContactReporter reporterId={reporter.userId} firstName={reporter.name.split(" ")[0]} />
 
-      <dl className="grid grid-cols-2 border-l border-t border-line lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {boxes.map((box) => (
-          <div key={box.label} className="border-b border-r border-line px-4 py-4">
-            <dt className="text-sm text-muted">{box.label}</dt>
-            <dd className="font-serif text-2xl font-bold text-ink sm:text-3xl">{box.value}</dd>
-            <dd className="text-xs text-muted">{box.note}</dd>
-          </div>
+          <StatCard key={box.label} {...box} />
         ))}
-      </dl>
+      </div>
 
       <section className="max-w-2xl">
         <SectionTitle title="Record a payment" />
