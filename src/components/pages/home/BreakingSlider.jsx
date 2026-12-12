@@ -89,12 +89,12 @@ export default function BreakingSlider({ items }) {
           <span className="text-home-breaking">Breaking</span>
           {article.category && <span className="text-muted"> &middot; {article.category.name}</span>}
         </p>
-        <h2 className="mt-1 line-clamp-3 font-serif text-2xl font-bold leading-tight md:text-3xl">
+        <h2 className="mt-1 line-clamp-3 font-serif text-xl font-bold leading-snug text-balance lg:text-2xl">
           <Link href={`/news/${article.slug}`} className="text-ink decoration-2 underline-offset-4 hover:underline">
             {article.title}
           </Link>
         </h2>
-        <p className="mt-2 line-clamp-2 text-base leading-relaxed text-muted">{article.metaDescription}</p>
+        <p className="mt-2 line-clamp-2 text-[15px] leading-6 text-ink/75">{article.metaDescription}</p>
         <div className="mt-1.5">
           <PublishedDate date={article.publishedAt} />
         </div>

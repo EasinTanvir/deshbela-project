@@ -20,7 +20,7 @@ export default function NewsCard({ article, variant = "default", showSummary = f
             {article.title}
           </Link>
         </h3>
-        {showSummary && <p className="mt-1 text-sm leading-relaxed text-muted">{article.metaDescription}</p>}
+        {showSummary && <p className="mt-1 text-[15px] leading-6 text-ink/75">{article.metaDescription}</p>}
         <div className="mt-1">
           <PublishedDate date={article.publishedAt} />
         </div>
@@ -50,9 +50,9 @@ export default function NewsCard({ article, variant = "default", showSummary = f
             </Link>
           </h3>
           {showSummary && (
-            <p className="mt-1 hidden text-sm leading-relaxed text-muted sm:block">{article.metaDescription}</p>
+            <p className="mt-1 hidden text-[15px] leading-6 text-ink/75 sm:block">{article.metaDescription}</p>
           )}
-          {showExcerpt && <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted">{article.excerpt}</p>}
+          {showExcerpt && <p className="mt-1 line-clamp-3 text-[15px] leading-6 text-ink/75">{article.excerpt}</p>}
           <div className="mt-1">
             <PublishedDate date={article.publishedAt} />
           </div>
@@ -86,8 +86,8 @@ export default function NewsCard({ article, variant = "default", showSummary = f
         <h3
           className={
             isLarge
-              ? "mt-0.5 font-serif text-2xl font-bold leading-tight md:text-3xl"
-              : "mt-0.5 font-serif text-lg font-semibold leading-snug"
+              ? "mt-0.5 font-serif text-xl font-bold leading-snug text-balance md:text-2xl"
+              : "mt-0.5 font-serif text-lg font-semibold leading-snug text-balance"
           }
         >
           <Link href={href} className={titleLink}>
@@ -95,9 +95,9 @@ export default function NewsCard({ article, variant = "default", showSummary = f
           </Link>
         </h3>
         {((isLarge && !showExcerpt) || showSummary) && (
-          <p className="mt-1.5 text-sm leading-relaxed text-muted md:text-base">{article.metaDescription}</p>
+          <p className="mt-1.5 text-[15px] leading-6 text-ink/75">{article.metaDescription}</p>
         )}
-        {showExcerpt && <p className="mt-1.5 text-sm leading-relaxed text-muted">{article.excerpt}</p>}
+        {showExcerpt && <p className="mt-1.5 text-[15px] leading-6 text-ink/75">{article.excerpt}</p>}
         <div className="mt-1.5">
           <PublishedDate date={article.publishedAt} />
         </div>

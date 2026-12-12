@@ -24,12 +24,12 @@ export default function FeaturedNews({ articles }) {
         </Link>
         <div className="md:col-span-5">
           <CategoryBadge category={lead.category} />
-          <h2 className="mt-1 font-serif text-2xl font-bold leading-tight md:text-3xl">
+          <h2 className="mt-1 font-serif text-xl font-bold leading-snug text-balance lg:text-2xl">
             <Link href={`/news/${lead.slug}`} className="text-ink decoration-2 underline-offset-4 hover:underline">
               {lead.title}
             </Link>
           </h2>
-          <p className="mt-2 leading-relaxed text-muted">{lead.metaDescription}</p>
+          <p className="mt-2 text-base leading-7 text-ink/75">{lead.metaDescription}</p>
         </div>
       </article>
 

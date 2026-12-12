@@ -27,14 +27,14 @@ export default function LeadNews({ articles }) {
           </Link>
           <p className="mt-1 text-xs text-muted">{lead.imageAlt}</p>
         </div>
-        <div className="md:order-1 md:col-span-5">
+        <div className="md:order-1 md:col-span-5 md:pr-2">
           <CategoryBadge category={lead.category} />
-          <h2 className="mt-1 font-serif text-3xl font-bold leading-tight lg:text-4xl">
+          <h2 className="mt-1 font-serif text-2xl font-bold leading-snug text-balance lg:text-[1.75rem]">
             <Link href={`/news/${lead.slug}`} className="text-ink decoration-2 underline-offset-4 hover:underline">
               {lead.title}
             </Link>
           </h2>
-          <p className="mt-3 leading-relaxed text-muted">{lead.metaDescription}</p>
+          <p className="mt-3 text-base leading-7 text-ink/75">{lead.metaDescription}</p>
           <div className="mt-2">
             <PublishedDate date={lead.publishedAt} />
           </div>
