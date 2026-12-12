@@ -28,7 +28,6 @@ const admin = {
 };
 
 const clearOrder = [
-  schema.backupLogs,
   schema.contactMessages,
   schema.advertiserInquiries,
   schema.advertisements,

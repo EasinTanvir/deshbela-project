@@ -54,10 +54,3 @@ export const contactMessages = pgTable("contact_messages", {
   message: text("message").notNull(),
   createdAt: isoTime("created_at").notNull(),
 });
-
-export const backupLogs = pgTable("backup_logs", {
-  id: text("id").primaryKey(),
-  status: text("status").notNull(),
-  location: text("location").notNull(),
-  createdAt: isoTime("created_at").notNull(),
-});

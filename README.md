@@ -67,9 +67,9 @@ src/
     pages/admin/             the eighteen admin pages, AdminShell (menu by role), the staff article form and their sections
     common/                  reusable parts: NewsCard, SectionTitle, CategoryBadge, AdSlot, Breadcrumb, RankedNewsList, TagList, PageBody, ContactDetails ...
     layout/                  Header, NavLinks, Footer, MobileMenu, NewsletterForm
-  actions/                   server actions, one file per form (contact, advertise, register, login, verify, logout, profile, password, bookmark, notification, feed, article, media, reporterProfile, adminArticle, review, breakingNews, category, tag, libraryMedia, user, reporterAdmin, ad, message, page, seo, settings, backup)
+  actions/                   server actions, one file per form (contact, advertise, register, login, verify, logout, profile, password, bookmark, notification, feed, article, media, reporterProfile, adminArticle, review, breakingNews, category, tag, libraryMedia, user, reporterAdmin, ad, message, page, seo, settings)
   db/                        Drizzle schema and database client
-  lib/                       data functions (homeData.js, articleData.js, categoryData.js, tagData.js, searchData.js, authorData.js, notFoundData.js, pageData.js, siteData.js, advertiseData.js, videoData.js, liveData.js, galleryData.js, membershipData.js, podcastData.js, accountData.js, reporterData.js, adminArticleData.js, reviewData.js, breakingNewsData.js, taxonomyData.js, mediaLibraryData.js, userAdminData.js, reporterAdminData.js, adData.js, messageData.js, pageAdminData.js, siteSettingsData.js, backupData.js, adminDashboardData.js) and helpers
+  lib/                       data functions (homeData.js, articleData.js, categoryData.js, tagData.js, searchData.js, authorData.js, notFoundData.js, pageData.js, siteData.js, advertiseData.js, videoData.js, liveData.js, galleryData.js, membershipData.js, podcastData.js, accountData.js, reporterData.js, adminArticleData.js, reviewData.js, breakingNewsData.js, taxonomyData.js, mediaLibraryData.js, userAdminData.js, reporterAdminData.js, adData.js, messageData.js, pageAdminData.js, siteSettingsData.js, adminDashboardData.js) and helpers
   styles/
     globals.css              main stylesheet
     theme.css                shared colours and fonts
@@ -147,7 +147,6 @@ The full set of conventions is in `CLAUDE.md`.
 | `/admin/messages` | Messages (SRS 4.13) | Advertiser inquiries (mark as replied) and contact messages (delete), with email reply links |
 | `/admin/pages` | Website pages (SRS 4.9, 4.13) | Edit the title, text, meta title and meta description of About, Contact, Privacy and the other pages |
 | `/admin/seo` | SEO settings (SRS 4.9) | Site title and default meta description (used by every page), social preview image, Google News name and language |
-| `/admin/backups` | Backups (SRS 4.10) | Backup history (`BackupLog`) and a Back up now button |
 | `/admin/settings` | Site settings (SRS 4.6, 4.7, 4.11) | Site name, tagline, logo, social media links, Google AdSense publisher ID and Google Analytics ID |
 
 Data lives in Neon PostgreSQL. The tables are in `src/db/schema/` (Drizzle) and the migrations are in `drizzle/`.
@@ -172,7 +171,7 @@ sent to `/account`. Uploaded photos are kept as data URLs in the database for no
 
 Editors and administrators land on `/admin`. Editors see the content pages (dashboard, articles, reviews,
 breaking news, comments, tags, media); administrators also see categories, users, reporters, ads, messages, website
-pages, SEO, backups and settings. Readers can react, save articles and comment (comments wait for an editor).
+pages, SEO and settings. Readers can react, save articles and comment (comments wait for an editor).
 Membership uses a sandbox payment: choosing a plan creates the membership and a payment record without a real gateway.
 
 The site is written in English. The বাংলা button in the top bar (`layout/TranslateButton.jsx`, SRS 4.12 automatic
@@ -189,7 +188,7 @@ The choice is remembered, and the English button brings the original text back.
 | Subscriber / Member | A registered reader with a paid membership. |
 | Reporter | Submits articles and sees own dashboard and performance. |
 | Editor | Reviews, approves, schedules and publishes articles. Sets breaking news priority. Moderates comments. |
-| Administrator | Manages users, roles, categories, ads, memberships, SEO, backups and reports. |
+| Administrator | Manages users, roles, categories, ads, memberships, SEO and reports. |
 
 Reporter, Editor and Administrator are staff. Staff log in with two-factor authentication (4.10).
 
@@ -290,8 +289,7 @@ E = Editor, A = Administrator.
 | 63 | `/admin/pages` | Website pages | Edit content and meta tags of About, Contact, Privacy and other pages | A | 4.9, 4.13 | Must |
 | 64 | `/admin/seo` | SEO settings | Site title, default meta tags, social preview image, Google News settings | A | 4.9 | Must |
 | 65 | `/admin/reports` | Reports | Most read news, real-time visitors, user behaviour, revenue, ad analytics (data from Google Analytics and the portal) | A | 4.11, 4.6 | Should |
-| 66 | `/admin/backups` | Backups | Backup history and run a backup now | A | 4.10 | Must |
-| 67 | `/admin/settings` | Site settings | Site name, logo, social media links, Google AdSense and Google Analytics IDs | A | 4.6, 4.7, 4.11 | Must |
+| 66 | 67 | `/admin/settings` | Site settings | Site name, logo, social media links, Google AdSense and Google Analytics IDs | A | 4.6, 4.7, 4.11 | Must |
 
 ### 6. Generated files (no visible page)
 

@@ -15,7 +15,6 @@ export const ADMIN_LINKS = [
   { label: "Messages", href: "/admin/messages", adminOnly: true },
   { label: "Website pages", href: "/admin/pages", adminOnly: true },
   { label: "SEO settings", href: "/admin/seo", adminOnly: true },
-  { label: "Backups", href: "/admin/backups", adminOnly: true },
   { label: "Site settings", href: "/admin/settings", adminOnly: true },
 ];
 
