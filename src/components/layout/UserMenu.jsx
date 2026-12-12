@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { logOut } from "@/actions/common/logoutActions";
 import ActionButton from "@/components/common/ActionButton";
 
-export default function UserMenu({ name, href, viewLabel }) {
+export default function UserMenu({ name, dashboardHref, dashboardLabel }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -53,13 +53,23 @@ export default function UserMenu({ name, href, viewLabel }) {
       {open && (
         <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-48 border border-line bg-surface py-1">
           <Link
-            href={href}
+            href="/account"
             role="menuitem"
             onClick={() => setOpen(false)}
             className="block px-4 py-2 font-semibold text-ink hover:underline"
           >
-            {viewLabel}
+            My account
           </Link>
+          {dashboardHref && (
+            <Link
+              href={dashboardHref}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block px-4 py-2 font-semibold text-ink hover:underline"
+            >
+              {dashboardLabel}
+            </Link>
+          )}
           <ActionButton
             action={logOut}
             reload
