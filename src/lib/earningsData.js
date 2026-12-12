@@ -4,7 +4,6 @@ import {
   articleAuthors,
   articles,
   categories,
-  reporterMessages,
   reporterPayouts,
   reporterProfiles,
   users,
@@ -142,33 +141,6 @@ export async function getPayout(payoutId) {
 
 export async function deletePayout(payoutId) {
   await db.delete(reporterPayouts).where(eq(reporterPayouts.id, payoutId));
-}
-
-export async function addReporterMessage({ reporterId, senderId, subject, body, emailed, createdAt }) {
-  await db.insert(reporterMessages).values({
-    id: await nextId(reporterMessages, "rmsg"),
-    reporterId,
-    senderId,
-    subject,
-    body,
-    emailed,
-    createdAt,
-  });
-}
-
-export async function getMessagesFor(reporterId) {
-  const rows = await db
-    .select({ message: reporterMessages, senderName: users.name, senderEmail: users.email })
-    .from(reporterMessages)
-    .leftJoin(users, eq(users.id, reporterMessages.senderId))
-    .where(eq(reporterMessages.reporterId, reporterId))
-    .orderBy(desc(reporterMessages.createdAt));
-
-  return rows.map(({ message, senderName, senderEmail }) => ({
-    ...message,
-    senderName: senderName || "The desk",
-    senderEmail: senderEmail || "",
-  }));
 }
 
 export async function getPaidTotal(userId) {

@@ -20,7 +20,7 @@ export default function PerformanceTotals({ performance }) {
       note:
         performance.payAmount > 0
           ? `${performance.payAmount} taka per ${performance.payViews.toLocaleString("en-US")} views`
-          : "No pay rate set by the administrator",
+          : "Regular Author: no pay rate yet",
     },
   ];
 

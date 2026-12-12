@@ -14,7 +14,7 @@ export default function ReporterProfileList({ profiles }) {
               {profile.designation} · {profile.publishedCount} published ·{" "}
               {profile.payAmount > 0
                 ? `${profile.payAmount} taka per ${profile.payViews.toLocaleString("en-US")} views`
-                : "no pay set"}
+                : "Regular Author"}
               {!profile.isStillReporter && " · no longer has the Reporter role"}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-ink">{profile.bio}</p>

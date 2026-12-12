@@ -11,7 +11,7 @@ export const ADMIN_LINKS = [
   { label: "Users and roles", href: "/admin/users", adminOnly: true },
   { label: "Reporter applications", href: "/admin/applications" },
   { label: "Reporters", href: "/admin/reporters", adminOnly: true },
-  { label: "Earnings", href: "/admin/earnings", title: "Reporter earnings", childTitle: "Reporter earning" },
+  { label: "Monetized authors", href: "/admin/earnings", title: "Monetized authors", childTitle: "Author earnings" },
   { label: "Podcasts", href: "/admin/podcasts" },
   { label: "Live streams", href: "/admin/live" },
   { label: "Banner ads", href: "/admin/ads", adminOnly: true },

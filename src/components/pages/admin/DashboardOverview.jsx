@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SectionTitle from "@/components/common/SectionTitle";
 import ArticleCountBoxes from "@/components/pages/admin/ArticleCountBoxes";
+import PeopleCountBoxes from "@/components/pages/admin/PeopleCountBoxes";
 import LatestComments from "@/components/pages/admin/LatestComments";
 import LatestMessages from "@/components/pages/admin/LatestMessages";
 import { getDashboard } from "@/lib/adminDashboardData";
@@ -28,6 +29,11 @@ export default async function DashboardOverview() {
       <section>
         <SectionTitle title="Articles" href="/admin/articles" />
         <ArticleCountBoxes counts={dashboard.counts} />
+      </section>
+
+      <section>
+        <SectionTitle title="People" />
+        <PeopleCountBoxes people={dashboard.people} />
       </section>
 
       <section>

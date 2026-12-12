@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
-import { addPayout, addReporterMessage, deletePayout, getPayout, getReporterEarning } from "@/lib/earningsData";
-import { sendMail } from "@/lib/mailer";
+import { addPayout, deletePayout, getPayout, getReporterEarning } from "@/lib/earningsData";
+import { isMailReady, sendMail } from "@/lib/mailer";
 
 function readText(formData, name) {
   const value = formData.get(name);
@@ -59,7 +59,7 @@ export async function removePayout(formData) {
   return { status: "success", message: "Payment removed." };
 }
 
-export async function sendReporterMessage(formData) {
+export async function emailReporter(formData) {
   const values = {
     reporterId: readText(formData, "reporterId"),
     subject: readText(formData, "subject"),
@@ -70,35 +70,24 @@ export async function sendReporterMessage(formData) {
   if (!staff) return { status: "error", errors: { form: "You are not allowed to do this." }, values };
 
   const reporter = await getReporterEarning(values.reporterId);
-  if (!reporter) return { status: "error", errors: { form: "This reporter was not found." }, values };
+  if (!reporter) return { status: "error", errors: { form: "This author was not found." }, values };
 
   const errors = {};
   if (values.subject.length < 3 || values.subject.length > 100) errors.subject = "Please write a subject between 3 and 100 letters.";
   if (values.body.length < 10 || values.body.length > 2000) errors.body = "Please write a message between 10 and 2000 letters.";
   if (Object.keys(errors).length > 0) return { status: "error", errors, values };
 
-  const emailed = await sendMail({
+  if (!isMailReady()) {
+    return { status: "error", errors: { form: "Email is not set up on this server yet. Add the SMTP settings to .env." }, values };
+  }
+
+  const sent = await sendMail({
     to: reporter.email,
     subject: values.subject,
     text: `${values.body}\n\n${staff.name}\nDESHBELA`,
     replyTo: staff.email,
   });
+  if (!sent) return { status: "error", errors: { form: "The email could not be sent. Please try again." }, values };
 
-  await addReporterMessage({
-    reporterId: reporter.userId,
-    senderId: staff.id,
-    subject: values.subject,
-    body: values.body,
-    emailed,
-    createdAt: new Date().toISOString(),
-  });
-
-  revalidatePath(`/admin/earnings/${reporter.userId}`);
-  revalidatePath("/reporter", "layout");
-  return {
-    status: "success",
-    message: emailed ? "Message sent by email and saved." : "Message saved. Email is not set up, so the reporter will see it in their Messages page.",
-    errors: {},
-    values: { reporterId: reporter.userId },
-  };
+  return { status: "success", message: "Email sent.", errors: {}, values: { reporterId: reporter.userId } };
 }

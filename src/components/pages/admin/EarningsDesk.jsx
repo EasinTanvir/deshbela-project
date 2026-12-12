@@ -12,25 +12,30 @@ export default async function EarningsDesk({ searchParams }) {
   const params = await searchParams;
   const filters = readEarningFilters(params);
 
-  const allRows = await getReporterEarnings();
-  const shown = filterEarnings(allRows, filters);
+  const everyone = await getReporterEarnings();
+  const monetized = everyone.filter((row) => row.isApproved);
+  const regularCount = everyone.length - monetized.length;
+  const shown = filterEarnings(monetized, filters);
 
   return (
     <div className="space-y-8">
       <section>
-        <SectionTitle title="All reporters together" />
-        <EarningsSummary totals={totalsOf(allRows)} />
+        <SectionTitle title="Earnings of all monetized authors" />
+        <EarningsSummary totals={totalsOf(monetized)} />
         <p className="mt-2 text-xs text-muted">
-          Earning = views of published stories divided by the views in the rate, times the amount. Change a rate in{" "}
+          {monetized.length} Monetized {monetized.length === 1 ? "Author" : "Authors"} and {regularCount} Regular{" "}
+          {regularCount === 1 ? "Author" : "Authors"}. An author becomes monetized when you set a pay rate in{" "}
           <Link href="/admin/reporters" className="font-semibold text-brand hover:underline">
             Reporters
           </Link>
-          .
+          . Earning is views of published stories divided by the views in the rate, times the amount.
         </p>
       </section>
 
       <section className="space-y-4">
-        <SectionTitle title={isFiltered(filters) ? `Reporters (${shown.length} of ${allRows.length})` : `Reporters (${allRows.length})`} />
+        <SectionTitle
+          title={isFiltered(filters) ? `Monetized authors (${shown.length} of ${monetized.length})` : `Monetized authors (${monetized.length})`}
+        />
         <EarningsFilters filters={filters} />
         <EarningsTable rows={shown} totals={totalsOf(shown)} />
       </section>

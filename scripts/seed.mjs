@@ -56,7 +56,6 @@ const clearOrder = [
   schema.tags,
   schema.categories,
   schema.reporterApplications,
-  schema.reporterMessages,
   schema.reporterPayouts,
   schema.reporterProfiles,
   schema.users,

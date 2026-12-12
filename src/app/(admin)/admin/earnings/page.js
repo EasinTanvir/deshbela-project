@@ -1,7 +1,7 @@
 import EarningsDesk from "@/components/pages/admin/EarningsDesk";
 
 export const metadata = {
-  title: "Reporter earnings",
+  title: "Monetized authors",
   robots: { index: false },
 };
 

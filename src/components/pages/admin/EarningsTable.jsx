@@ -4,7 +4,7 @@ import { formatTaka } from "@/lib/earnings";
 
 export default function EarningsTable({ rows, totals }) {
   if (rows.length === 0) {
-    return <p className="border-y border-line py-10 text-center text-muted">No reporter matches these filters.</p>;
+    return <p className="border-y border-line py-10 text-center text-muted">No monetized author matches these filters.</p>;
   }
 
   return (
@@ -36,11 +36,7 @@ export default function EarningsTable({ rows, totals }) {
                 </div>
               </td>
               <td className="py-3 pr-3 text-xs text-muted">
-                {row.isApproved ? (
-                  `${row.payAmount} taka per ${row.payViews.toLocaleString("en-US")} views`
-                ) : (
-                  <span className="font-semibold text-brand">Not approved</span>
-                )}
+                {row.payAmount} taka per {row.payViews.toLocaleString("en-US")} views
               </td>
               <td className="py-3 pr-3 text-right tabular-nums text-ink">{row.stories}</td>
               <td className="py-3 pr-3 text-right tabular-nums text-ink">{row.views.toLocaleString("en-US")}</td>

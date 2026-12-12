@@ -1,5 +1,5 @@
 {
-  "id": "1340646e-3fb4-4244-b2ef-7e6dec112be6",
+  "id": "36c83056-947b-4f5c-9e87-3867413bcbbb",
   "prevId": "9f87e9a2-43a4-4ca9-97f7-3fcc54dc95d2",
   "version": "7",
   "dialect": "postgresql",
@@ -105,89 +105,6 @@
           "tableTo": "users",
           "columnsFrom": [
             "reviewed_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.reporter_messages": {
-      "name": "reporter_messages",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "reporter_id": {
-          "name": "reporter_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sender_id": {
-          "name": "sender_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "emailed": {
-          "name": "emailed",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "reporter_messages_reporter_id_users_id_fk": {
-          "name": "reporter_messages_reporter_id_users_id_fk",
-          "tableFrom": "reporter_messages",
-          "tableTo": "users",
-          "columnsFrom": [
-            "reporter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "reporter_messages_sender_id_users_id_fk": {
-          "name": "reporter_messages_sender_id_users_id_fk",
-          "tableFrom": "reporter_messages",
-          "tableTo": "users",
-          "columnsFrom": [
-            "sender_id"
           ],
           "columnsTo": [
             "id"

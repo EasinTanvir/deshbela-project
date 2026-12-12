@@ -1,9 +1,3 @@
-export const PAY_FILTERS = [
-  { value: "all", label: "All reporters" },
-  { value: "approved", label: "Approved for pay" },
-  { value: "notApproved", label: "Not approved yet" },
-];
-
 export const MONEY_FILTERS = [
   { value: "all", label: "Any amount" },
   { value: "earning", label: "Has earned money" },
@@ -27,7 +21,6 @@ export function readEarningFilters(params) {
 
   return {
     q: typeof params.q === "string" ? params.q.trim().slice(0, 60) : "",
-    pay: pick(PAY_FILTERS, params.pay, "all"),
     money: pick(MONEY_FILTERS, params.money, "all"),
     min: Number.isFinite(minValue) && minValue > 0 ? minValue : 0,
     sort: pick(SORTS, params.sort, "earned"),
@@ -35,7 +28,7 @@ export function readEarningFilters(params) {
 }
 
 export function isFiltered(filters) {
-  return Boolean(filters.q) || filters.pay !== "all" || filters.money !== "all" || filters.min > 0;
+  return Boolean(filters.q) || filters.money !== "all" || filters.min > 0;
 }
 
 export function filterEarnings(rows, filters) {
@@ -43,8 +36,6 @@ export function filterEarnings(rows, filters) {
 
   const shown = rows.filter((row) => {
     if (search && !row.name.toLowerCase().includes(search)) return false;
-    if (filters.pay === "approved" && !row.isApproved) return false;
-    if (filters.pay === "notApproved" && row.isApproved) return false;
     if (filters.money === "earning" && row.earned <= 0) return false;
     if (filters.money === "due" && row.due <= 0) return false;
     if (filters.money === "settled" && !(row.earned > 0 && row.due === 0)) return false;
@@ -67,7 +58,6 @@ export function totalsOf(rows) {
 
   return {
     reporters: rows.length,
-    approved: rows.filter((row) => row.isApproved).length,
     stories: sum("stories"),
     views: sum("views"),
     earned: sum("earned"),

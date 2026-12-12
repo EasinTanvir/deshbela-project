@@ -1,43 +1,47 @@
 import { formatTaka, isPaidReporter } from "@/lib/earnings";
 
 export default function EarningsPanel({ performance }) {
-  const isPaid = isPaidReporter(performance);
+  const isMonetized = isPaidReporter(performance);
+
+  const boxes = [
+    { label: "Total Earnings", value: formatTaka(performance.earnings), note: "Lifetime earnings", tone: "text-ink" },
+    { label: "Available Balance", value: formatTaka(performance.due), note: "Earned but not paid yet", tone: "text-brand" },
+    { label: "Total Paid Out", value: formatTaka(performance.paid), note: "Paid to you so far", tone: "text-ink" },
+  ];
 
   return (
-    <section aria-label="Earnings" className="border border-line bg-surface p-5">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm text-muted">Total earnings</p>
-          <p className="font-serif text-4xl font-bold text-ink">{formatTaka(performance.earnings)}</p>
-          <p className="text-xs text-muted">
-            {isPaid
-              ? `${performance.payAmount} taka for every ${performance.payViews.toLocaleString("en-US")} views`
-              : "From all your published stories"}
-          </p>
-          {isPaid && (
-            <p className="mt-1 text-sm text-ink">
-              Paid to you: <span className="font-semibold">{formatTaka(performance.paid)}</span> · Waiting for payment:{" "}
-              <span className="font-semibold">{formatTaka(performance.due)}</span>
-            </p>
-          )}
-        </div>
-
-        {isPaid ? (
-          <div className="border border-ink px-4 py-3 sm:max-w-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-ink">Paid member</p>
+    <section aria-label="Earnings" className="space-y-4">
+      <div
+        className={`border px-4 py-3 ${isMonetized ? "border-ink" : "border-line bg-surface"}`}
+      >
+        {isMonetized ? (
+          <>
+            <p className="text-sm font-semibold uppercase tracking-wide text-ink">Monetized Author</p>
             <p className="text-sm text-muted">
-              You earn from every view. Write and share more news to earn more.
+              Your stories earn {performance.payAmount} taka for every {performance.payViews.toLocaleString("en-US")} views. Write and
+              share more news to earn more.
             </p>
-          </div>
+          </>
         ) : (
-          <div className="border border-line px-4 py-3 sm:max-w-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand">Not approved for payment yet</p>
+          <>
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand">Regular Author</p>
             <p className="text-sm text-muted">
-              Keep publishing good stories. Once the administrator approves your pay, your views will turn into earnings.
+              Your stories are not earning money yet. Keep publishing good stories. When the administrator monetizes your account, your
+              views will turn into earnings.
             </p>
-          </div>
+          </>
         )}
       </div>
+
+      <dl className="grid grid-cols-1 border-l border-t border-line sm:grid-cols-3">
+        {boxes.map((box) => (
+          <div key={box.label} className="border-b border-r border-line px-4 py-4">
+            <dt className="text-sm text-muted">{box.label}</dt>
+            <dd className={`font-serif text-3xl font-bold ${box.tone}`}>{box.value}</dd>
+            <dd className="text-xs text-muted">{box.note}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

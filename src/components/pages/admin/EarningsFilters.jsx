@@ -1,29 +1,16 @@
 import Link from "next/link";
-import { isFiltered, MONEY_FILTERS, PAY_FILTERS, SORTS } from "@/lib/earningsFilter";
+import { isFiltered, MONEY_FILTERS, SORTS } from "@/lib/earningsFilter";
 
 const selectClass = "w-full border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:border-ink";
 
 export default function EarningsFilters({ filters }) {
   return (
-    <form method="get" action="/admin/earnings" className="grid gap-3 border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6">
+    <form method="get" action="/admin/earnings" className="grid gap-3 border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5">
       <div className="lg:col-span-2">
         <label htmlFor="earn-q" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
           Reporter name
         </label>
         <input id="earn-q" name="q" type="search" defaultValue={filters.q} placeholder="Search" className={selectClass} />
-      </div>
-
-      <div>
-        <label htmlFor="earn-pay" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted">
-          Pay status
-        </label>
-        <select id="earn-pay" name="pay" defaultValue={filters.pay} className={selectClass}>
-          {PAY_FILTERS.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       <div>
@@ -59,7 +46,7 @@ export default function EarningsFilters({ filters }) {
         </select>
       </div>
 
-      <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-6">
+      <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-5">
         <button type="submit" className="bg-brand px-5 py-2 text-sm font-semibold text-paper hover:bg-brand-dark">
           Apply
         </button>

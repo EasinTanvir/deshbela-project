@@ -1,6 +1,6 @@
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
-import { articles, comments, users } from "@/db/schema";
+import { articles, comments, reporterProfiles, users } from "@/db/schema";
 import { getArticleCounts } from "@/lib/adminArticleData";
 import { getAdvertiserInquiries, getContactMessages } from "@/lib/messageData";
 import { getReviewQueue } from "@/lib/reviewData";
@@ -33,11 +33,38 @@ async function latestMessages() {
   return combined.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
 }
 
+async function getPeopleCounts() {
+  const rows = await db.select({ roleId: users.roleId, total: count() }).from(users).groupBy(users.roleId);
+  const byRole = (roleId) => (rows.find((row) => row.roleId === roleId) || { total: 0 }).total;
+
+  const [monetized] = await db
+    .select({ total: count() })
+    .from(reporterProfiles)
+    .innerJoin(users, eq(users.id, reporterProfiles.userId))
+    .where(and(eq(users.roleId, "role-reporter"), gt(reporterProfiles.payAmount, 0)));
+
+  const authors = byRole("role-reporter");
+
+  return {
+    users: rows.reduce((sum, row) => sum + row.total, 0),
+    authors,
+    editors: byRole("role-editor"),
+    regularAuthors: authors - monetized.total,
+    monetizedAuthors: monetized.total,
+  };
+}
+
 export async function getDashboard(includeMessages) {
-  const [counts, queue, recentComments] = await Promise.all([getArticleCounts(), getReviewQueue(), latestComments()]);
+  const [counts, queue, recentComments, people] = await Promise.all([
+    getArticleCounts(),
+    getReviewQueue(),
+    latestComments(),
+    getPeopleCounts(),
+  ]);
 
   return {
     counts,
+    people,
     queue: queue.slice(0, 5),
     comments: recentComments,
     messages: includeMessages ? await latestMessages() : null,

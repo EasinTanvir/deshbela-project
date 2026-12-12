@@ -3,14 +3,12 @@ import { notFound } from "next/navigation";
 import ReporterPhoto from "@/components/common/ReporterPhoto";
 import SectionTitle from "@/components/common/SectionTitle";
 import EarningArticles from "@/components/pages/admin/EarningArticles";
-import MessageHistory from "@/components/pages/admin/MessageHistory";
+import ContactAuthor from "@/components/pages/admin/ContactAuthor";
 import PayoutForm from "@/components/pages/admin/PayoutForm";
 import PayoutHistory from "@/components/pages/admin/PayoutHistory";
-import ReporterMessageForm from "@/components/pages/admin/ReporterMessageForm";
 import { isAdmin, requireEditor } from "@/lib/currentUser";
 import { formatTaka } from "@/lib/earnings";
-import { getEarningArticles, getMessagesFor, getPayouts, getReporterEarning } from "@/lib/earningsData";
-import { isMailReady } from "@/lib/mailer";
+import { getEarningArticles, getPayouts, getReporterEarning } from "@/lib/earningsData";
 
 export default async function ReporterEarningDesk({ params }) {
   const user = await requireEditor();
@@ -18,10 +16,9 @@ export default async function ReporterEarningDesk({ params }) {
   const reporter = await getReporterEarning(id);
   if (!reporter) notFound();
 
-  const [articles, payouts, messages] = await Promise.all([
+  const [articles, payouts] = await Promise.all([
     getEarningArticles(reporter.userId, reporter.payAmount, reporter.payViews),
     getPayouts(reporter.userId),
-    getMessagesFor(reporter.userId),
   ]);
 
   const boxes = [
@@ -39,30 +36,32 @@ export default async function ReporterEarningDesk({ params }) {
           <div>
             <h2 className="font-serif text-2xl font-bold text-ink">{reporter.name}</h2>
             <p className="text-sm text-muted">
-              {reporter.designation} · {reporter.email}
+              {reporter.designation}
             </p>
             <p className="mt-1 text-sm">
               {reporter.isApproved ? (
                 <span className="font-semibold text-ink">
-                  Approved: {reporter.payAmount} taka per {reporter.payViews.toLocaleString("en-US")} views
+                  Monetized Author: {reporter.payAmount} taka per {reporter.payViews.toLocaleString("en-US")} views
                 </span>
               ) : (
-                <span className="font-semibold text-brand">Not approved for pay yet (rate is 0)</span>
+                <span className="font-semibold text-brand">Regular Author (no pay rate yet)</span>
               )}
             </p>
           </div>
         </div>
-        <div className="flex gap-4 text-sm font-semibold">
+        <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
           {isAdmin(user) && (
             <Link href={`/admin/reporters?edit=${reporter.profileId}`} className="text-ink hover:underline">
               Change pay rate
             </Link>
           )}
           <Link href="/admin/earnings" className="text-muted hover:underline">
-            All reporters
+            All monetized authors
           </Link>
         </div>
       </section>
+
+      <ContactAuthor reporterId={reporter.userId} firstName={reporter.name.split(" ")[0]} />
 
       <dl className="grid grid-cols-2 border-l border-t border-line lg:grid-cols-4">
         {boxes.map((box) => (
@@ -74,34 +73,15 @@ export default async function ReporterEarningDesk({ params }) {
         ))}
       </dl>
 
-      <div className="grid gap-10 lg:grid-cols-2">
-        <section>
-          <SectionTitle title="Record a payment" />
-          <PayoutForm key={`${reporter.userId}-${reporter.due}`} reporterId={reporter.userId} due={reporter.due} />
-        </section>
+      <section className="max-w-2xl">
+        <SectionTitle title="Record a payment" />
+        <PayoutForm key={`${reporter.userId}-${reporter.due}`} reporterId={reporter.userId} due={reporter.due} />
+      </section>
 
-        <section>
-          <SectionTitle title="Send a message" />
-          <ReporterMessageForm
-            reporterId={reporter.userId}
-            firstName={reporter.name.split(" ")[0]}
-            due={reporter.due}
-            mailReady={isMailReady()}
-          />
-        </section>
-      </div>
-
-      <div className="grid gap-10 lg:grid-cols-2">
-        <section>
-          <SectionTitle title="Payments made" />
-          <PayoutHistory payouts={payouts} />
-        </section>
-
-        <section>
-          <SectionTitle title="Messages sent" />
-          <MessageHistory messages={messages} />
-        </section>
-      </div>
+      <section>
+        <SectionTitle title="Payments made" />
+        <PayoutHistory payouts={payouts} />
+      </section>
 
       <section>
         <SectionTitle title="Earning by story" />

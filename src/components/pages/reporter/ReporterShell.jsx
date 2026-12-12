@@ -10,7 +10,6 @@ const reporterLinks = [
   { label: "My media", href: "/reporter/media" },
   { label: "My profile", href: "/reporter/profile" },
   { label: "Performance", href: "/reporter/performance" },
-  { label: "Messages", href: "/reporter/messages" },
 ];
 
 export default function ReporterShell({ title, href, menuHref = href, parent, children }) {

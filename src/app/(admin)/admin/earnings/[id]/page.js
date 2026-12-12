@@ -1,7 +1,7 @@
 import ReporterEarningDesk from "@/components/pages/admin/ReporterEarningDesk";
 
 export const metadata = {
-  title: "Reporter earning",
+  title: "Author earnings",
   robots: { index: false },
 };
 
