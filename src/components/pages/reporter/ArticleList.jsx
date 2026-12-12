@@ -40,7 +40,7 @@ export default async function ArticleList({ searchParams }) {
       <p className="border border-line bg-surface px-4 py-3 text-sm text-muted">
         Total earning from {published.length} published {published.length === 1 ? "article" : "articles"}:{" "}
         <span className="font-serif text-lg font-bold text-ink">{formatTaka(totalEarning)}</span>
-        {" "}· {totalViews.toLocaleString("en-US")} views
+        {" "}Â· {totalViews.toLocaleString("en-US")} views
       </p>
 
       <StatusFilter
