@@ -16,6 +16,7 @@ import {
 import { reviewsFor } from "@/lib/adminArticleData";
 import { queryArticles } from "@/lib/articleHelpers";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
+import { earningFor } from "@/lib/earnings";
 import { resolveImage, storeImage } from "@/lib/imageValue";
 import nextId from "@/lib/nextId";
 
@@ -251,6 +252,11 @@ export async function updateReporterProfile(userId, { bio, photoUrl }) {
   await db.update(reporterProfiles).set(changes).where(eq(reporterProfiles.userId, userId));
 }
 
+export async function getPayRate(userId) {
+  const [profile] = await db.select().from(reporterProfiles).where(eq(reporterProfiles.userId, userId)).limit(1);
+  return { payAmount: profile ? profile.payAmount || 0 : 0, payViews: profile ? profile.payViews || 1000 : 1000 };
+}
+
 export async function getPerformance(userId) {
   const own = await getReporterArticles(userId);
   const published = own.filter((article) => article.status === "PUBLISHED");
@@ -270,16 +276,14 @@ export async function getPerformance(userId) {
     sectionMap.set(name, current);
   });
 
-  const [profile] = await db.select().from(reporterProfiles).where(eq(reporterProfiles.userId, userId)).limit(1);
-  const payAmount = profile ? profile.payAmount || 0 : 0;
-  const payViews = profile ? profile.payViews || 1000 : 1000;
+  const { payAmount, payViews } = await getPayRate(userId);
 
   return {
     publishedCount: published.length,
     totalViews,
     payAmount,
     payViews,
-    earnings: Math.round((totalViews / payViews) * payAmount * 100) / 100,
+    earnings: earningFor(totalViews, payAmount, payViews),
     averageViews: published.length > 0 ? Math.round(totalViews / published.length) : 0,
     reviewCount: reviews.length,
     approvedCount: approved,
