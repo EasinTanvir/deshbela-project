@@ -9,6 +9,8 @@ import CategoryNewsList from "@/components/pages/category/CategoryNewsList";
 import OtherSections from "@/components/pages/category/OtherSections";
 import { getCategoryBySlug, getCategoryNews, getMostReadInCategory, getNewsFromOtherSections } from "@/lib/categoryData";
 
+const SIDE_COUNT = 2;
+
 export default async function Category({ slug }) {
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
@@ -16,13 +18,15 @@ export default async function Category({ slug }) {
   const [news, mostRead, otherNews] = await Promise.all([
     getCategoryNews(category.id),
     getMostReadInCategory(category.id),
-    getNewsFromOtherSections(category.mainCategory.id),
+    getNewsFromOtherSections(category.mainCategory.id, 10),
   ]);
 
   const leadArticle = news[0];
-  const sideArticles = news.slice(1, 5);
-  const moreArticles = news.slice(5);
-  const hasMore = moreArticles.length > 0;
+  const ownSide = news.slice(1, 1 + SIDE_COUNT);
+  const fillers = otherNews.slice(0, SIDE_COUNT - ownSide.length);
+  const sideArticles = [...ownSide, ...fillers];
+  const moreArticles = news.slice(1 + SIDE_COUNT);
+  const otherSections = otherNews.slice(fillers.length, fillers.length + 8);
 
   const breadcrumbItems = [];
   if (category.parentCategory) {
@@ -35,41 +39,26 @@ export default async function Category({ slug }) {
       <Breadcrumb items={breadcrumbItems} />
       <CategoryHeader category={category} />
 
-      {leadArticle ? (
-        <div className="mt-6">
-          <CategoryLead leadArticle={leadArticle} sideArticles={sideArticles} />
+      <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-0">
+        <div className="min-w-0 space-y-10 lg:col-span-9 lg:pr-8">
+          {leadArticle ? (
+            <CategoryLead leadArticle={leadArticle} sideArticles={sideArticles} />
+          ) : (
+            <p className="border-y border-line py-10 text-center text-muted">No news in this section yet.</p>
+          )}
+          <CategoryNewsList articles={moreArticles} />
         </div>
-      ) : (
-        <p className="mt-6 border-y border-line py-10 text-center text-muted">No news in this section yet.</p>
-      )}
 
-      {hasMore ? (
-        <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-0">
-          <div className="min-w-0 lg:col-span-8 lg:pr-8">
-            <CategoryNewsList articles={moreArticles} />
-          </div>
-
-          <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
-            <RankedNewsList title={`Most Read in ${category.name}`} articles={mostRead} />
-            <div className="flex justify-center">
-              <AdSlot size="rectangle" />
-            </div>
-          </aside>
-        </div>
-      ) : (
-        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-0">
-          <div className="min-w-0 lg:col-span-8 lg:pr-8">
-            <RankedNewsList title={`Most Read in ${category.name}`} articles={mostRead} twoColumns />
-          </div>
-
-          <div className="flex justify-center lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
+        <aside className="space-y-10 lg:col-span-3 lg:border-l lg:border-line lg:pl-8">
+          <div className="flex justify-center">
             <AdSlot size="rectangle" />
           </div>
-        </div>
-      )}
+          <RankedNewsList title={`Most Read in ${category.name}`} articles={mostRead} />
+        </aside>
+      </div>
 
       <div className="mt-10">
-        <OtherSections articles={otherNews} />
+        <OtherSections articles={otherSections} />
       </div>
     </Container>
   );
