@@ -21,7 +21,17 @@ export default function ArticleTable({ articles, payRate }) {
             <StatusLabel status={article.status} />
           </div>
           <p className="text-xs text-muted sm:col-span-3 sm:text-right">
-            {article.status === "PUBLISHED" ? `${article.viewCount.toLocaleString("en-US")} views · ` : "Updated "}
+            {article.status === "PUBLISHED" ? (
+              <>
+                {article.viewCount.toLocaleString("en-US")} views ·{" "}
+                <span className="font-semibold text-ink">
+                  {formatTaka(earningFor(article.viewCount, payRate.payAmount, payRate.payViews))}
+                </span>
+                <br />
+              </>
+            ) : (
+              "Updated "
+            )}
             <time dateTime={article.lastChangedAt}>{formatDay(article.lastChangedAt)}</time>
           </p>
         </li>
