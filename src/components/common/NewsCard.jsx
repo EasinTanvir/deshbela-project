@@ -6,7 +6,9 @@ import { isUploadedImage } from "@/lib/imageSource";
 
 const titleLink = "text-ink decoration-1 underline-offset-2 hover:underline";
 
-export default function NewsCard({ article, variant = "default", showSummary = false, showCategory = true }) {
+const readMoreLink = "mt-2 inline-block text-sm font-semibold text-brand hover:underline";
+
+export default function NewsCard({ article, variant = "default", showSummary = false, showExcerpt = false, showCategory = true }) {
   const href = `/news/${article.slug}`;
 
   if (variant === "text") {
@@ -50,9 +52,15 @@ export default function NewsCard({ article, variant = "default", showSummary = f
           {showSummary && (
             <p className="mt-1 hidden text-sm leading-relaxed text-muted sm:block">{article.metaDescription}</p>
           )}
+          {showExcerpt && <p className="mt-1 text-sm leading-relaxed text-muted">{article.excerpt}</p>}
           <div className="mt-1">
             <PublishedDate date={article.publishedAt} />
           </div>
+          {showExcerpt && (
+            <Link href={href} className={readMoreLink}>
+              Read more
+            </Link>
+          )}
         </div>
       </article>
     );
@@ -86,12 +94,18 @@ export default function NewsCard({ article, variant = "default", showSummary = f
             {article.title}
           </Link>
         </h3>
-        {(isLarge || showSummary) && (
+        {((isLarge && !showExcerpt) || showSummary) && (
           <p className="mt-1.5 text-sm leading-relaxed text-muted md:text-base">{article.metaDescription}</p>
         )}
+        {showExcerpt && <p className="mt-1.5 text-sm leading-relaxed text-muted">{article.excerpt}</p>}
         <div className="mt-1.5">
           <PublishedDate date={article.publishedAt} />
         </div>
+        {showExcerpt && (
+          <Link href={href} className={readMoreLink}>
+            Read more
+          </Link>
+        )}
       </div>
     </article>
   );

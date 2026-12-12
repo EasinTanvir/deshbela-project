@@ -7,7 +7,7 @@ export default function CategoryNewsList({ articles }) {
   return (
     <section aria-label="More news">
       <SectionTitle title="More News" />
-      <LoadMoreNews articles={articles} />
+      <LoadMoreNews articles={articles} showExcerpt />
     </section>
   );
 }

@@ -4,8 +4,21 @@ import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { resolveImage } from "@/lib/imageValue";
 
+const EXCERPT_LENGTH = 220;
+
+function makeExcerpt(body) {
+  const text = body.replace(/\s+/g, " ").trim();
+  if (text.length <= EXCERPT_LENGTH) return text;
+  return `${text.slice(0, EXCERPT_LENGTH).replace(/\s+\S*$/, "")}...`;
+}
+
 export function toArticle(row) {
-  return { ...row.article, image: resolveImage(row.article.image), category: row.category || undefined };
+  return {
+    ...row.article,
+    image: resolveImage(row.article.image),
+    excerpt: makeExcerpt(row.article.body),
+    category: row.category || undefined,
+  };
 }
 
 export async function queryArticles({ where, orderBy = [desc(articles.publishedAt)], limit, offset } = {}) {
@@ -47,6 +60,23 @@ export async function getCategoryWithChildrenIds(categoryId) {
 export async function getPublishedInCategory(categoryId, options = {}) {
   const categoryIds = await getCategoryWithChildrenIds(categoryId);
   return queryPublished({ where: inArray(articles.categoryId, categoryIds), ...options });
+}
+
+export async function makeUniqueSlug(title, exceptArticleId) {
+  const base = nameToSlug(title) || "article";
+  const rows = await db.select({ id: articles.id, slug: articles.slug }).from(articles);
+
+  const current = rows.find((row) => row.id === exceptArticleId);
+  if (current && (current.slug === base || new RegExp(`^${base}-\\d+$`).test(current.slug))) return current.slug;
+
+  const taken = new Set(rows.filter((row) => row.id !== exceptArticleId).map((row) => row.slug));
+  let slug = base;
+  let number = 2;
+  while (taken.has(slug)) {
+    slug = `${base}-${number}`;
+    number += 1;
+  }
+  return slug;
 }
 
 export function nameToSlug(name) {
