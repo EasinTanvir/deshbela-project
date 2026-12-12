@@ -27,7 +27,7 @@ npm run db:seed
 npm run dev
 ```
 
-Put `DATABASE_URL` (the Neon connection string) in `.env`, and `AUTH_SECRET` in `.env.local`.
+Put `DATABASE_URL` (the Neon connection string) and `AUTH_SECRET` in `.env` (optional keys are listed, commented, in `.env.example`).
 `db:migrate` creates the tables and `db:seed` clears them and loads only the base data: roles, categories, membership plans, ad places, static pages, site settings and one administrator.
 
 Open http://localhost:3000 in the browser.
@@ -166,8 +166,7 @@ Server actions are split by who uses them: `src/actions/user/`, `src/actions/rep
 in `useState` and call the action directly. HTTP calls use the shared Axios client in `src/lib/http/apiClient.js`
 (article views go to `/api/articles/[id]/views`).
 
-The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`. Set `ADMIN_EMAIL` and
-`ADMIN_PASSWORD` in `.env` before seeding to use your own. Create reporters and editors from the register page and change their role in Admin > Users.
+The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`. Change the password after the first login. Create reporters and editors from the register page and change their role in Admin > Users.
 
 Reporters land on `/reporter` after login. Only the Reporter role can open these pages; other users are
 sent to `/account`. Uploaded photos are kept as data URLs in the database for now; they will move to file storage later.
