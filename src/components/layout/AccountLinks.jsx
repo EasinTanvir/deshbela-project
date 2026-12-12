@@ -1,26 +1,16 @@
-import Link from "next/link";
-import ActionButton from "@/components/common/ActionButton";
-import { logOut } from "@/actions/common/logoutActions";
 import LoginLinks from "@/components/layout/LoginLinks";
+import UserMenu from "@/components/layout/UserMenu";
 import { getCurrentUser, homePathFor } from "@/lib/currentUser";
+
+const VIEW_LABELS = {
+  "role-admin": "View administrator",
+  "role-editor": "View editor",
+  "role-reporter": "View reporter",
+};
 
 export default async function AccountLinks() {
   const user = await getCurrentUser();
   if (!user) return <LoginLinks />;
 
-  return (
-    <div className="flex items-center gap-4">
-      <Link href={homePathFor(user)} className="font-semibold text-ink hover:underline">
-        <span className="sr-only">Logged in as </span>
-        {user.name.split(" ")[0]}
-      </Link>
-      <ActionButton
-        action={logOut}
-        reload
-        className="font-semibold text-muted hover:text-ink hover:underline"
-      >
-        Log out
-      </ActionButton>
-    </div>
-  );
+  return <UserMenu name={user.name} href={homePathFor(user)} viewLabel={VIEW_LABELS[user.roleId] || "View profile"} />;
 }
