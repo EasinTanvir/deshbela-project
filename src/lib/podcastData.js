@@ -9,5 +9,5 @@ export async function getPodcastEpisodes() {
     .leftJoin(media, eq(media.id, podcastEpisodes.audioMediaId))
     .orderBy(desc(podcastEpisodes.publishedAt));
 
-  return rows.map(({ episode, audioUrl }) => ({ ...episode, audioUrl: audioUrl || null }));
+  return rows.map(({ episode, audioUrl }) => ({ ...episode, audioUrl: episode.audioUrl || audioUrl || null }));
 }
