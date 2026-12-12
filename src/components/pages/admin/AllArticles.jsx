@@ -1,10 +1,13 @@
 import Link from "next/link";
+import Pagination from "@/components/common/Pagination";
 import StatusFilter from "@/components/common/StatusFilter";
 import ArticleFilters from "@/components/pages/admin/ArticleFilters";
 import StaffArticleTable from "@/components/pages/admin/StaffArticleTable";
 import { getAllArticles, getArticleCounts, getArticleFilterOptions } from "@/lib/adminArticleData";
 import { statusFromSlug } from "@/lib/articleStatus";
 import { requireEditor } from "@/lib/currentUser";
+
+const PAGE_SIZE = 15;
 
 export default async function AllArticles({ searchParams }) {
   await requireEditor();
@@ -26,9 +29,18 @@ export default async function AllArticles({ searchParams }) {
       (!authorId || article.authors.some((author) => author.id === authorId)),
   );
 
+  const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const requestedPage = Number.parseInt(params.page, 10);
+  const page = Math.min(Math.max(requestedPage || 1, 1), totalPages);
+  const pageArticles = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const query = {};
+  if (activeStatus) query.status = params.status;
+  if (categoryId) query.category = categoryId;
+  if (authorId) query.author = authorId;
+
   return (
     <div className="space-y-6">
-
       <div className="flex justify-end">
         <Link href="/admin/articles/new" className="bg-brand px-5 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark">
           New article
@@ -50,14 +62,16 @@ export default async function AllArticles({ searchParams }) {
       />
 
       <p className="text-sm text-muted">
-        Showing {shown.length} of {articles.length} articles
+        Showing {pageArticles.length} of {shown.length} articles
       </p>
 
       {shown.length === 0 ? (
         <p className="border-y border-line py-10 text-center text-muted">No articles match these filters.</p>
       ) : (
-        <StaffArticleTable articles={shown} />
+        <StaffArticleTable articles={pageArticles} />
       )}
+
+      <Pagination basePath="/admin/articles" query={query} page={page} totalPages={totalPages} />
     </div>
   );
 }
