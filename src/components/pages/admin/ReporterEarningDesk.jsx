@@ -41,11 +41,18 @@ export default async function ReporterEarningDesk({ params }) {
             </p>
             <p className="mt-1 text-sm">
               {reporter.isApproved ? (
-                <span className="font-semibold text-ink">
-                  Monetized Reporter: {reporter.payAmount} taka per {reporter.payViews.toLocaleString("en-US")} views
-                </span>
+                <>
+                  <span className="bg-brand px-2 py-1 text-xs font-semibold uppercase tracking-wide text-paper">
+                    Monetized Reporter
+                  </span>{" "}
+                  <span className="font-semibold text-ink">
+                    {reporter.payAmount} taka per {reporter.payViews.toLocaleString("en-US")} views
+                  </span>
+                </>
               ) : (
-                <span className="font-semibold text-brand">Regular Reporter (no pay rate yet)</span>
+                <span className="border border-line bg-surface px-2 py-1 text-xs font-semibold uppercase tracking-wide text-ink">
+                  Regular Reporter (no pay rate yet)
+                </span>
               )}
             </p>
           </div>

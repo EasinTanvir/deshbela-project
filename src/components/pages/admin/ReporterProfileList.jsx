@@ -11,12 +11,19 @@ export default function ReporterProfileList({ profiles }) {
           <div className="min-w-0 flex-1">
             <p className="font-serif text-lg font-semibold leading-snug text-ink">{profile.name}</p>
             <p className="text-sm text-muted">
-              {profile.designation} · {profile.publishedCount} published ·{" "}
-              {profile.payAmount > 0
-                ? `${profile.payAmount} taka per ${profile.payViews.toLocaleString("en-US")} views`
-                : "Regular Reporter"}
+              {profile.designation} · {profile.publishedCount} published
+              {profile.payAmount > 0 && ` · ${profile.payAmount} taka per ${profile.payViews.toLocaleString("en-US")} views`}
               {!profile.isStillReporter && " · no longer has the Reporter role"}
             </p>
+            {profile.payAmount > 0 ? (
+              <span className="mt-1 inline-block bg-brand px-2 py-1 text-xs font-semibold uppercase tracking-wide text-paper">
+                Monetized Reporter
+              </span>
+            ) : (
+              <span className="mt-1 inline-block border border-line bg-surface px-2 py-1 text-xs font-semibold uppercase tracking-wide text-ink">
+                Regular Reporter
+              </span>
+            )}
             <p className="mt-1 text-sm leading-relaxed text-ink">{profile.bio}</p>
             <div className="mt-2 flex gap-4 text-sm">
               <Link href={`/admin/reporters?edit=${profile.id}`} className="font-semibold text-ink hover:underline">

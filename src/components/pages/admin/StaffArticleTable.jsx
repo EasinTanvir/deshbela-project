@@ -22,7 +22,7 @@ export default function StaffArticleTable({ articles }) {
           <div className="flex flex-wrap gap-1 sm:col-span-2">
             <StatusLabel status={article.status} />
             {article.authors.some((author) => author.isMonetized) && (
-              <span className="text-xs font-semibold uppercase tracking-wide text-ink">Monetized Reporter</span>
+              <span className="bg-brand px-2 py-1 text-xs font-semibold uppercase tracking-wide text-paper">Monetized Reporter</span>
             )}
             {article.isBreaking && article.status === "PUBLISHED" && (
               <span className="text-xs font-semibold uppercase tracking-wide text-brand">Breaking</span>
