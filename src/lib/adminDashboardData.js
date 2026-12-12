@@ -1,7 +1,8 @@
-import { and, count, desc, eq, gt } from "drizzle-orm";
+import { and, count, desc, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { articles, comments, reporterProfiles, users } from "@/db/schema";
+import { articleAuthors, articles, bookmarks, comments, reactions, reporterProfiles, users } from "@/db/schema";
 import { getArticleCounts } from "@/lib/adminArticleData";
+import { earningFor } from "@/lib/earnings";
 import { getAdvertiserInquiries, getContactMessages } from "@/lib/messageData";
 import { getReviewQueue } from "@/lib/reviewData";
 
@@ -54,17 +55,70 @@ async function getPeopleCounts() {
   };
 }
 
+async function countsByArticle(table, where) {
+  const rows = await db
+    .select({ articleId: table.articleId, total: sql`count(*)`.mapWith(Number) })
+    .from(table)
+    .where(where)
+    .groupBy(table.articleId);
+  return new Map(rows.map((row) => [row.articleId, row.total]));
+}
+
+async function getPublishedPosts() {
+  const [rows, payRows, reactionTotals, commentTotals, bookmarkTotals] = await Promise.all([
+    db.select().from(articles).where(eq(articles.status, "PUBLISHED")),
+    db
+      .select({ articleId: articleAuthors.articleId, payAmount: reporterProfiles.payAmount, payViews: reporterProfiles.payViews })
+      .from(articleAuthors)
+      .leftJoin(reporterProfiles, eq(reporterProfiles.userId, articleAuthors.userId)),
+    countsByArticle(reactions),
+    countsByArticle(comments, eq(comments.status, "APPROVED")),
+    countsByArticle(bookmarks),
+  ]);
+
+  return rows.map((article) => {
+    const earned = payRows
+      .filter((row) => row.articleId === article.id)
+      .reduce((sum, row) => sum + earningFor(article.viewCount, row.payAmount, row.payViews), 0);
+    const reactionCount = reactionTotals.get(article.id) || 0;
+    const commentCount = commentTotals.get(article.id) || 0;
+    const bookmarkCount = bookmarkTotals.get(article.id) || 0;
+
+    return {
+      id: article.id,
+      title: article.title,
+      slug: article.slug,
+      views: article.viewCount,
+      earned: Math.round(earned * 100) / 100,
+      reactions: reactionCount,
+      comments: commentCount,
+      bookmarks: bookmarkCount,
+      engagement: reactionCount + commentCount + bookmarkCount,
+      publishedAt: article.publishedAt,
+    };
+  });
+}
+
+function topFive(posts, field) {
+  return [...posts].sort((a, b) => b[field] - a[field] || new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, 5);
+}
+
 export async function getDashboard(includeMessages) {
-  const [counts, queue, recentComments, people] = await Promise.all([
+  const [counts, queue, recentComments, people, posts] = await Promise.all([
     getArticleCounts(),
     getReviewQueue(),
     latestComments(),
     getPeopleCounts(),
+    getPublishedPosts(),
   ]);
 
   return {
     counts,
     people,
+    topByViews: topFive(posts, "views"),
+    topByEarnings: topFive(posts, "earned"),
+    topByEngagement: topFive(posts, "engagement"),
+    recentPosts: [...posts].sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, 5),
     queue: queue.slice(0, 5),
     comments: recentComments,
     messages: includeMessages ? await latestMessages() : null,

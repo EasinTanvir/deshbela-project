@@ -4,8 +4,10 @@ import ArticleCountBoxes from "@/components/pages/admin/ArticleCountBoxes";
 import PeopleCountBoxes from "@/components/pages/admin/PeopleCountBoxes";
 import LatestComments from "@/components/pages/admin/LatestComments";
 import LatestMessages from "@/components/pages/admin/LatestMessages";
+import PostRankList from "@/components/pages/admin/PostRankList";
 import { getDashboard } from "@/lib/adminDashboardData";
 import { isAdmin, requireEditor } from "@/lib/currentUser";
+import { formatTaka } from "@/lib/earnings";
 import { formatDay } from "@/lib/formatDate";
 
 export default async function DashboardOverview() {
@@ -34,6 +36,30 @@ export default async function DashboardOverview() {
       <section>
         <SectionTitle title="People" />
         <PeopleCountBoxes people={dashboard.people} />
+      </section>
+
+      <div className="grid gap-10 lg:grid-cols-3 lg:gap-8">
+        <section className="min-w-0">
+          <SectionTitle title="Top 5 by views" />
+          <PostRankList posts={dashboard.topByViews} valueOf={(post) => `${post.views.toLocaleString("en-US")} views`} />
+        </section>
+        <section className="min-w-0">
+          <SectionTitle title="Top 5 by earnings" />
+          <PostRankList posts={dashboard.topByEarnings} valueOf={(post) => formatTaka(post.earned)} />
+        </section>
+        <section className="min-w-0">
+          <SectionTitle title="Top 5 by engagement" />
+          <PostRankList
+            posts={dashboard.topByEngagement}
+            valueOf={(post) => post.engagement}
+            detailOf={(post) => `${post.reactions} reactions, ${post.comments} comments, ${post.bookmarks} saves`}
+          />
+        </section>
+      </div>
+
+      <section>
+        <SectionTitle title="Most recent 5 posts" href="/admin/articles" />
+        <PostRankList posts={dashboard.recentPosts} valueOf={(post) => formatDay(post.publishedAt)} ranked={false} />
       </section>
 
       <section>
