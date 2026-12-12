@@ -35,7 +35,7 @@ export default async function Article({ slug }) {
   const [reactions, comments, related, latest, mostRead] = await Promise.all([
     getReactionCounts(article.id),
     getComments(article.id),
-    getRelatedNews(article, 18),
+    getRelatedNews(article, 6),
     getLatestNews(article.id),
     getMostRead(article.id),
   ]);
@@ -94,7 +94,7 @@ export default async function Article({ slug }) {
       </Container>
 
       <Container className="mt-10">
-        <RelatedNews articles={related} />
+        <RelatedNews articles={related} categoryName={article.category.name} />
       </Container>
     </>
   );

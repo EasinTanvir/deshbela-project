@@ -121,7 +121,7 @@ export async function getRelatedNews(article, limit = 4) {
     .map((item) => {
       const sharedTags = tagLinks.filter((link) => link.articleId === item.id).length;
       const sameCategory = categoryIds.includes(item.categoryId) ? 1 : 0;
-      return { item, score: sharedTags * 2 + sameCategory };
+      return { item, score: sharedTags * 2 + sameCategory * 10 };
     })
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || new Date(b.item.publishedAt) - new Date(a.item.publishedAt))
