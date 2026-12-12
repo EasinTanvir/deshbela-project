@@ -7,7 +7,12 @@ import { resolveImage } from "@/lib/imageValue";
 const EXCERPT_LENGTH = 220;
 
 function makeExcerpt(body) {
-  const text = body.replace(/\s+/g, " ").trim();
+  const text = body
+    .split("\n\n")
+    .filter((paragraph) => !paragraph.startsWith("## "))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (text.length <= EXCERPT_LENGTH) return text;
   return `${text.slice(0, EXCERPT_LENGTH).replace(/\s+\S*$/, "")}...`;
 }

@@ -31,7 +31,7 @@ export default function NewsCard({ article, variant = "default", showSummary = f
   if (variant === "horizontal") {
     return (
       <article className="flex gap-3">
-        <Link href={href} className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden bg-surface sm:w-28">
+        <Link href={href} className="relative aspect-[4/3] w-24 shrink-0 self-start overflow-hidden bg-surface sm:w-32">
           <Image
             src={article.image}
             alt={article.title}
@@ -52,7 +52,7 @@ export default function NewsCard({ article, variant = "default", showSummary = f
           {showSummary && (
             <p className="mt-1 hidden text-sm leading-relaxed text-muted sm:block">{article.metaDescription}</p>
           )}
-          {showExcerpt && <p className="mt-1 text-sm leading-relaxed text-muted">{article.excerpt}</p>}
+          {showExcerpt && <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-muted">{article.excerpt}</p>}
           <div className="mt-1">
             <PublishedDate date={article.publishedAt} />
           </div>

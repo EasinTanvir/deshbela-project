@@ -1,7 +1,7 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, notInArray } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
-import { getPublishedInCategory } from "@/lib/articleHelpers";
+import { getCategoryWithChildrenIds, getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
 
 export async function getCategorySlugs() {
   return db.select({ slug: categories.slug }).from(categories);
@@ -32,4 +32,9 @@ export async function getCategoryNews(categoryId) {
 
 export async function getMostReadInCategory(categoryId, limit = 5) {
   return getPublishedInCategory(categoryId, { orderBy: [desc(articles.viewCount)], limit });
+}
+
+export async function getNewsFromOtherSections(categoryId, limit = 8) {
+  const categoryIds = await getCategoryWithChildrenIds(categoryId);
+  return queryPublished({ where: notInArray(articles.categoryId, categoryIds), limit });
 }

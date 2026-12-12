@@ -6,13 +6,18 @@ import RankedNewsList from "@/components/common/RankedNewsList";
 import CategoryHeader from "@/components/pages/category/CategoryHeader";
 import CategoryLead from "@/components/pages/category/CategoryLead";
 import CategoryNewsList from "@/components/pages/category/CategoryNewsList";
-import { getCategoryBySlug, getCategoryNews, getMostReadInCategory } from "@/lib/categoryData";
+import OtherSections from "@/components/pages/category/OtherSections";
+import { getCategoryBySlug, getCategoryNews, getMostReadInCategory, getNewsFromOtherSections } from "@/lib/categoryData";
 
 export default async function Category({ slug }) {
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const [news, mostRead] = await Promise.all([getCategoryNews(category.id), getMostReadInCategory(category.id)]);
+  const [news, mostRead, otherNews] = await Promise.all([
+    getCategoryNews(category.id),
+    getMostReadInCategory(category.id),
+    getNewsFromOtherSections(category.mainCategory.id),
+  ]);
 
   const leadArticle = news[0];
   const sideArticles = news.slice(1, 5);
@@ -48,6 +53,10 @@ export default async function Category({ slug }) {
             <AdSlot size="rectangle" />
           </div>
         </aside>
+      </div>
+
+      <div className="mt-10">
+        <OtherSections articles={otherNews} />
       </div>
     </Container>
   );
