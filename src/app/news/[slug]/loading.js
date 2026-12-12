@@ -1,5 +1,5 @@
-import PageLoading from "@/components/common/PageLoading";
+import ArticleSkeleton from "@/components/pages/article/ArticleSkeleton";
 
 export default function Loading() {
-  return <PageLoading />;
+  return <ArticleSkeleton />;
 }
