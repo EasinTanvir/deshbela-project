@@ -36,7 +36,7 @@ export default function ArticlePreview({ article, payRate }) {
             <dd className="font-serif text-2xl font-bold text-ink">
               {formatTaka(earningFor(article.viewCount, payRate.payAmount, payRate.payViews))}
             </dd>
-            {!isPaidReporter(payRate) && <dd className="text-xs text-muted">You are a Regular Author, so this story does not earn money yet.</dd>}
+            {!isPaidReporter(payRate) && <dd className="text-xs text-muted">You are a Regular Reporter, so this story does not earn money yet.</dd>}
           </div>
         </dl>
       )}

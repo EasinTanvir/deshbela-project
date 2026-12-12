@@ -20,11 +20,11 @@ export default async function EarningsDesk({ searchParams }) {
   return (
     <div className="space-y-8">
       <section>
-        <SectionTitle title="Earnings of all monetized authors" />
+        <SectionTitle title="Earnings of all monetized reporters" />
         <EarningsSummary totals={totalsOf(monetized)} />
         <p className="mt-2 text-xs text-muted">
-          {monetized.length} Monetized {monetized.length === 1 ? "Author" : "Authors"} and {regularCount} Regular{" "}
-          {regularCount === 1 ? "Author" : "Authors"}. An author becomes monetized when you set a pay rate in{" "}
+          {monetized.length} Monetized {monetized.length === 1 ? "Reporter" : "Reporters"} and {regularCount} Regular{" "}
+          {regularCount === 1 ? "Reporter" : "Reporters"}. A reporter becomes monetized when you set a pay rate in{" "}
           <Link href="/admin/reporters" className="font-semibold text-brand hover:underline">
             Reporters
           </Link>
@@ -34,7 +34,7 @@ export default async function EarningsDesk({ searchParams }) {
 
       <section className="space-y-4">
         <SectionTitle
-          title={isFiltered(filters) ? `Monetized authors (${shown.length} of ${monetized.length})` : `Monetized authors (${monetized.length})`}
+          title={isFiltered(filters) ? `Monetized reporters (${shown.length} of ${monetized.length})` : `Monetized reporters (${monetized.length})`}
         />
         <EarningsFilters filters={filters} />
         <EarningsTable rows={shown} totals={totalsOf(shown)} />

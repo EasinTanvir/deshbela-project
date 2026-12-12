@@ -4,7 +4,7 @@ import { formatTaka } from "@/lib/earnings";
 
 export default function EarningsTable({ rows, totals }) {
   if (rows.length === 0) {
-    return <p className="border-y border-line py-10 text-center text-muted">No monetized author matches these filters.</p>;
+    return <p className="border-y border-line py-10 text-center text-muted">No monetized reporter matches these filters.</p>;
   }
 
   return (

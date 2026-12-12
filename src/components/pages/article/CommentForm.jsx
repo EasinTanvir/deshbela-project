@@ -31,7 +31,7 @@ export default function CommentForm({ articleId, isLoggedIn }) {
         <Link href="/register" className="font-semibold text-brand hover:underline">
           create an account
         </Link>{" "}
-        to write a comment. Comments are checked before they are shown.
+        to write a comment.
       </div>
     );
   }
@@ -85,7 +85,6 @@ export default function CommentForm({ articleId, isLoggedIn }) {
       >
         {pending ? "Sending..." : "Post comment"}
       </button>
-      <p className="text-xs text-muted">Comments are checked before they are shown.</p>
     </form>
   );
 }

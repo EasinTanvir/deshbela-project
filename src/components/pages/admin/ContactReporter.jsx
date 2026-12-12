@@ -11,7 +11,7 @@ const rules = {
   body: check.text({ label: "your message", min: 10, max: 2000 }),
 };
 
-export default function ContactAuthor({ reporterId, firstName }) {
+export default function ContactReporter({ reporterId, firstName }) {
   const [open, setOpen] = useState(false);
   const { errors, pending, fieldProps, onSubmit } = useActionForm({
     action: emailReporter,
@@ -57,7 +57,7 @@ export default function ContactAuthor({ reporterId, firstName }) {
           >
             {pending ? "Sending..." : "Send email"}
           </button>
-          <p className="text-xs text-muted">The author gets this by email and can reply to you directly.</p>
+          <p className="text-xs text-muted">The reporter gets this by email and can reply to you directly.</p>
         </form>
       )}
     </div>

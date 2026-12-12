@@ -70,7 +70,7 @@ export async function emailReporter(formData) {
   if (!staff) return { status: "error", errors: { form: "You are not allowed to do this." }, values };
 
   const reporter = await getReporterEarning(values.reporterId);
-  if (!reporter) return { status: "error", errors: { form: "This author was not found." }, values };
+  if (!reporter) return { status: "error", errors: { form: "This reporter was not found." }, values };
 
   const errors = {};
   if (values.subject.length < 3 || values.subject.length > 100) errors.subject = "Please write a subject between 3 and 100 letters.";

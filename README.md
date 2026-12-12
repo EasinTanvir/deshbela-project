@@ -144,7 +144,7 @@ The full set of conventions is in `CLAUDE.md`.
 | `/admin/users` | Users and roles (SRS 4.2, 4.10) | All users with role filter, change role, block or unblock. Staff roles turn on the login code. Your own account can not be changed |
 | `/admin/reporters` | Reporters (SRS 4.5) | Reporter profiles (job title, bio), create a profile for a user who was given the Reporter role |
 | `/admin/ads` | Banner ads (SRS 4.6) | Ads with place, dates and status, add a banner image ad or a Google AdSense ad, pause, run again, remove |
-| `/admin/earnings` | Monetized authors | Earnings of all monetized authors (earned, paid, pending), filters and sorting, one author page to record payments and send an email |
+| `/admin/earnings` | Monetized reporters | Earnings of all monetized authors (earned, paid, pending), filters and sorting, one author page to record payments and send an email |
 | `/admin/podcasts` | Podcasts | Add, edit and delete episodes by audio link |
 | `/admin/live` | Live streams | Schedule a stream by link, go live, end it |
 | `/admin/messages` | Messages (SRS 4.13) | Advertiser inquiries (mark as replied) and contact messages (delete), with email reply links |
