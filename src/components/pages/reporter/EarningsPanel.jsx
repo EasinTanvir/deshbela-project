@@ -1,7 +1,8 @@
+import Link from "next/link";
 import StatCard from "@/components/common/StatCard";
 import { formatTaka, isPaidReporter } from "@/lib/earnings";
 
-export default function EarningsPanel({ performance }) {
+export default function EarningsPanel({ performance, showLink = false }) {
   const isMonetized = isPaidReporter(performance);
 
   const boxes = [
@@ -39,6 +40,14 @@ export default function EarningsPanel({ performance }) {
           <StatCard key={box.label} {...box} />
         ))}
       </div>
+
+      {showLink && (
+        <p className="text-sm">
+          <Link href="/reporter/earnings" className="font-semibold text-brand hover:underline">
+            See my payments and contact details
+          </Link>
+        </p>
+      )}
     </section>
   );
 }

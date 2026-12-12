@@ -9,6 +9,7 @@ const reporterLinks = [
   { label: "Write an article", href: "/reporter/articles/new" },
   { label: "My media", href: "/reporter/media" },
   { label: "My profile", href: "/reporter/profile" },
+  { label: "Earnings", href: "/reporter/earnings" },
   { label: "Performance", href: "/reporter/performance" },
 ];
 

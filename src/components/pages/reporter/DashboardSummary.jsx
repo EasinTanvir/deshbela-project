@@ -31,7 +31,7 @@ export default async function DashboardSummary() {
         </Link>
       </div>
 
-      <EarningsPanel performance={performance} />
+      <EarningsPanel performance={performance} showLink />
 
       <section>
         <SectionTitle title="My articles at a glance" />
