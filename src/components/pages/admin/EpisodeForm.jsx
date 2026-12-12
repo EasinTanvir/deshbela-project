@@ -3,15 +3,12 @@
 import Link from "next/link";
 import { submitEpisode } from "@/actions/admin/podcastActions";
 import FormField from "@/components/common/FormField";
-import { isoToDhakaInput } from "@/lib/dhakaTime";
-import formatDuration from "@/lib/formatDuration";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
 
 const rules = {
   title: check.text({ label: "a title", min: 3, max: 120 }),
   audioUrl: check.webAddress({ required: true }),
-  length: { validate: (value) => /^\d{1,3}:[0-5]\d$/.test((value || "").trim()) || "Please write the length like 24:30 (minutes:seconds)." },
 };
 
 export default function EpisodeForm({ episode }) {
@@ -22,8 +19,6 @@ export default function EpisodeForm({ episode }) {
     initialValues: {
       title: episode ? episode.title : "",
       audioUrl: episode ? episode.audioUrl || "" : "",
-      length: episode ? formatDuration(episode.duration) : "",
-      publishedAt: episode ? isoToDhakaInput(episode.publishedAt) : "",
     },
   });
 
@@ -41,23 +36,12 @@ export default function EpisodeForm({ episode }) {
         <input type="text" {...fieldProps("title")} />
       </FormField>
 
-      <FormField id="episode-audioUrl" label="Link of the audio file" error={errors.audioUrl}>
+      <FormField id="episode-audioUrl" label="Link of the audio or video" error={errors.audioUrl}>
         <input type="url" placeholder="https://" {...fieldProps("audioUrl")} />
         <p className="mt-1 text-xs text-muted">
-          Upload the episode to your podcast host or file storage, then paste the direct link to the audio file (for example one ending in .mp3).
+          Paste a YouTube, Facebook or Vimeo link, or a direct link to an audio file (.mp3) or video file (.mp4). It plays on the Podcasts page.
         </p>
       </FormField>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormField id="episode-length" label="Length (minutes:seconds)" error={errors.length}>
-          <input type="text" placeholder="24:30" {...fieldProps("length")} />
-        </FormField>
-
-        <FormField id="episode-publishedAt" label="Publish date and time (optional)" error={errors.publishedAt}>
-          <input type="datetime-local" {...fieldProps("publishedAt")} />
-          <p className="mt-1 text-xs text-muted">Leave empty to publish now. Dhaka time.</p>
-        </FormField>
-      </div>
 
       <div className="flex items-center gap-4">
         <button

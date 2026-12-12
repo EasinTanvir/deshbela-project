@@ -1,23 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { submitStream } from "@/actions/admin/liveActions";
 import FormField from "@/components/common/FormField";
-import { isoToDhakaInput } from "@/lib/dhakaTime";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
 
+const rules = {
+  title: check.text({ label: "a title", min: 3, max: 120 }),
+  streamUrl: check.webAddress({ required: true }),
+};
+
 export default function StreamForm({ stream }) {
-  const [status, setStatus] = useState("SCHEDULED");
-  const startRequired = Boolean(stream) || status === "SCHEDULED";
-
-  const rules = {
-    title: check.text({ label: "a title", min: 3, max: 120 }),
-    streamUrl: check.webAddress({ required: true }),
-    startsAt: { validate: (value) => !startRequired || Boolean(value) || "Please choose when the stream starts." },
-  };
-
   const { errors, pending, fieldProps, onSubmit } = useActionForm({
     action: submitStream,
     prefix: "stream",
@@ -25,7 +19,6 @@ export default function StreamForm({ stream }) {
     initialValues: {
       title: stream ? stream.title : "",
       streamUrl: stream ? stream.streamUrl : "",
-      startsAt: stream ? isoToDhakaInput(stream.startsAt) : "",
     },
   });
 
@@ -44,43 +37,11 @@ export default function StreamForm({ stream }) {
       </FormField>
 
       <FormField id="stream-streamUrl" label="Link of the live stream" error={errors.streamUrl}>
-        <input type="url" placeholder="https://www.youtube.com/live/..." {...fieldProps("streamUrl")} />
-        <p className="mt-1 text-xs text-muted">Start the broadcast on YouTube or Facebook, then paste its link here. Readers open it from the Live page.</p>
-      </FormField>
-
-      {!stream && (
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-ink">When is it live?</legend>
-          <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
-            <label className="flex items-center gap-2 text-sm text-ink">
-              <input
-                type="radio"
-                name="status"
-                value="SCHEDULED"
-                checked={status === "SCHEDULED"}
-                onChange={() => setStatus("SCHEDULED")}
-                className="h-4 w-4 accent-brand"
-              />
-              Schedule it for later
-            </label>
-            <label className="flex items-center gap-2 text-sm text-ink">
-              <input
-                type="radio"
-                name="status"
-                value="LIVE"
-                checked={status === "LIVE"}
-                onChange={() => setStatus("LIVE")}
-                className="h-4 w-4 accent-brand"
-              />
-              Live right now
-            </label>
-          </div>
-        </fieldset>
-      )}
-
-      <FormField id="stream-startsAt" label={startRequired ? "Starts at" : "Starts at (optional)"} error={errors.startsAt}>
-        <input type="datetime-local" {...fieldProps("startsAt")} />
-        <p className="mt-1 text-xs text-muted">Dhaka time.</p>
+        <input type="url" placeholder="https://www.youtube.com/watch?v=..." {...fieldProps("streamUrl")} />
+        <p className="mt-1 text-xs text-muted">
+          Paste the YouTube, Facebook or Vimeo link of the live video. It plays on the Live page as soon as you add it. Adding a new stream ends
+          the one that is live now.
+        </p>
       </FormField>
 
       <div className="flex items-center gap-4">
@@ -89,7 +50,7 @@ export default function StreamForm({ stream }) {
           disabled={pending}
           className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
         >
-          {pending ? "Saving..." : stream ? "Save changes" : "Add stream"}
+          {pending ? "Saving..." : stream ? "Save changes" : "Go live"}
         </button>
         {stream && (
           <Link href="/admin/live" className="text-sm text-muted hover:underline">

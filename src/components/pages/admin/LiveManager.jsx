@@ -15,7 +15,7 @@ export default async function LiveManager({ searchParams }) {
   return (
     <div className="space-y-10">
       <section className="max-w-2xl">
-        <SectionTitle title={editing ? "Edit stream" : "Add a live stream"} />
+        <SectionTitle title={editing ? "Edit stream" : "Go live with a link"} />
         <StreamForm key={editing ? editing.id : "new"} stream={editing} />
       </section>
 

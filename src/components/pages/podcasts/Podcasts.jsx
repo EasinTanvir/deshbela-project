@@ -13,7 +13,7 @@ export default async function Podcasts() {
       <Breadcrumb items={[{ label: "Podcasts", href: "/podcasts" }]} />
       <header className="mt-4 border-b-2 border-ink pb-3">
         <h1 className="font-serif text-4xl font-bold leading-tight text-ink md:text-5xl">Podcasts</h1>
-        <p className="mt-2 text-muted">Listen to the news. A new episode every week from the DESHBELA newsroom.</p>
+        <p className="mt-2 text-muted">Listen to and watch our shows from the DESHBELA newsroom.</p>
       </header>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-0">
@@ -30,7 +30,7 @@ export default async function Podcasts() {
             <SectionTitle title="About the show" />
             <p className="text-ink">
               Every week our reporters talk about the biggest stories, explain what they mean for you and answer
-              questions from listeners. Each episode is about 20 to 35 minutes long.
+              questions from listeners.
             </p>
           </section>
           <AdSlot size="rectangle" />

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { removeEpisode } from "@/actions/admin/podcastActions";
 import ActionButton from "@/components/common/ActionButton";
 import formatDate from "@/lib/formatDate";
-import formatDuration from "@/lib/formatDuration";
 
 export default function EpisodeAdminList({ episodes }) {
   if (episodes.length === 0) {
@@ -15,8 +14,8 @@ export default function EpisodeAdminList({ episodes }) {
         <li key={episode.id} className="py-4">
           <p className="font-serif text-lg font-semibold leading-snug text-ink">{episode.title}</p>
           <p className="text-sm text-muted">
-            <time dateTime={episode.publishedAt}>{formatDate(episode.publishedAt)}</time> · {formatDuration(episode.duration)}
-            {!episode.audioUrl && !episode.audioMediaId && " · no audio link"}
+            <time dateTime={episode.publishedAt}>{formatDate(episode.publishedAt)}</time>
+            {!episode.audioUrl && !episode.audioMediaId && " · no link"}
           </p>
           <div className="mt-2 flex gap-4 text-sm font-semibold">
             <Link href={`/admin/podcasts?edit=${episode.id}`} className="text-ink hover:underline">

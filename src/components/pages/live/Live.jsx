@@ -2,16 +2,11 @@ import AdSlot from "@/components/common/AdSlot";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import Container from "@/components/common/Container";
 import LivePlayer from "@/components/pages/live/LivePlayer";
-import LiveSchedule from "@/components/pages/live/LiveSchedule";
 import PastStreams from "@/components/pages/live/PastStreams";
-import { getCurrentLiveStream, getPastStreams, getUpcomingStreams } from "@/lib/liveData";
+import { getCurrentLiveStream, getPastStreams } from "@/lib/liveData";
 
 export default async function Live() {
-  const [current, upcoming, past] = await Promise.all([
-    getCurrentLiveStream(),
-    getUpcomingStreams(),
-    getPastStreams(),
-  ]);
+  const [current, past] = await Promise.all([getCurrentLiveStream(), getPastStreams()]);
 
   return (
     <Container className="mt-6">
@@ -25,8 +20,7 @@ export default async function Live() {
         <div className="min-w-0 lg:col-span-8 lg:pr-8">
           <LivePlayer stream={current} />
         </div>
-        <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
-          <LiveSchedule streams={upcoming} />
+        <aside className="lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
           <AdSlot size="rectangle" />
         </aside>
       </div>

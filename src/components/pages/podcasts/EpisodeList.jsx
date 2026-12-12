@@ -16,8 +16,8 @@ export default function EpisodeList({ episodes, currentId, onSelect }) {
               <div className="min-w-0 flex-1">
                 <h3 className="font-serif text-lg font-semibold leading-snug text-ink">{episode.title}</h3>
                 <p className="mt-1 text-xs text-muted">
-                  <time dateTime={episode.publishedAt}>{formatDay(episode.publishedAt)}</time> &middot;{" "}
-                  {formatDuration(episode.duration)}
+                  <time dateTime={episode.publishedAt}>{formatDay(episode.publishedAt)}</time>
+                  {episode.duration > 0 && <> &middot; {formatDuration(episode.duration)}</>}
                 </p>
               </div>
               <button
@@ -28,7 +28,7 @@ export default function EpisodeList({ episodes, currentId, onSelect }) {
                   isCurrent ? "bg-ink text-paper" : "border border-ink text-ink hover:bg-surface"
                 }`}
               >
-                {isCurrent ? "Playing" : "Listen"}
+                {isCurrent ? "Playing" : "Play"}
               </button>
             </li>
           );

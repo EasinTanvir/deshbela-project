@@ -12,10 +12,9 @@ export async function getEpisodeForAdmin(episodeId) {
   return episode || null;
 }
 
-export async function saveEpisode({ id, title, audioUrl, duration, publishedAt }) {
+export async function saveEpisode({ id, title, audioUrl }) {
   if (id) {
-    const changes = publishedAt ? { title, audioUrl, duration, publishedAt } : { title, audioUrl, duration };
-    await db.update(podcastEpisodes).set(changes).where(eq(podcastEpisodes.id, id));
+    await db.update(podcastEpisodes).set({ title, audioUrl }).where(eq(podcastEpisodes.id, id));
     return;
   }
 
@@ -24,8 +23,8 @@ export async function saveEpisode({ id, title, audioUrl, duration, publishedAt }
     title,
     audioUrl,
     audioMediaId: null,
-    duration,
-    publishedAt: publishedAt || new Date().toISOString(),
+    duration: 0,
+    publishedAt: new Date().toISOString(),
   });
 }
 

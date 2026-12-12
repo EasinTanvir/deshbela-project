@@ -3,7 +3,7 @@ import { changeStreamStatus, removeStream } from "@/actions/admin/liveActions";
 import ActionButton from "@/components/common/ActionButton";
 import formatDate from "@/lib/formatDate";
 
-const STATUS_LABELS = { LIVE: "Live now", SCHEDULED: "Scheduled", ENDED: "Ended" };
+const STATUS_LABELS = { LIVE: "Live now", ENDED: "Ended" };
 
 export default function StreamAdminList({ streams }) {
   if (streams.length === 0) {
@@ -19,7 +19,7 @@ export default function StreamAdminList({ streams }) {
             <span className={stream.status === "LIVE" ? "font-semibold text-brand" : "font-semibold text-ink"}>
               {STATUS_LABELS[stream.status]}
             </span>{" "}
-            · <time dateTime={stream.startsAt}>{formatDate(stream.startsAt)}</time>
+            · went live <time dateTime={stream.startsAt}>{formatDate(stream.startsAt)}</time>
           </p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
             {stream.status !== "LIVE" && (
@@ -27,9 +27,9 @@ export default function StreamAdminList({ streams }) {
                 action={changeStreamStatus}
                 fields={{ streamId: stream.id, status: "LIVE" }}
                 className="text-brand hover:underline"
-                confirmText="Go live now? Any other live stream will be ended."
+                confirmText="Show this stream on the Live page now? The stream that is live now will be ended."
               >
-                Go live
+                {stream.status === "ENDED" ? "Show again" : "Go live"}
               </ActionButton>
             )}
             {stream.status === "LIVE" && (
