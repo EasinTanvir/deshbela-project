@@ -1,4 +1,5 @@
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import AppToaster from "@/components/common/AppToaster";
 import Chatbot from "@/components/chatbot/Chatbot";
 import Header from "@/components/layout/Header";
@@ -18,6 +19,14 @@ const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
 });
 
+const solaimanLipi = localFont({
+  variable: "--font-solaiman",
+  src: [
+    { path: "../assets/fonts/SolaimanLipi-normal.ttf", weight: "400", style: "normal" },
+    { path: "../assets/fonts/SolaimanLipi-bold.ttf", weight: "700", style: "normal" },
+  ],
+});
+
 export async function generateMetadata() {
   const site = await getSiteConfig();
 
@@ -33,7 +42,7 @@ export async function generateMetadata() {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${sourceSans.variable} ${sourceSerif.variable} h-full antialiased`}>
+    <html lang="en" className={`${sourceSans.variable} ${sourceSerif.variable} ${solaimanLipi.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <Header />
         <main className="flex-1">{children}</main>

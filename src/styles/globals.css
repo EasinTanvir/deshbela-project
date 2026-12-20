@@ -8,3 +8,8 @@ body {
   background-color: var(--color-paper);
   color: var(--color-ink);
 }
+
+html[lang="bn"] {
+  --font-sans: var(--font-solaiman), sans-serif;
+  --font-serif: var(--font-solaiman), serif;
+}
