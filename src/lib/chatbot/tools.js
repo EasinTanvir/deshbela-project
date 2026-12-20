@@ -17,7 +17,7 @@ function articleLink(article) {
 
 function newsResult(heading, list, emptyText) {
   if (list.length === 0) return { text: emptyText, links: [] };
-  return { text: heading, links: list.map(articleLink) };
+  return { text: `**${heading}**`, links: list.map(articleLink) };
 }
 
 async function findCategory(name) {
@@ -96,7 +96,7 @@ export const chatTools = [
     parameters: { type: "object", properties: {} },
     async run() {
       return {
-        text: "Anyone with a Deshbela account can apply. Fill in the application form with your details and a short note about your work. The editors review it and tell you the result.",
+        text: "Anyone with a Deshbela account can apply:\n- Fill in the **application form** with your details\n- Add a short note about your work\n- The editors review it and tell you the result",
         links: [{ label: "Apply to become a reporter", href: "/become-a-reporter", note: "Application form" }],
       };
     },

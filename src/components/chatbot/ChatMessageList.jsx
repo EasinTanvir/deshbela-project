@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import ChatLoader from "@/components/chatbot/ChatLoader";
 import ChatMessage from "@/components/chatbot/ChatMessage";
 
 export default function ChatMessageList({ messages, pending, onNavigate }) {
@@ -15,7 +16,7 @@ export default function ChatMessageList({ messages, pending, onNavigate }) {
       {messages.map((message, index) => (
         <ChatMessage key={index} message={message} onNavigate={onNavigate} />
       ))}
-      {pending && <p className="text-xs text-muted">Typing...</p>}
+      {pending && <ChatLoader />}
       <div ref={endRef} />
     </div>
   );

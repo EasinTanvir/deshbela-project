@@ -47,12 +47,17 @@ export default function ChatAssistant({ categories }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={open ? "Close assistant" : "Open news assistant"}
-        className="fixed bottom-5 right-5 z-50 flex h-12 items-center gap-2 bg-brand px-4 text-sm font-semibold text-paper hover:bg-brand-dark sm:right-6"
+        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-paper shadow-lg hover:bg-brand-dark sm:right-6"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-          <path d="M4 5h16v11H9l-5 4z" strokeLinejoin="round" />
-        </svg>
-        {open ? "Close" : "Ask Deshbela"}
+        {open ? (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6" aria-hidden="true">
+            <path d="M4 5h16v11H9l-5 4z" strokeLinejoin="round" />
+          </svg>
+        )}
       </button>
     </>
   );
