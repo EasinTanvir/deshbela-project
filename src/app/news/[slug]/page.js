@@ -1,12 +1,10 @@
 import Article from "@/components/pages/article/Article";
 import { getArticleBySlug } from "@/lib/articleData";
-import { publicImagePath } from "@/lib/imageSource";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
   if (!article) return { title: "News not found" };
-  const imagePath = publicImagePath(article.image);
 
   return {
     title: article.title,
@@ -14,10 +12,17 @@ export async function generateMetadata({ params }) {
     alternates: { canonical: `/news/${article.slug}` },
     openGraph: {
       type: "article",
+      url: `/news/${article.slug}`,
       title: article.title,
       description: article.metaDescription,
       publishedTime: article.publishedAt,
-      images: imagePath ? [{ url: imagePath, alt: article.imageAlt }] : [],
+      modifiedTime: article.updatedAt,
+      section: article.category.name,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.metaDescription,
     },
   };
 }
