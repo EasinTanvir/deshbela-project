@@ -1,0 +1,37 @@
+"use client";
+
+import { useState } from "react";
+
+export default function ChatInput({ disabled, onSend }) {
+  const [value, setValue] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const text = value.trim();
+    if (!text) return;
+    onSend(text);
+    setValue("");
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex border-t border-ink">
+      <input
+        type="text"
+        value={value}
+        maxLength={300}
+        disabled={disabled}
+        onChange={(event) => setValue(event.target.value)}
+        placeholder="Ask about Deshbela news"
+        aria-label="Your question"
+        className="min-w-0 flex-1 bg-paper px-4 py-3 text-sm text-ink outline-none placeholder:text-muted"
+      />
+      <button
+        type="submit"
+        disabled={disabled || value.trim() === ""}
+        className="bg-brand px-4 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-50"
+      >
+        Send
+      </button>
+    </form>
+  );
+}

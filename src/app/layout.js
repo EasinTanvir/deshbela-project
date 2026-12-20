@@ -1,5 +1,6 @@
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import AppToaster from "@/components/common/AppToaster";
+import Chatbot from "@/components/chatbot/Chatbot";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { getSiteConfig } from "@/lib/siteData";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <Chatbot />
         <AppToaster />
       </body>
     </html>
