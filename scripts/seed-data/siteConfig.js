@@ -35,6 +35,7 @@ const siteConfig = {
     { label: "About Us", href: "/about" },
     { label: "Contact Us", href: "/contact" },
     { label: "Advertise With Us", href: "/advertise" },
+    { label: "Bangla Converter", href: "/bangla-converter" },
     { label: "Editorial Policy", href: "/editorial-policy" },
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms and Conditions", href: "/terms" },
