@@ -1,15 +1,24 @@
-import { Suspense } from "react";
-import Breadcrumb from "@/components/common/Breadcrumb";
-import Container from "@/components/common/Container";
-import SideMenu from "@/components/common/SideMenu";
+import DashboardShell from "@/components/dashboard/DashboardShell";
+import DashboardTitle from "@/components/dashboard/DashboardTitle";
+import SidebarNav from "@/components/dashboard/SidebarNav";
 
-const accountLinks = [
-  { label: "My profile", href: "/account" },
-  { label: "Saved news", href: "/account/bookmarks" },
-  { label: "My news feed", href: "/account/feed" },
-  { label: "Notifications", href: "/account/notifications" },
-  { label: "My membership", href: "/account/membership" },
-  { label: "Become a reporter", href: "/become-a-reporter" },
+const accountGroups = [
+  {
+    label: "Menu",
+    links: [
+      { label: "My profile", href: "/account", icon: "UserRound" },
+      { label: "Saved news", href: "/account/bookmarks", icon: "Bookmark" },
+      { label: "My news feed", href: "/account/feed", icon: "Newspaper" },
+      { label: "Notifications", href: "/account/notifications", icon: "Bell" },
+    ],
+  },
+  {
+    label: "Membership",
+    links: [
+      { label: "My membership", href: "/account/membership", icon: "CreditCard" },
+      { label: "Become a reporter", href: "/become-a-reporter", icon: "PenLine" },
+    ],
+  },
 ];
 
 export default function AccountShell({ title, href, children }) {
@@ -17,20 +26,12 @@ export default function AccountShell({ title, href, children }) {
   if (href !== "/account") breadcrumbItems.push({ label: title, href });
 
   return (
-    <Container className="mt-6">
-      <Breadcrumb items={breadcrumbItems} />
-      <header className="mt-4 border-b-2 border-ink pb-3">
-        <h1 className="font-serif text-4xl font-bold leading-tight text-ink">{title}</h1>
-      </header>
-
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-0">
-        <aside className="lg:col-span-3 lg:border-r lg:border-line lg:pr-8">
-          <SideMenu label="My account" links={accountLinks} activeHref={href} />
-        </aside>
-        <div className="min-w-0 lg:col-span-9 lg:pl-8">
-          <Suspense fallback={<p className="text-muted">Loading your account...</p>}>{children}</Suspense>
-        </div>
-      </div>
-    </Container>
+    <DashboardShell
+      panelLabel="My account"
+      menu={<SidebarNav label="My account" groups={accountGroups} activeHref={href} />}
+    >
+      <DashboardTitle items={breadcrumbItems} title={title} />
+      {children}
+    </DashboardShell>
   );
 }

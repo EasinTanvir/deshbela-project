@@ -1,11 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import SideMenu from "@/components/common/SideMenu";
+import SidebarNav from "@/components/dashboard/SidebarNav";
 import { adminPageFor } from "@/lib/adminPages";
 
-export default function AdminSideMenu({ links }) {
+export default function AdminSideMenu({ groups }) {
   const pathname = usePathname();
 
-  return <SideMenu label="Admin panel" links={links} activeHref={adminPageFor(pathname).menuHref} />;
+  return <SidebarNav label="Admin panel" groups={groups} activeHref={adminPageFor(pathname).menuHref} />;
 }

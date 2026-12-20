@@ -4,6 +4,7 @@ import AppToaster from "@/components/common/AppToaster";
 import Chatbot from "@/components/chatbot/Chatbot";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import SiteChrome from "@/components/layout/SiteChrome";
 import { getSiteConfig } from "@/lib/siteData";
 import "@/styles/globals.css";
 
@@ -58,10 +59,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${sourceSans.variable} ${sourceSerif.variable} ${solaimanLipi.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <Chatbot />
+        <SiteChrome header={<Header />} footer={<Footer />} chatbot={<Chatbot />}>
+          {children}
+        </SiteChrome>
         <AppToaster />
       </body>
     </html>

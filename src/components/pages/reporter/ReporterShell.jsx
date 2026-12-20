@@ -1,16 +1,25 @@
-import { Suspense } from "react";
-import Breadcrumb from "@/components/common/Breadcrumb";
-import Container from "@/components/common/Container";
-import SideMenu from "@/components/common/SideMenu";
+import DashboardShell from "@/components/dashboard/DashboardShell";
+import DashboardTitle from "@/components/dashboard/DashboardTitle";
+import SidebarNav from "@/components/dashboard/SidebarNav";
 
-const reporterLinks = [
-  { label: "Dashboard", href: "/reporter" },
-  { label: "My articles", href: "/reporter/articles" },
-  { label: "Write an article", href: "/reporter/articles/new" },
-  { label: "My media", href: "/reporter/media" },
-  { label: "My profile", href: "/reporter/profile" },
-  { label: "Earnings", href: "/reporter/earnings" },
-  { label: "Performance", href: "/reporter/performance" },
+const reporterGroups = [
+  {
+    label: "Menu",
+    links: [
+      { label: "Dashboard", href: "/reporter", icon: "LayoutDashboard" },
+      { label: "My articles", href: "/reporter/articles", icon: "FileText" },
+      { label: "Write an article", href: "/reporter/articles/new", icon: "SquarePen" },
+      { label: "My media", href: "/reporter/media", icon: "Image" },
+    ],
+  },
+  {
+    label: "Account",
+    links: [
+      { label: "My profile", href: "/reporter/profile", icon: "UserRound" },
+      { label: "Earnings", href: "/reporter/earnings", icon: "Wallet" },
+      { label: "Performance", href: "/reporter/performance", icon: "ChartColumn" },
+    ],
+  },
 ];
 
 export default function ReporterShell({ title, href, menuHref = href, parent, children }) {
@@ -19,20 +28,12 @@ export default function ReporterShell({ title, href, menuHref = href, parent, ch
   if (href && href !== "/reporter") breadcrumbItems.push({ label: title, href });
 
   return (
-    <Container className="mt-6">
-      <Breadcrumb items={breadcrumbItems} />
-      <header className="mt-4 border-b-2 border-ink pb-3">
-        <h1 className="font-serif text-4xl font-bold leading-tight text-ink">{title}</h1>
-      </header>
-
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-0">
-        <aside className="lg:col-span-3 lg:border-r lg:border-line lg:pr-8">
-          <SideMenu label="Reporter desk" links={reporterLinks} activeHref={menuHref} />
-        </aside>
-        <div className="min-w-0 lg:col-span-9 lg:pl-8">
-          <Suspense fallback={<p className="text-muted">Loading...</p>}>{children}</Suspense>
-        </div>
-      </div>
-    </Container>
+    <DashboardShell
+      panelLabel="Reporter desk"
+      menu={<SidebarNav label="Reporter desk" groups={reporterGroups} activeHref={menuHref} />}
+    >
+      <DashboardTitle items={breadcrumbItems} title={title} />
+      {children}
+    </DashboardShell>
   );
 }
