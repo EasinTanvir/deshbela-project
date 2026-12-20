@@ -21,7 +21,7 @@ export default function DashboardFrame({ brand, sidebar, actions, children }) {
   }, [open]);
 
   return (
-    <div className="min-h-screen bg-paper p-3 lg:flex lg:gap-3">
+    <div data-dashboard className="min-h-screen bg-paper p-3 [--font-serif:var(--font-sans)] lg:flex lg:gap-3">
       {open && <div onClick={() => setOpenPath(null)} aria-hidden="true" className="fixed inset-0 z-40 bg-ink/40 lg:hidden" />}
 
       <aside

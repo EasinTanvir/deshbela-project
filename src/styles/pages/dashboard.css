@@ -1,0 +1,7 @@
+[data-dashboard] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[data-dashboard] select,
+[data-dashboard] textarea,
+[data-dashboard] main button,
+[data-dashboard] main a.bg-brand {
+  border-radius: 0.5rem;
+}
