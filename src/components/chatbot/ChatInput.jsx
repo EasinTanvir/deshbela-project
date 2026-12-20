@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export default function ChatInput({ disabled, onSend }) {
+export default function ChatInput({ disabled, placeholder, onSend }) {
   const [value, setValue] = useState("");
 
   function handleSubmit(event) {
@@ -21,7 +21,7 @@ export default function ChatInput({ disabled, onSend }) {
         maxLength={300}
         disabled={disabled}
         onChange={(event) => setValue(event.target.value)}
-        placeholder="Ask about Deshbela news"
+        placeholder={placeholder}
         aria-label="Your question"
         className="min-w-0 flex-1 bg-paper px-4 py-3 text-sm text-ink outline-none placeholder:text-muted"
       />

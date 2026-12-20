@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import DashboardShell from "@/components/dashboard/DashboardShell";
+import AdminChatbot from "@/components/chatbot/AdminChatbot";
 import AdminHeader from "@/components/pages/admin/AdminHeader";
 import AdminMenu from "@/components/pages/admin/AdminMenu";
 
@@ -17,6 +18,9 @@ export default function AdminShell({ children }) {
         <AdminHeader />
       </Suspense>
       {children}
+      <Suspense fallback={null}>
+        <AdminChatbot />
+      </Suspense>
     </DashboardShell>
   );
 }

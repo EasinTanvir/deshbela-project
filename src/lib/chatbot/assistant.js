@@ -1,36 +1,41 @@
 import { AIMessage, HumanMessage, SystemMessage, ToolMessage } from "@langchain/core/messages";
 import { createGroqModel } from "@/lib/ai/groqModel";
 import { systemPrompt } from "@/lib/chatbot/prompt";
-import { chatTools, runTool } from "@/lib/chatbot/tools";
+import { chatTools } from "@/lib/chatbot/tools";
 
-const MAX_TOOL_CALLS = 2;
-
-const toolDefinitions = chatTools.map(({ name, description, parameters }) => ({
-  type: "function",
-  function: { name, description, parameters },
-}));
+const publicSetup = { prompt: systemPrompt, tools: chatTools, maxToolCalls: 2, maxRounds: 1, maxTokens: 300 };
 
 function toModelMessage({ role, text }) {
   return role === "user" ? new HumanMessage(text) : new AIMessage(text);
 }
 
-export async function runAssistant(history) {
-  const model = createGroqModel({ maxTokens: 300, temperature: 0.1 });
-  const messages = [new SystemMessage(systemPrompt), ...history.map(toModelMessage)];
-
-  const first = await model.bindTools(toolDefinitions).invoke(messages);
-  const calls = (first.tool_calls || []).slice(0, MAX_TOOL_CALLS);
-
-  if (calls.length === 0) return { text: String(first.content).trim(), links: [] };
-
-  const links = [];
-  const toolMessages = [];
+async function runCalls(calls, tools, links) {
+  const results = [];
   for (const call of calls) {
-    const result = await runTool(call.name, call.args);
+    const tool = tools.find((item) => item.name === call.name);
+    const result = tool ? await tool.run(call.args || {}) : { text: "I cannot do that.", links: [] };
     links.push(...result.links);
-    toolMessages.push(new ToolMessage({ tool_call_id: call.id, content: result.text }));
+    results.push(new ToolMessage({ tool_call_id: call.id, content: result.text }));
+  }
+  return results;
+}
+
+export async function runAssistant(history, setup = publicSetup) {
+  const { prompt, tools, maxToolCalls, maxRounds, maxTokens } = setup;
+  const model = createGroqModel({ maxTokens, temperature: 0.1 });
+  const withTools = model.bindTools(
+    tools.map(({ name, description, parameters }) => ({ type: "function", function: { name, description, parameters } })),
+  );
+  const messages = [new SystemMessage(prompt), ...history.map(toModelMessage)];
+  const links = [];
+
+  for (let round = 0; round < maxRounds; round += 1) {
+    const reply = await withTools.invoke(messages);
+    const calls = (reply.tool_calls || []).slice(0, maxToolCalls);
+    if (calls.length === 0) return { text: String(reply.content).trim(), links };
+    messages.push(reply, ...(await runCalls(calls, tools, links)));
   }
 
-  const final = await model.invoke([...messages, first, ...toolMessages]);
+  const final = await model.invoke(messages);
   return { text: String(final.content).trim() || "Here is what I found.", links };
 }

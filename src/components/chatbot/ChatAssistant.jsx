@@ -1,15 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { askAssistant, runQuickAction } from "@/actions/common/chatActions";
 import ChatPanel from "@/components/chatbot/ChatPanel";
-import { buildQuickActions, GREETING } from "@/components/chatbot/quickActions";
 
-export default function ChatAssistant({ categories }) {
+export default function ChatAssistant({ title, subtitle, placeholder, greeting, actions, onAsk, onQuickAction }) {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([GREETING]);
+  const [messages, setMessages] = useState([greeting]);
   const [pending, startTransition] = useTransition();
-  const actions = buildQuickActions(categories);
 
   function addReply(reply) {
     setMessages((current) => [...current, { role: "assistant", text: reply.text, links: reply.links }]);
@@ -19,14 +16,14 @@ export default function ChatAssistant({ categories }) {
     const history = [...messages, { role: "user", text }];
     setMessages(history);
     startTransition(async () => {
-      addReply(await askAssistant(history.map(({ role, text: body }) => ({ role, text: body }))));
+      addReply(await onAsk(history.map(({ role, text: body }) => ({ role, text: body }))));
     });
   }
 
   function handlePick(item) {
     setMessages((current) => [...current, { role: "user", text: item.label }]);
     startTransition(async () => {
-      addReply(await runQuickAction(item.action, item.category));
+      addReply(await onQuickAction(item.action, item.category));
     });
   }
 
@@ -34,6 +31,9 @@ export default function ChatAssistant({ categories }) {
     <>
       {open && (
         <ChatPanel
+          title={title}
+          subtitle={subtitle}
+          placeholder={placeholder}
           messages={messages}
           pending={pending}
           actions={actions}
@@ -46,7 +46,7 @@ export default function ChatAssistant({ categories }) {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-label={open ? "Close assistant" : "Open news assistant"}
+        aria-label={open ? `Close ${title}` : `Open ${title}`}
         className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-paper shadow-lg hover:bg-brand-dark sm:right-6"
       >
         {open ? (
