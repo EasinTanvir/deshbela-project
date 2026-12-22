@@ -35,9 +35,15 @@ export default function UserMenu({ name, dashboardHref, dashboardLabel }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-1 font-semibold text-ink hover:underline"
+        className="flex items-center gap-1 font-semibold text-ink hover:underline in-data-[dashboard]:gap-2 in-data-[dashboard]:rounded-lg in-data-[dashboard]:py-1 in-data-[dashboard]:pl-1 in-data-[dashboard]:pr-2 in-data-[dashboard]:hover:bg-desk in-data-[dashboard]:hover:no-underline"
       >
-        <span data-no-translate>{name}</span>
+        <span
+          aria-hidden="true"
+          className="hidden h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand in-data-[dashboard]:flex"
+        >
+          {name.charAt(0)}
+        </span>
+        <span data-no-translate className="max-w-40 truncate">{name}</span>
         <svg
           viewBox="0 0 20 20"
           fill="none"
@@ -51,7 +57,7 @@ export default function UserMenu({ name, dashboardHref, dashboardLabel }) {
       </button>
 
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-48 border border-line bg-surface py-1">
+        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-48 border border-line bg-surface py-1 in-data-[dashboard]:overflow-hidden in-data-[dashboard]:rounded-xl in-data-[dashboard]:bg-paper in-data-[dashboard]:shadow-sm">
           <Link
             href="/account"
             role="menuitem"

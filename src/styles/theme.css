@@ -1,6 +1,7 @@
 @theme {
   --color-brand: #b3122a;
   --color-brand-dark: #8c0e21;
+  --color-brand-soft: #fbeaec;
 
   --color-ink: #1c1c1c;
   --color-muted: #666666;
@@ -8,6 +9,11 @@
   --color-paper: #ffffff;
   --color-surface: #f6f5f1;
   --color-line: #dddddd;
+  --color-desk: #f1efea;
+
+  --color-ok: #1f7a4d;
+  --color-warn: #a35f00;
+  --color-info: #1d5fa8;
 
   --font-sans: var(--font-inter), Arial, sans-serif;
   --font-serif: var(--font-playfair), Georgia, serif;
