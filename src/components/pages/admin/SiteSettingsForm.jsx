@@ -12,6 +12,7 @@ const rules = {
   tagline: check.text({ label: "a tagline", max: 80, required: false }),
   copyright: check.text({ label: "the copyright text", min: 2, max: 120 }),
   favicon: check.imageFile(),
+  footerNote: check.text({ label: "a footer note", max: 120, required: false }),
   adsensePublisherId: {
     validate: (value) => !value || /^ca-pub-\d{16}$/.test(value.trim()) || "The publisher ID looks like ca-pub- followed by 16 numbers.",
   },
@@ -88,10 +89,16 @@ export default function SiteSettingsForm({ settings }) {
           </div>
         </div>
 
-        <FormField id="settings-copyright" label="Copyright text" error={errors.copyright}>
-          <input type="text" {...fieldProps("copyright")} />
-          <p className="mt-1 text-xs text-muted">Shown at the bottom of every page after the year and the site name.</p>
-        </FormField>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FormField id="settings-copyright" label="Copyright text" error={errors.copyright}>
+            <input type="text" {...fieldProps("copyright")} />
+            <p className="mt-1 text-xs text-muted">Shown at the bottom left of every page, after the year and the site name.</p>
+          </FormField>
+          <FormField id="settings-footerNote" label="Footer note" error={errors.footerNote}>
+            <input type="text" {...fieldProps("footerNote")} />
+            <p className="mt-1 text-xs text-muted">Shown at the bottom right of every page. Leave it empty to hide it.</p>
+          </FormField>
+        </div>
       </fieldset>
 
       <fieldset className="space-y-5">

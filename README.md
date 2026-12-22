@@ -197,7 +197,7 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 | `/admin/messages` | Contact messages and advertiser inquiries | Admin |
 | `/admin/pages` | About, Contact, Privacy and the other pages | Admin |
 | `/admin/seo` | Site title, meta description, share image, Google News | Admin |
-| `/admin/settings` | Site name, logo, site icon (favicon), copyright text, social links, AdSense and Analytics IDs | Admin |
+| `/admin/settings` | Site name, logo, site icon (favicon), copyright text, footer note, social links, AdSense and Analytics IDs | Admin |
 
 ## Features
 

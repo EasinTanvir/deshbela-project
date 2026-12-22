@@ -29,6 +29,7 @@ export async function saveSiteSettings(formData) {
     name: readText(formData, "name"),
     tagline: readText(formData, "tagline"),
     copyright: readText(formData, "copyright"),
+    footerNote: readText(formData, "footerNote"),
     adsensePublisherId: readText(formData, "adsensePublisherId"),
     analyticsId: readText(formData, "analyticsId").toUpperCase(),
     socialLinks: current.socialLinks.map((link) => ({ label: link.label, href: readText(formData, `social-${link.label}`) })),
@@ -43,6 +44,7 @@ export async function saveSiteSettings(formData) {
   if (values.name.length < 2 || values.name.length > 40) errors.name = "Please write a site name between 2 and 40 letters.";
   if (values.tagline.length > 80) errors.tagline = "Please keep the tagline under 80 letters.";
   if (values.copyright.length < 2 || values.copyright.length > 120) errors.copyright = "Please write a copyright text between 2 and 120 letters.";
+  if (values.footerNote.length > 120) errors.footerNote = "Please keep the footer note under 120 letters.";
   if (values.adsensePublisherId && !ADSENSE_PATTERN.test(values.adsensePublisherId)) {
     errors.adsensePublisherId = "The publisher ID looks like ca-pub- followed by 16 numbers.";
   }
