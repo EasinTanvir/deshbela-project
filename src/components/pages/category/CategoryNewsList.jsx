@@ -6,8 +6,8 @@ export default function CategoryNewsList({ articles }) {
 
   return (
     <section aria-label="More news">
-      <SectionTitle title="More News" />
-      <LoadMoreNews articles={articles} showExcerpt />
+      <SectionTitle title="Latest in this section" />
+      <LoadMoreNews articles={articles} layout="list" pageSize={8} />
     </section>
   );
 }
