@@ -1,4 +1,5 @@
 import {
+  BadgePercent,
   Bell,
   Bookmark,
   ChartColumn,
@@ -32,6 +33,7 @@ import {
 } from "lucide-react";
 
 export const NAV_ICONS = {
+  BadgePercent,
   Bell,
   Bookmark,
   ChartColumn,
