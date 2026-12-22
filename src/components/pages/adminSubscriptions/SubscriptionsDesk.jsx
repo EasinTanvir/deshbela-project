@@ -1,4 +1,4 @@
-import { CalendarClock, Crown, RefreshCw, Wallet } from "lucide-react";
+import { CalendarClock, Crown, Receipt, Wallet } from "lucide-react";
 import StatCard from "@/components/common/StatCard";
 import DashboardCard from "@/components/dashboard/DashboardCard";
 import PriceForm from "@/components/pages/adminSubscriptions/PriceForm";
@@ -32,7 +32,7 @@ export default async function SubscriptionsDesk({ searchParams }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active subscribers" value={stats.active} icon={Crown} note={`${stats.monthly} monthly · ${stats.yearly} yearly`} />
         <StatCard label="Ending in 7 days" value={stats.ending} icon={CalendarClock} note={`${stats.ended} plans have ended`} href="/admin/subscriptions?status=ending" />
-        <StatCard label="Auto renew on" value={stats.autoRenew} icon={RefreshCw} note="Among active subscribers" />
+        <StatCard label="Paid invoices" value={stats.paidCount} icon={Receipt} note="All time" href="/admin/subscription-payments" />
         <StatCard label="Income this month" value={formatTaka(stats.revenueThisMonth)} icon={Wallet} note={`${formatTaka(stats.revenueTotal)} in total`} href="/admin/subscription-payments" />
       </div>
 

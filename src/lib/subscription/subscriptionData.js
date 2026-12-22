@@ -103,7 +103,6 @@ export async function completePayment(payment, gateway) {
       plan: payment.plan,
       startsAt: periodStart,
       endsAt: periodEnd,
-      autoRenew: false,
       createdAt: now,
       updatedAt: now,
     });
@@ -116,13 +115,6 @@ export async function closePayment(payment, status, reason = "") {
     .update(subscriptionPayments)
     .set({ status, failReason: reason.slice(0, 200) })
     .where(and(eq(subscriptionPayments.id, payment.id), eq(subscriptionPayments.status, "PENDING")));
-}
-
-export async function setAutoRenew(userId, autoRenew) {
-  await db
-    .update(reporterSubscriptions)
-    .set({ autoRenew, updatedAt: new Date().toISOString() })
-    .where(eq(reporterSubscriptions.userId, userId));
 }
 
 export async function getPaymentsFor(userId) {
@@ -208,7 +200,7 @@ export async function getSubscriptionStats() {
     monthly: active.filter((item) => item.plan === "MONTHLY").length,
     yearly: active.filter((item) => item.plan === "YEARLY").length,
     ending: active.filter((item) => item.endsAt <= soon).length,
-    autoRenew: active.filter((item) => item.autoRenew).length,
+    paidCount: paid.length,
     ended: subscriptions.length - active.length,
     revenueThisMonth: paid.filter((item) => item.paidAt >= monthStart).reduce((total, item) => total + item.amount, 0),
     revenueTotal: paid.reduce((total, item) => total + item.amount, 0),

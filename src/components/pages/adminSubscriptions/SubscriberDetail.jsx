@@ -50,7 +50,7 @@ export default async function SubscriberDetail({ userId }) {
         <StatCard
           label={active ? "Ends on" : "Ended on"}
           value={subscription ? formatDay(subscription.endsAt) : "-"}
-          note={subscription ? (active ? `${subscription.daysLeft} days left · auto renew ${subscription.autoRenew ? "on" : "off"}` : "Features are switched off") : "Regular reporter"}
+          note={subscription ? (active ? `${subscription.daysLeft} days left` : "Features are switched off") : "Regular reporter"}
         />
         <StatCard label="Paid in total" value={formatTaka(paid.reduce((total, payment) => total + payment.amount, 0))} note={`${paid.length} paid invoices`} />
       </div>

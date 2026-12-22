@@ -86,10 +86,9 @@ export function buildReporterTools(user) {
         ["Plan", planName(current.plan)],
         ["Ends on", formatDay(current.endsAt)],
         ["Days left", current.daysLeft],
-        ["Auto renew", current.autoRenew ? "on" : "off"],
       ])}`,
       links: [
-        { label: "Subscription", href: "/reporter/subscription", note: "Renew or change auto renew" },
+        { label: "Subscription", href: "/reporter/subscription", note: "Renew in the last 7 days" },
         { label: "Billing", href: "/reporter/billing", note: "Invoices" },
       ],
     };
@@ -111,7 +110,7 @@ export function buildReporterTools(user) {
     { name: "getMyTopStories", description: "This reporter's most read published stories.", parameters: noInput, run: topStories },
     { name: "getMyPerformance", description: "Published count, total views, average views and approval rate of this reporter.", parameters: noInput, run: performance },
     { name: "getMyEarnings", description: "Money this reporter earned, was paid and is still due.", parameters: noInput, run: earnings },
-    { name: "getMySubscription", description: "This reporter's subscription plan, end date, days left and auto renew.", parameters: noInput, run: subscription },
+    { name: "getMySubscription", description: "This reporter's subscription plan, end date and days left.", parameters: noInput, run: subscription },
     {
       name: "findMyArticles",
       description: "Find one of this reporter's own stories by a word in the title.",

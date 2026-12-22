@@ -14,7 +14,7 @@ export default function SubscriptionCard({ subscription, cheapestPerMonth, pause
           <SubscriberBadge />
           <p className="mt-1.5 text-sm text-ink">
             {planName(subscription.plan)} plan until <span className="font-semibold">{formatDay(subscription.endsAt)}</span> ·{" "}
-            {subscription.daysLeft} days left · auto renew {subscription.autoRenew ? "on" : "off"}
+            {subscription.daysLeft} days left
           </p>
           <p className="text-xs text-muted">AI writing tools and your assistant (bottom right) are on. Your new stories show first in the news feed.</p>
         </div>

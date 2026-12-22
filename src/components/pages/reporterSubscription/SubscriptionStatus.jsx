@@ -1,6 +1,5 @@
 import { CalendarClock } from "lucide-react";
 import SubscriberBadge from "@/components/subscription/SubscriberBadge";
-import AutoRenewSwitch from "@/components/pages/reporterSubscription/AutoRenewSwitch";
 import { formatDay } from "@/lib/formatDate";
 import { planName, RENEW_WINDOW_DAYS } from "@/lib/subscription/plans";
 
@@ -44,15 +43,9 @@ export default function SubscriptionStatus({ subscription }) {
 
       {endingSoon && (
         <p role="status" className="mt-5 rounded-lg border border-primary/30 bg-primary-soft px-4 py-3 text-sm text-ink">
-          {subscription.autoRenew
-            ? "Auto renew is on. Your plan ends soon, so renew it below to keep every tool without a break."
-            : "Your plan ends soon. Renew it below if you want to keep the tools."}
+          Your plan ends soon. Renew it below to keep every tool without a break. The new cycle starts when this one ends.
         </p>
       )}
-
-      <div className="mt-5">
-        <AutoRenewSwitch initialOn={subscription.autoRenew} />
-      </div>
     </section>
   );
 }

@@ -14,8 +14,8 @@ const questions = [
   { question: "Do I need a subscription to report?", answer: "No. Every reporter can write, send stories for review and earn from views for free. The subscription only adds extra tools." },
   { question: "Can I cancel in the middle?", answer: CANCEL_NOTE },
   {
-    question: "What does auto renew do?",
-    answer: "It is off by default. When you turn it on, you get a reminder and a one-click renew button in the last 7 days of your cycle, so your tools never stop.",
+    question: "How do I renew?",
+    answer: "A plan does not renew by itself. In the last 7 days of your cycle a Renew now button appears on your desk. The new cycle starts when the old one ends, so you lose no days.",
   },
   { question: "How do I pay?", answer: "Online through SSLCommerz with a card, bKash, Nagad or internet banking. You get an invoice you can print or download as a PDF." },
 ];

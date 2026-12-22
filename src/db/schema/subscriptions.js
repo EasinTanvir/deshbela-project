@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, text } from "drizzle-orm/pg-core";
+import { integer, pgTable, text } from "drizzle-orm/pg-core";
 import { isoTime } from "../columns";
 import { users } from "./people";
 
@@ -11,7 +11,6 @@ export const reporterSubscriptions = pgTable("reporter_subscriptions", {
   plan: text("plan").notNull(),
   startsAt: isoTime("starts_at").notNull(),
   endsAt: isoTime("ends_at").notNull(),
-  autoRenew: boolean("auto_renew").notNull().default(false),
   createdAt: isoTime("created_at").notNull(),
   updatedAt: isoTime("updated_at").notNull(),
 });

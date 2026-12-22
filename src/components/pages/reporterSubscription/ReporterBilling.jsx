@@ -21,9 +21,9 @@ export default async function ReporterBilling() {
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard label="Current plan" value={active ? planName(subscription.plan) : "None"} note={active ? `Since ${formatDay(subscription.startsAt)}` : "You are a regular reporter"} />
           <StatCard
-            label={active && subscription.autoRenew ? "Renews on" : "Ends on"}
+            label="Ends on"
             value={active ? formatDay(subscription.endsAt) : "-"}
-            note={active ? `Auto renew is ${subscription.autoRenew ? "on" : "off"}` : "No active cycle"}
+            note={active ? `${subscription.daysLeft} days left` : "No active cycle"}
           />
           <StatCard label="Paid in total" value={formatTaka(totalPaid)} note={`${payments.filter((payment) => payment.status === "PAID").length} paid invoices`} />
         </div>

@@ -27,13 +27,12 @@ export default function SubscriberTable({ subscribers, query }) {
 
   return (
     <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="w-full min-w-[46rem] text-left text-sm">
+      <table className="w-full min-w-[38rem] text-left text-sm">
         <thead className="bg-desk/60">
           <tr className="text-xs text-muted">
             <th scope="col" className="px-4 py-3 font-medium">Reporter</th>
             <th scope="col" className="px-4 py-3 font-medium">Plan</th>
             <th scope="col" className="px-4 py-3 font-medium">Ends on</th>
-            <th scope="col" className="px-4 py-3 font-medium">Auto renew</th>
             <th scope="col" className="px-4 py-3 text-right font-medium">Paid in total</th>
           </tr>
         </thead>
@@ -57,9 +56,6 @@ export default function SubscriberTable({ subscribers, query }) {
                 <span className="block text-xs text-muted">since {formatDay(subscriber.startsAt)}</span>
               </td>
               <td className="px-4 py-3">{endLabel(subscriber)}</td>
-              <td className="px-4 py-3">
-                <span className={`text-xs font-semibold ${subscriber.autoRenew ? "text-ok" : "text-muted"}`}>{subscriber.autoRenew ? "On" : "Off"}</span>
-              </td>
               <td className="px-4 py-3 text-right font-semibold tabular-nums text-ink">{formatTaka(subscriber.totalPaid)}</td>
             </tr>
           ))}

@@ -15,7 +15,7 @@ export const SUBSCRIPTION_FEATURES = [
 ];
 
 export const CANCEL_NOTE =
-  "A subscription cannot be cancelled in the middle of a month or year. It stays active until the end of the cycle you paid for. Turn off auto renew if you do not want the next cycle.";
+  "A subscription cannot be cancelled in the middle of a month or year. It stays active until the end of the cycle you paid for. After that it simply ends, unless you renew it.";
 
 export function planName(plan) {
   return plan === "YEARLY" ? "Yearly" : "Monthly";
