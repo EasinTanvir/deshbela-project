@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { changeUserAccess } from "@/actions/admin/userAccessActions";
 import ActionButton from "@/components/common/ActionButton";
+import SubscriberBadge from "@/components/subscription/SubscriberBadge";
 import { formatDay } from "@/lib/formatDate";
 
 const selectClass = "w-full border border-line bg-paper px-2 py-1.5 text-sm text-ink outline-none focus:border-ink";
 
-export default function UserAccessRow({ user, roles, isSelf }) {
+export default function UserAccessRow({ user, roles, isSelf, isSubscriber = false }) {
   const [roleId, setRoleId] = useState(user.roleId);
   const [status, setStatus] = useState(user.status);
 
@@ -16,6 +17,7 @@ export default function UserAccessRow({ user, roles, isSelf }) {
       <div className="min-w-0 lg:col-span-5">
         <p className="font-semibold text-ink">
           {user.name}
+          {isSubscriber && <SubscriberBadge className="ml-2 align-middle" />}
           {user.status === "BLOCKED" && (
             <span className="ml-2 text-xs font-semibold uppercase tracking-wide text-brand">Blocked</span>
           )}

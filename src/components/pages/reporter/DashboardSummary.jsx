@@ -4,17 +4,22 @@ import ArticleTable from "@/components/pages/reporter/ArticleTable";
 import EarningsPanel from "@/components/pages/reporter/EarningsPanel";
 import NeedsAttention from "@/components/pages/reporter/NeedsAttention";
 import StatusCounts from "@/components/pages/reporter/StatusCounts";
+import SubscriptionCard from "@/components/pages/reporter/SubscriptionCard";
 import { requireReporter } from "@/lib/currentUser";
 import { getPayRate, getPerformance, getRejectedWithFeedback, getReporterArticles, getStatusCounts } from "@/lib/reporterData";
+import { getSubscription } from "@/lib/subscription/subscriptionData";
+import { getSubscriptionSettings } from "@/lib/subscription/subscriptionSettings";
 
 export default async function DashboardSummary() {
   const user = await requireReporter();
-  const [counts, rejected, articles, payRate, performance] = await Promise.all([
+  const [counts, rejected, articles, payRate, performance, subscription, settings] = await Promise.all([
     getStatusCounts(user.id),
     getRejectedWithFeedback(user.id),
     getReporterArticles(user.id),
     getPayRate(user.id),
     getPerformance(user.id),
+    getSubscription(user.id),
+    getSubscriptionSettings(),
   ]);
 
   return (
@@ -26,6 +31,8 @@ export default async function DashboardSummary() {
         actionHref="/reporter/articles/new"
         actionLabel="Write an article"
       />
+
+      <SubscriptionCard subscription={subscription} cheapestPerMonth={settings.yearlyMonthlyPrice} paused={!settings.enabled} />
 
       <EarningsPanel performance={performance} showLink />
 
