@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { getCategoryWithChildrenIds, getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
 import { getAllCategories } from "@/lib/siteData";
+import { subscriberFirst } from "@/lib/subscription/ranking";
 
 export async function getCategorySlugs() {
   return db.select({ slug: categories.slug }).from(categories);
@@ -21,7 +22,7 @@ export async function getCategoryBySlug(slug) {
 }
 
 export async function getCategoryNews(categoryId) {
-  return getPublishedInCategory(categoryId);
+  return getPublishedInCategory(categoryId, { orderBy: subscriberFirst });
 }
 
 export async function getMostReadInCategory(categoryId, limit = 5) {
