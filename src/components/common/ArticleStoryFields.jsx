@@ -1,5 +1,6 @@
 "use client";
 
+import AiWriter from "@/components/aiWriter/AiWriter";
 import FormField from "@/components/common/FormField";
 import PhotoPicker from "@/components/common/PhotoPicker";
 import FormPanel from "@/components/dashboard/FormPanel";
@@ -13,7 +14,9 @@ function CharacterCount({ value, max }) {
   );
 }
 
-export default function ArticleStoryFields({ fieldProps, errors, watched, wordCount, photo, publishHint }) {
+export default function ArticleStoryFields({ fieldProps, errors, watched, wordCount, photo, publishHint, aiForm }) {
+  const aiButton = (field, label) => (aiForm ? <AiWriter field={field} label={label} form={aiForm} /> : null);
+
   return (
     <>
       <FormPanel title="Story" description="Headline, summary and the full text of the story.">
@@ -25,7 +28,7 @@ export default function ArticleStoryFields({ fieldProps, errors, watched, wordCo
           </p>
         </FormField>
 
-        <FormField id="article-summary" label="Summary" error={errors.summary}>
+        <FormField id="article-summary" label="Summary" error={errors.summary} action={aiButton("summary", "Summary")}>
           <textarea rows={3} placeholder="One or two sentences about the story" {...fieldProps("summary")} />
           <p id="article-summary-hint" className="mt-1 flex justify-between gap-3 text-xs text-muted">
             <span>Shown under the headline and in search results. {publishHint.summary}</span>
@@ -33,7 +36,7 @@ export default function ArticleStoryFields({ fieldProps, errors, watched, wordCo
           </p>
         </FormField>
 
-        <FormField id="article-body" label="Full story" error={errors.body}>
+        <FormField id="article-body" label="Full story" error={errors.body} action={aiButton("body", "Full story")}>
           <textarea rows={18} {...fieldProps("body")} />
           <p id="article-body-hint" className="mt-1 flex justify-between gap-3 text-xs text-muted">
             <span>Leave an empty line between paragraphs. {publishHint.body}</span>
@@ -52,7 +55,7 @@ export default function ArticleStoryFields({ fieldProps, errors, watched, wordCo
       </FormPanel>
 
       <FormPanel title="Search engines" description="Optional. Leave it empty to use the headline.">
-        <FormField id="article-metaTitle" label="Search title" error={errors.metaTitle}>
+        <FormField id="article-metaTitle" label="Search title" error={errors.metaTitle} action={aiButton("metaTitle", "Search title")}>
           <input type="text" {...fieldProps("metaTitle")} />
           <p id="article-metaTitle-hint" className="mt-1 flex justify-between gap-3 text-xs text-muted">
             <span>Shown as the blue link on Google.</span>

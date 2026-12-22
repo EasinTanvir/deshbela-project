@@ -9,6 +9,7 @@ import { canReporterEdit } from "@/lib/articleStatus";
 import { requireReporter } from "@/lib/currentUser";
 import { formatDay } from "@/lib/formatDate";
 import { getArticleFormOptions, getPayRate, getReporterArticle } from "@/lib/reporterData";
+import { canUseAiTools } from "@/lib/subscription/access";
 
 export default async function ArticleEditor({ params }) {
   const user = await requireReporter();
@@ -18,7 +19,7 @@ export default async function ArticleEditor({ params }) {
 
   const isEditable = canReporterEdit(article.status);
   const options = isEditable ? await getArticleFormOptions(user.id) : null;
-  const payRate = await getPayRate(user.id);
+  const [payRate, aiTools] = await Promise.all([getPayRate(user.id), canUseAiTools(user)]);
   const lastChanged = article.updatedAt || article.publishedAt;
 
   return (
@@ -50,6 +51,7 @@ export default async function ArticleEditor({ params }) {
             action={saveArticleChanges}
             articleId={article.id}
             options={options}
+            aiTools={aiTools}
             draftLabel="Save changes"
             selectedPhoto={
               article.featuredImageId

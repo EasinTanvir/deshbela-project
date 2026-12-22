@@ -91,6 +91,7 @@ export default function StaffArticleForm({ articleId, initialValues, options, se
             wordCount={wordCount}
             publishHint={{ summary: "At least 30 letters to publish.", body: "At least 50 words to publish." }}
             photo={{ page: options.photoPage, selected: selectedPhoto, uploadAction: uploadLibraryMedia }}
+            aiForm={form}
           />
         </div>
 
