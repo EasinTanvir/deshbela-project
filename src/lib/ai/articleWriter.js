@@ -9,17 +9,17 @@ export const AI_FIELDS = {
     label: "Summary",
     maxTokens: 900,
     limit: 300,
-    task: "Write the summary that is shown under the headline: one or two plain sentences, under 280 characters in total. Say what happened and why it matters.",
+    task: "Write the summary that is shown under the headline: one or two plain sentences, under 280 characters in total. Take the facts only from the description. Say what happened and why it matters.",
   },
   body: {
-    label: "Full story",
+    label: "Description",
     maxTokens: 3000,
     limit: 8000,
     task: [
       "Write the full news story in the inverted pyramid style: the most important facts first, then details, then background.",
       "Use 5 to 9 short paragraphs and about 300 to 550 words. Put one empty line between paragraphs.",
       "You may add one or two short subheadings, each on its own line starting with '## '.",
-      "Use only the facts in the headline, summary and notes. Where a name, number, date or place is not given, write a clear placeholder in square brackets, for example [name of the minister], so the reporter can fill it in.",
+      "Use only the facts in the headline and notes. Where a name, number, date or place is not given, write a clear placeholder in square brackets, for example [name of the minister], so the reporter can fill it in.",
       "Never write a direct quote unless the exact words are in the notes. Where a quote would help, write a placeholder such as [quote from the transport minister].",
     ].join(" "),
   },
@@ -45,7 +45,7 @@ const prompt = ChatPromptTemplate.fromMessages([
   ],
   [
     "human",
-    "Headline: {title}\n\nSummary: {summary}\n\nNotes or current text of this field:\n{current}\n\nYour last draft:\n{previous}\n\nReporter's instruction: {instruction}",
+    "Headline: {title}\n\nDescription: {story}\n\nSummary: {summary}\n\nNotes or current text of this field:\n{current}\n\nYour last draft:\n{previous}\n\nReporter's instruction: {instruction}",
   ],
 ]);
 
@@ -59,23 +59,24 @@ function removeMadeUpQuotes(text, sources) {
 function tidy(text) {
   return text
     .trim()
-    .replace(/^(summary|search title|title|full story)\s*:\s*/i, "")
+    .replace(/^(summary|search title|title|description)\s*:\s*/i, "")
     .replace(/^["“](.*)["”]$/s, "$1")
     .trim();
 }
 
-export async function writeField({ field, title, summary, current, previous, instruction }) {
+export async function writeField({ field, title, story, summary, current, previous, instruction }) {
   const setup = AI_FIELDS[field];
   const chain = prompt.pipe(createGroqModel({ maxTokens: setup.maxTokens, temperature: 0.5 })).pipe(new StringOutputParser());
   const text = await chain.invoke({
     task: setup.task,
     today: formatDay(new Date().toISOString()),
     title,
+    story: story ? limitText(story, 4000) : "(none yet)",
     summary: summary || "(none yet)",
     current: current ? limitText(current, 4000) : "(empty)",
     previous: previous ? limitText(previous, 4000) : "(none)",
     instruction: instruction || (previous ? "Write a different version." : "Write the first draft."),
   });
-  const clean = removeMadeUpQuotes(tidy(text), [title, summary || "", current || "", previous || "", instruction || ""]);
+  const clean = removeMadeUpQuotes(tidy(text), [title, story || "", summary || "", current || "", previous || "", instruction || ""]);
   return clean.slice(0, setup.limit);
 }

@@ -235,8 +235,10 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 - "Ask Deshbela" news assistant on the public site.
 - Admin assistant for editors and admins, with quick buttons for site numbers.
 - Reporter desk assistant for subscribers: their stories, editor notes, views, earnings and plan, and headline help.
-- "Write with AI" next to Summary, Full story and Search title in the article forms. It needs a headline. The
-  writer adds instructions, generates again if needed, edits the text and inserts it. Missing facts become
+- "Write with AI" next to Description, Summary and Search title in the article forms. It needs a headline, and
+  the summary also needs the description first (the form checks this order too). The helper opens with the
+  current text of the field, writes nothing until Generate is clicked, takes optional instructions, and lets the
+  writer edit the result before inserting it. Missing facts become
   placeholders in square brackets, and a quote that is not in the writer's own text is replaced with a placeholder.
   Editors and admins always have it; reporters need a subscription.
 

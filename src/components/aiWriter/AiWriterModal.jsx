@@ -4,12 +4,18 @@ import { LoaderCircle, RefreshCw, Sparkles, WandSparkles, X } from "lucide-react
 import { useEffect } from "react";
 
 const EXAMPLES = {
-  summary: "Example:\n• Make it shorter\n• Mention that it starts next week\n• Use a calmer tone",
-  body: "Example:\n• Change the second paragraph to ...\n• Add this quote from the mayor: ...\n• The meeting was on 12 December",
-  metaTitle: "Example:\n• Put Dhaka first\n• Make it shorter",
+  summary: "Example: make it shorter, or mention that it starts next week",
+  body: "Example: change the second paragraph, add this quote from the mayor: ..., the meeting was on 12 December",
+  metaTitle: "Example: put Dhaka first, or make it shorter",
 };
 
-export default function AiWriterModal({ field, label, instruction, onInstruction, text, onText, pending, error, onGenerate, onRegenerate, onInsert, onClose }) {
+const STARTS_FROM = {
+  summary: "Empty. The AI will write it from your description.",
+  body: "Empty. The AI will write it from your headline.",
+  metaTitle: "Empty. The AI will write it from your headline.",
+};
+
+export default function AiWriterModal({ field, label, draft, onDraft, instruction, onInstruction, text, onText, pending, error, onGenerate, onRegenerate, onInsert, onClose }) {
   useEffect(() => {
     function closeOnEscape(event) {
       if (event.key === "Escape") onClose();
@@ -23,7 +29,9 @@ export default function AiWriterModal({ field, label, instruction, onInstruction
     };
   }, [onClose]);
 
-  const boxHeight = field === "body" ? "h-80 lg:h-[26rem]" : "h-56";
+  const isLong = field === "body";
+  const draftHeight = isLong ? "h-48 lg:h-60" : "h-28";
+  const resultHeight = isLong ? "h-80 lg:h-[27rem]" : "h-64";
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
@@ -42,7 +50,7 @@ export default function AiWriterModal({ field, label, instruction, onInstruction
             <h2 id="ai-writer-title" className="text-lg font-semibold text-ink">
               AI writing helper
             </h2>
-            <p className="text-sm text-muted">{label}, written from your headline. Check every fact before you send.</p>
+            <p className="text-sm text-muted">{label}. Nothing is written until you click Generate. Check every fact before you send.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-desk hover:text-ink">
             <X className="h-5 w-5" aria-hidden="true" />
@@ -51,8 +59,18 @@ export default function AiWriterModal({ field, label, instruction, onInstruction
 
         <div className="grid flex-1 gap-6 overflow-y-auto p-5 sm:p-6 md:grid-cols-2">
           <div className="flex flex-col">
-            <label htmlFor="ai-instruction" className="mb-2 text-sm font-semibold text-ink">
-              What should change?
+            <label htmlFor="ai-draft" className="mb-2 text-sm font-semibold text-ink">
+              Your {label.toLowerCase()}
+            </label>
+            <textarea
+              id="ai-draft"
+              value={draft}
+              onChange={(event) => onDraft(event.target.value)}
+              placeholder={STARTS_FROM[field]}
+              className={`${draftHeight} w-full resize-none rounded-xl border border-line bg-paper px-4 py-3 text-sm leading-6 text-ink outline-none placeholder:text-muted/70 focus:border-primary`}
+            />
+            <label htmlFor="ai-instruction" className="mb-2 mt-4 text-sm font-semibold text-ink">
+              What should change? <span className="font-normal text-muted">(optional)</span>
             </label>
             <textarea
               id="ai-instruction"
@@ -60,16 +78,16 @@ export default function AiWriterModal({ field, label, instruction, onInstruction
               onChange={(event) => onInstruction(event.target.value)}
               placeholder={EXAMPLES[field]}
               maxLength={500}
-              className={`${boxHeight} w-full resize-none rounded-xl border border-line bg-paper px-4 py-3 text-sm leading-6 text-ink outline-none placeholder:text-muted/70 focus:border-primary`}
+              className="h-24 w-full resize-none rounded-xl border border-line bg-paper px-4 py-3 text-sm leading-6 text-ink outline-none placeholder:text-muted/70 focus:border-primary"
             />
             <button
               type="button"
               onClick={onGenerate}
-              disabled={pending || !instruction.trim()}
+              disabled={pending}
               className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-paper hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <WandSparkles className="h-4 w-4" aria-hidden="true" />
-              Generate with AI
+              {text.trim() ? "Update with AI" : "Generate with AI"}
             </button>
           </div>
 
@@ -77,7 +95,7 @@ export default function AiWriterModal({ field, label, instruction, onInstruction
             <label htmlFor="ai-result" className="mb-2 text-sm font-semibold text-ink">
               Generated text
             </label>
-            <div className={`relative ${boxHeight}`}>
+            <div className={`relative ${resultHeight}`}>
               <textarea
                 id="ai-result"
                 value={text}
@@ -105,7 +123,7 @@ export default function AiWriterModal({ field, label, instruction, onInstruction
             <button
               type="button"
               onClick={onRegenerate}
-              disabled={pending}
+              disabled={pending || !text.trim()}
               className="inline-flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink hover:bg-desk disabled:opacity-50"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />

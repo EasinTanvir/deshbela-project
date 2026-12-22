@@ -30,6 +30,10 @@ export async function writeWithAi(input) {
 
   const title = cleanText(input.title, 150);
   if (title.length < 10) return { status: "error", message: "Please write the headline first. The AI starts from it." };
+  const story = field === "body" ? "" : cleanText(input.story, 8000);
+  if (field === "summary" && story.split(/\s+/).filter(Boolean).length < 20) {
+    return { status: "error", message: "Please write the description first. The summary is made from it." };
+  }
   if (!process.env.GROQ_API_KEY) return { status: "error", message: "The AI helper is not set up yet." };
   if (isOverLimit(user.id)) return { status: "error", message: "Please wait a minute before asking again." };
 
@@ -37,7 +41,8 @@ export async function writeWithAi(input) {
     const text = await writeField({
       field,
       title,
-      summary: cleanText(input.summary, 300),
+      story,
+      summary: field === "metaTitle" ? cleanText(input.summary, 300) : "",
       current: cleanText(input.current, 8000),
       previous: cleanText(input.previous, 8000),
       instruction: cleanText(input.instruction, 500),

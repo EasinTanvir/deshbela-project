@@ -6,14 +6,18 @@ import toast from "react-hot-toast";
 import { writeWithAi } from "@/actions/common/aiWriterActions";
 import AiWriterModal from "@/components/aiWriter/AiWriterModal";
 
-const EMPTY = { instruction: "", text: "", error: "" };
+const EMPTY = { draft: "", instruction: "", text: "", error: "" };
+
+function countWords(text) {
+  return (text || "").split(/\s+/).filter(Boolean).length;
+}
 
 export default function AiWriter({ field, label, form }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState(EMPTY);
   const [pending, setPending] = useState(false);
 
-  async function generate({ instruction, previous }) {
+  async function generate({ fresh }) {
     const values = form.getValues();
     setPending(true);
     setState((current) => ({ ...current, error: "" }));
@@ -21,10 +25,11 @@ export default function AiWriter({ field, label, form }) {
       const result = await writeWithAi({
         field,
         title: values.title || "",
-        summary: field === "summary" ? "" : values.summary || "",
-        current: values[field] || "",
-        previous,
-        instruction,
+        story: values.body || "",
+        summary: values.summary || "",
+        current: state.draft,
+        previous: fresh ? "" : state.text,
+        instruction: state.instruction,
       });
       if (result.status === "error") setState((current) => ({ ...current, error: result.message }));
       else setState((current) => ({ ...current, text: result.text }));
@@ -42,9 +47,13 @@ export default function AiWriter({ field, label, form }) {
       form.setFocus("title");
       return;
     }
-    setState(EMPTY);
+    if (field === "summary" && countWords(form.getValues("body")) < 20) {
+      toast.error("Please write the description first. The summary is made from it.");
+      form.setFocus("body");
+      return;
+    }
+    setState({ ...EMPTY, draft: form.getValues(field) || "" });
     setOpen(true);
-    generate({ instruction: "", previous: "" });
   }
 
   const close = useCallback(() => setOpen(false), []);
@@ -70,14 +79,16 @@ export default function AiWriter({ field, label, form }) {
         <AiWriterModal
           field={field}
           label={label}
+          draft={state.draft}
+          onDraft={(draft) => setState((current) => ({ ...current, draft }))}
           instruction={state.instruction}
           onInstruction={(instruction) => setState((current) => ({ ...current, instruction }))}
           text={state.text}
           onText={(text) => setState((current) => ({ ...current, text }))}
           pending={pending}
           error={state.error}
-          onGenerate={() => generate({ instruction: state.instruction, previous: state.text })}
-          onRegenerate={() => generate({ instruction: state.instruction, previous: "" })}
+          onGenerate={() => generate({ fresh: false })}
+          onRegenerate={() => generate({ fresh: true })}
           onInsert={insert}
           onClose={close}
         />
