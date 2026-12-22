@@ -16,6 +16,15 @@ export function text({ label, min = 0, max = 0, required = true } = {}) {
   return rules;
 }
 
+export function after(field, message, rule) {
+  return {
+    validate: (value, values) => {
+      if ((value || "").trim() && !(values[field] || "").trim()) return message;
+      return rule.validate(value, values);
+    },
+  };
+}
+
 export function email({ required = true } = {}) {
   return {
     validate: (value) => {

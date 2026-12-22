@@ -16,7 +16,8 @@ import * as check from "@/lib/forms/rules";
 
 const rules = {
   title: check.text({ label: "a title", min: 10, max: 150 }),
-  summary: check.text({ label: "a summary", max: 300, required: false }),
+  body: { deps: ["summary"] },
+  summary: check.after("body", "Please write the description first, then the summary.", check.text({ label: "a summary", max: 300, required: false })),
   metaTitle: check.text({ label: "a search title", max: 70, required: false }),
 };
 
@@ -87,7 +88,7 @@ export default function ArticleForm({ action, articleId, initialValues, options,
               <span>
                 <span className="block text-sm font-semibold text-ink">Write faster with AI</span>
                 <span className="mt-0.5 block text-xs leading-5 text-muted">
-                  Subscribers can write the summary, full story and search title from the headline.
+                  Subscribers can write the description, summary and search title from the headline.
                 </span>
               </span>
             </Link>

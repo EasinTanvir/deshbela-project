@@ -22,7 +22,8 @@ const publishOptions = [
 
 const rules = {
   title: check.text({ label: "a title", min: 10, max: 150 }),
-  summary: check.text({ label: "a summary", max: 300, required: false }),
+  body: { deps: ["summary"] },
+  summary: check.after("body", "Please write the description first, then the summary.", check.text({ label: "a summary", max: 300, required: false })),
   metaTitle: check.text({ label: "a search title", max: 70, required: false }),
 };
 

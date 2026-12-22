@@ -33,6 +33,7 @@ export async function checkArticle(userId, values, articleId) {
   }
 
   if (values.summary.length > 300) errors.summary = "Please keep the summary under 300 letters.";
+  else if (values.summary && !values.body.trim()) errors.summary = "Please write the description first, then the summary.";
   if (values.metaTitle.length > 70) errors.metaTitle = "Please keep the search title under 70 letters.";
 
   const tagIds = await filterValidTagIds(values.tagIds);

@@ -7,7 +7,7 @@ export const RENEW_WINDOW_DAYS = 7;
 export const RANKING_DAYS = 7;
 
 export const SUBSCRIPTION_FEATURES = [
-  { title: "AI writing tools", text: "Write the summary, full story and search title from your headline.", icon: "Sparkles" },
+  { title: "AI writing tools", text: "Write the description, summary and search title from your headline.", icon: "Sparkles" },
   { title: "Personal assistant", text: "A chat assistant that knows your stories, reviews and earnings.", icon: "Bot" },
   { title: "Draft helper", text: "Ask the AI to shorten, fix or change any line before you send.", icon: "PenLine" },
   { title: "Top of the news feed", text: "Your new stories are shown first in the news feed and section pages.", icon: "TrendingUp" },

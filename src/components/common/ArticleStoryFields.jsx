@@ -19,7 +19,7 @@ export default function ArticleStoryFields({ fieldProps, errors, watched, wordCo
 
   return (
     <>
-      <FormPanel title="Story" description="Headline, summary and the full text of the story.">
+      <FormPanel title="Story" description="Headline, description and a short summary of the story.">
         <FormField id="article-title" label="Headline" error={errors.title}>
           <input type="text" placeholder="Write a clear, short headline" {...fieldProps("title")} />
           <p id="article-title-hint" className="mt-1 flex justify-between gap-3 text-xs text-muted">
@@ -28,19 +28,19 @@ export default function ArticleStoryFields({ fieldProps, errors, watched, wordCo
           </p>
         </FormField>
 
-        <FormField id="article-summary" label="Summary" error={errors.summary} action={aiButton("summary", "Summary")}>
-          <textarea rows={3} placeholder="One or two sentences about the story" {...fieldProps("summary")} />
-          <p id="article-summary-hint" className="mt-1 flex justify-between gap-3 text-xs text-muted">
-            <span>Shown under the headline and in search results. {publishHint.summary}</span>
-            <CharacterCount value={watched.summary} max={300} />
-          </p>
-        </FormField>
-
-        <FormField id="article-body" label="Full story" error={errors.body} action={aiButton("body", "Full story")}>
-          <textarea rows={18} {...fieldProps("body")} />
+        <FormField id="article-body" label="Description" error={errors.body} action={aiButton("body", "Description")}>
+          <textarea rows={18} placeholder="Write the whole story here" {...fieldProps("body")} />
           <p id="article-body-hint" className="mt-1 flex justify-between gap-3 text-xs text-muted">
             <span>Leave an empty line between paragraphs. {publishHint.body}</span>
             <span className="shrink-0 tabular-nums">{wordCount} words</span>
+          </p>
+        </FormField>
+
+        <FormField id="article-summary" label="Summary" error={errors.summary} action={aiButton("summary", "Summary")}>
+          <textarea rows={3} placeholder="One or two sentences about the story" {...fieldProps("summary")} />
+          <p id="article-summary-hint" className="mt-1 flex justify-between gap-3 text-xs text-muted">
+            <span>Write it after the description. Shown under the headline and in search results. {publishHint.summary}</span>
+            <CharacterCount value={watched.summary} max={300} />
           </p>
         </FormField>
       </FormPanel>
