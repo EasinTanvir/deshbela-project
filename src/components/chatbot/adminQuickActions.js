@@ -6,6 +6,7 @@ export const ADMIN_QUICK_ACTIONS = [
   { id: "applications", label: "Reporter requests", action: "applications" },
   { id: "earnings", label: "Reporter earnings", action: "earnings" },
   { id: "inbox", label: "Messages", action: "inbox" },
+  { id: "subscriptions", label: "Subscribers", action: "subscriptions" },
 ];
 
 export const ADMIN_GREETING = {

@@ -233,7 +233,7 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 ### AI features (Groq)
 - Story summary for logged-in readers on every story (5 a minute, cached).
 - "Ask Deshbela" news assistant on the public site.
-- Admin assistant for editors and admins, with quick buttons for site numbers.
+- Admin assistant for editors and admins, with quick buttons for site numbers, including reporter subscribers.
 - Reporter desk assistant for subscribers: their stories, editor notes, views, earnings and plan, and headline help.
 - "Write with AI" next to Description, Summary and Search title in the article forms. It needs a headline, and
   the summary also needs the description first (the form checks this order too). The helper opens with the

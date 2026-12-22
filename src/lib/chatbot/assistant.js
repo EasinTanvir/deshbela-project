@@ -14,7 +14,9 @@ async function runCalls(calls, tools, links) {
   for (const call of calls) {
     const tool = tools.find((item) => item.name === call.name);
     const result = tool ? await tool.run(call.args || {}) : { text: "I cannot do that.", links: [] };
-    links.push(...result.links);
+    result.links.forEach((link) => {
+      if (!links.some((item) => item.href === link.href)) links.push(link);
+    });
     results.push(new ToolMessage({ tool_call_id: call.id, content: result.text }));
   }
   return results;

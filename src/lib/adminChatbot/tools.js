@@ -7,7 +7,12 @@ import { getApplications } from "@/lib/applicationData";
 import { getReporterEarnings } from "@/lib/earningsData";
 import { formatTaka } from "@/lib/earnings";
 import { getAdvertiserInquiries, getContactMessages } from "@/lib/messageData";
+import { formatDay } from "@/lib/formatDate";
 import { getReviewQueue } from "@/lib/reviewData";
+import { discountLabel, planName } from "@/lib/subscription/plans";
+import { getRunningDiscounts } from "@/lib/subscription/discountData";
+import { getSubscribers, getSubscriptionStats } from "@/lib/subscription/subscriptionData";
+import { getSubscriptionSettings } from "@/lib/subscription/subscriptionSettings";
 
 const LIST_LIMIT = 5;
 
@@ -127,16 +132,55 @@ async function findArticles({ query }) {
   };
 }
 
+async function subscriptionStats() {
+  const [stats, settings, discounts] = await Promise.all([getSubscriptionStats(), getSubscriptionSettings(), getRunningDiscounts()]);
+  const lines = [
+    ["New subscriptions", settings.enabled ? "open" : "paused"],
+    ["Active subscribers", stats.active],
+    ["Monthly plan", stats.monthly],
+    ["Yearly plan", stats.yearly],
+    ["Ending in the next 7 days", stats.ending],
+    ["Ended", stats.ended],
+    ["Paid invoices", stats.paidCount],
+    ["Income this month", formatTaka(stats.revenueThisMonth)],
+    ["Income in total", formatTaka(stats.revenueTotal)],
+    ["Running discounts", discounts.length ? discounts.map((item) => `${item.title} (${discountLabel(item)})`).join(", ") : "none"],
+  ];
+  return {
+    text: `Reporter subscriptions\n${bullets(lines)}`,
+    links: [
+      { label: "Subscribers", href: "/admin/subscriptions", note: "Plans and settings" },
+      { label: "Subscription payments", href: "/admin/subscription-payments", note: "Invoices" },
+    ],
+  };
+}
+
+async function subscriberList({ query = "", status = "active" } = {}) {
+  const term = String(query || "").trim().slice(0, 60);
+  const allowed = ["active", "ending", "ended", "all"];
+  const list = await getSubscribers({ query: term, status: allowed.includes(status) ? status : "active" });
+  if (list.length === 0) return { text: term ? `No subscriber matched "${term}".` : "No subscriber found.", links: [] };
+  return {
+    text: `**${list.length}** subscribers${term ? ` matching "${term}"` : ""}`,
+    links: list.slice(0, LIST_LIMIT).map((item) => ({
+      label: item.name,
+      href: `/admin/subscriptions/${item.userId}`,
+      note: `${planName(item.plan)}, ends ${formatDay(item.endsAt)}`,
+    })),
+  };
+}
+
 async function siteOverview() {
-  const [postsResult, queueResult, peopleResult, applicationResult, inboxResult] = await Promise.all([
+  const [postsResult, queueResult, peopleResult, applicationResult, inboxResult, subscriptionResult] = await Promise.all([
     articleStats(),
     reviewQueue(),
     peopleStats(),
     reporterApplications(),
     inboxStats(),
+    subscriptionStats(),
   ]);
   return {
-    text: [postsResult.text, queueResult.text, peopleResult.text, applicationResult.text, inboxResult.text].join("\n\n"),
+    text: [postsResult.text, queueResult.text, peopleResult.text, applicationResult.text, inboxResult.text, subscriptionResult.text].join("\n\n"),
     links: [...queueResult.links, ...applicationResult.links],
   };
 }
@@ -153,6 +197,19 @@ export const adminTools = [
   { name: "getCommentStats", description: "How many comments exist, by status.", parameters: noInput, run: commentStats },
   { name: "getInboxStats", description: "How many contact messages and advertiser inquiries came in.", parameters: noInput, run: inboxStats },
   { name: "getTopArticles", description: "The most read published posts by views.", parameters: noInput, run: topArticles },
+  { name: "getSubscriptionStats", description: "Reporter subscription numbers: open or paused, active subscribers by plan, ending soon, ended, paid invoices, income and running discounts.", parameters: noInput, run: subscriptionStats },
+  {
+    name: "findSubscribers",
+    description: "List subscribed reporters with their plan and end date. Can search by name or email and filter by status.",
+    parameters: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Part of a name or email. Leave empty for everyone." },
+        status: { type: "string", enum: ["active", "ending", "ended", "all"], description: "active (default), ending in 7 days, ended, or all" },
+      },
+    },
+    run: subscriberList,
+  },
   {
     name: "findArticles",
     description: "Find posts of any status whose title or summary matches a word.",
@@ -169,4 +226,5 @@ export const adminQuickTools = {
   applications: "getReporterApplications",
   earnings: "getEarningsSummary",
   inbox: "getInboxStats",
+  subscriptions: "getSubscriptionStats",
 };
