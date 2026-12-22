@@ -28,7 +28,7 @@ export default function ChatInput({ disabled, placeholder, onSend }) {
       <button
         type="submit"
         disabled={disabled || value.trim() === ""}
-        className="bg-brand px-4 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-50 in-data-[dashboard]:bg-primary in-data-[dashboard]:hover:bg-primary-dark"
+        className="bg-ink px-5 text-sm font-semibold uppercase tracking-wider text-paper hover:bg-brand disabled:opacity-50 in-data-[dashboard]:bg-primary in-data-[dashboard]:hover:bg-primary-dark"
       >
         Send
       </button>

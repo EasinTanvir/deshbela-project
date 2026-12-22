@@ -47,16 +47,22 @@ export default function ChatAssistant({ title, subtitle, placeholder, greeting, 
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={open ? `Close ${title}` : `Open ${title}`}
-        className="fixed bottom-5 right-5 z-50 flex print:hidden h-14 w-14 items-center justify-center rounded-full bg-brand text-paper shadow-lg hover:bg-brand-dark sm:right-6 in-data-[dashboard]:bg-primary in-data-[dashboard]:hover:bg-primary-dark"
+        className="fixed bottom-5 right-4 z-50 flex h-11 items-center gap-2 border border-ink bg-ink px-4 text-sm font-semibold text-paper hover:bg-paper hover:text-ink sm:right-6 print:hidden in-data-[dashboard]:h-14 in-data-[dashboard]:w-14 in-data-[dashboard]:justify-center in-data-[dashboard]:rounded-full in-data-[dashboard]:border-0 in-data-[dashboard]:bg-primary in-data-[dashboard]:px-0 in-data-[dashboard]:shadow-lg in-data-[dashboard]:hover:bg-primary-dark in-data-[dashboard]:hover:text-paper"
       >
         {open ? (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-          </svg>
+          <>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5 in-data-[dashboard]:h-6 in-data-[dashboard]:w-6" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+            </svg>
+            <span className="in-data-[dashboard]:hidden">Close</span>
+          </>
         ) : (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6" aria-hidden="true">
-            <path d="M4 5h16v11H9l-5 4z" strokeLinejoin="round" />
-          </svg>
+          <>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5 in-data-[dashboard]:h-6 in-data-[dashboard]:w-6" aria-hidden="true">
+              <path d="M4 5h16v11H9l-5 4z" strokeLinejoin="round" />
+            </svg>
+            <span className="in-data-[dashboard]:hidden">{title}</span>
+          </>
         )}
       </button>
     </>
