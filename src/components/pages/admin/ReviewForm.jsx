@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { reviewArticle } from "@/actions/admin/reviewActions";
 import FormField from "@/components/common/FormField";
 import { useActionForm } from "@/lib/forms/useActionForm";
@@ -22,12 +23,15 @@ const rules = {
 };
 
 export default function ReviewForm({ articleId }) {
-  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
+  const { values, errors, pending, fieldProps, onSubmit, form } = useActionForm({
     action: reviewArticle,
     prefix: "review",
     rules,
     initialValues: { decision: "", comment: "", publishMode: "now", scheduledAt: "" },
   });
+
+  const [publishMode, setPublishMode] = useState(values.publishMode);
+  const approving = form.watch("decision") === "APPROVED";
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -75,36 +79,42 @@ export default function ReviewForm({ articleId }) {
         </p>
       </FormField>
 
-      <fieldset className="border-t border-line pt-5">
-        <legend className="mb-2 text-sm font-semibold text-ink">If approved</legend>
-        <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
-          <label className="flex items-center gap-2 text-sm text-ink">
-            <input
-              type="radio"
-              name="publishMode"
-              value="now"
-              defaultChecked={values.publishMode === "now"}
-              className="h-4 w-4 accent-primary"
-            />
-            Publish now
-          </label>
-          <label className="flex items-center gap-2 text-sm text-ink">
-            <input
-              type="radio"
-              name="publishMode"
-              value="schedule"
-              defaultChecked={values.publishMode === "schedule"}
-              className="h-4 w-4 accent-primary"
-            />
-            Schedule for later
-          </label>
-        </div>
-        <div className="mt-4 max-w-xs">
-          <FormField id="review-scheduledAt" label="Publish on (Dhaka time)" error={errors.scheduledAt}>
-            <input type="datetime-local" {...fieldProps("scheduledAt")} />
-          </FormField>
-        </div>
-      </fieldset>
+      {approving && (
+        <fieldset className="border-t border-line pt-5">
+          <legend className="mb-2 text-sm font-semibold text-ink">Publishing</legend>
+          <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <input
+                type="radio"
+                name="publishMode"
+                value="now"
+                checked={publishMode === "now"}
+                onChange={() => setPublishMode("now")}
+                className="h-4 w-4 accent-primary"
+              />
+              Publish now
+            </label>
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <input
+                type="radio"
+                name="publishMode"
+                value="schedule"
+                checked={publishMode === "schedule"}
+                onChange={() => setPublishMode("schedule")}
+                className="h-4 w-4 accent-primary"
+              />
+              Schedule for later
+            </label>
+          </div>
+          {publishMode === "schedule" && (
+            <div className="mt-4 max-w-xs">
+              <FormField id="review-scheduledAt" label="Publish on (Dhaka time)" error={errors.scheduledAt}>
+                <input type="datetime-local" {...fieldProps("scheduledAt")} />
+              </FormField>
+            </div>
+          )}
+        </fieldset>
+      )}
 
       <button
         type="submit"
