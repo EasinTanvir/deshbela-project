@@ -13,7 +13,7 @@ async function currentEditor() {
 function refresh() {
   revalidatePath("/admin/subscription-discounts");
   revalidatePath("/reporter/subscription");
-  revalidatePath("/subscription");
+  revalidatePath("/reporter-subscription");
 }
 
 export async function saveDiscountForm(formData) {

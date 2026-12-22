@@ -13,7 +13,7 @@ async function currentEditor() {
 function refresh() {
   revalidatePath("/admin/subscriptions");
   revalidatePath("/reporter/subscription");
-  revalidatePath("/subscription");
+  revalidatePath("/reporter-subscription");
 }
 
 export async function toggleSubscriptions() {
