@@ -10,6 +10,8 @@ export async function generateMetadata({ params }) {
     title: gallery.title,
     description: `${gallery.title}: ${gallery.photos.length} photos from DESHBELA photographers.`,
     alternates: { canonical: `/gallery/${gallery.slug}` },
+    openGraph: { title: gallery.title, type: "article", url: `/gallery/${gallery.slug}` },
+    twitter: { card: "summary_large_image", title: gallery.title },
   };
 }
 

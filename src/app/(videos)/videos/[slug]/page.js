@@ -10,7 +10,8 @@ export async function generateMetadata({ params }) {
     title: video.title,
     description: `Watch: ${video.title}. ${video.category.name} video news from DESHBELA.`,
     alternates: { canonical: `/videos/${video.slug}` },
-    openGraph: { title: video.title, type: "video.other" },
+    openGraph: { title: video.title, type: "video.other", url: `/videos/${video.slug}` },
+    twitter: { card: "summary_large_image", title: video.title },
   };
 }
 
