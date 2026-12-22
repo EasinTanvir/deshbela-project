@@ -39,7 +39,7 @@ export default async function VideoDetails({ slug }) {
               ))}
             </ul>
           </section>
-          <AdSlot size="rectangle" />
+          <AdSlot size="rectangle" page="video" />
         </aside>
       </div>
 

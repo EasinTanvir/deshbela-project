@@ -42,7 +42,7 @@ export default async function Videos() {
       )}
 
       <div className="my-10">
-        <AdSlot />
+        <AdSlot page="videos" />
       </div>
 
       <VideoGrid title="More Videos" videos={moreVideos} />

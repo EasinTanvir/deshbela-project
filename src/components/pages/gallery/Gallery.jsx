@@ -24,7 +24,7 @@ export default async function Gallery() {
           </div>
           <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
             {second && <GalleryCard gallery={second} />}
-            <AdSlot size="rectangle" />
+            <AdSlot size="rectangle" page="gallery" />
           </aside>
         </div>
       ) : (

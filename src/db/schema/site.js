@@ -54,3 +54,13 @@ export const contactMessages = pgTable("contact_messages", {
   message: text("message").notNull(),
   createdAt: isoTime("created_at").notNull(),
 });
+
+export const adScripts = pgTable("ad_scripts", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  code: text("code").notNull(),
+  size: text("size").notNull(),
+  pages: jsonb("pages").notNull().default([]),
+  status: text("status").notNull().default("ACTIVE"),
+  updatedAt: isoTime("updated_at").notNull(),
+});

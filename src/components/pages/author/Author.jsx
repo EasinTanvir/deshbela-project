@@ -39,7 +39,7 @@ export default async function Author({ slug }) {
         <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
           <OtherAuthors authors={otherAuthors} />
           <div className="flex justify-center">
-            <AdSlot size="rectangle" />
+            <AdSlot size="rectangle" page="author" />
           </div>
         </aside>
       </div>

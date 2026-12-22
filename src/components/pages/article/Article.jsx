@@ -94,7 +94,7 @@ export default async function Article({ slug }) {
       </Container>
 
       <Container className="mt-10 print:hidden">
-        <AdSlot />
+        <AdSlot page="article" />
       </Container>
 
       <Container className="mt-10 lg:grid lg:grid-cols-12 print:hidden">

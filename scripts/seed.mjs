@@ -5,6 +5,7 @@ import * as schema from "../src/db/schema/index.js";
 import { hashPassword } from "../src/lib/passwords.js";
 
 import adPlacements from "./seed-data/adPlacements.js";
+import adScripts from "./seed-data/adScripts.js";
 import categories from "./seed-data/categories.js";
 import membershipPlans from "./seed-data/membershipPlans.js";
 import pages from "./seed-data/pages.js";
@@ -30,6 +31,7 @@ const admin = {
 const clearOrder = [
   schema.contactMessages,
   schema.advertiserInquiries,
+  schema.adScripts,
   schema.advertisements,
   schema.adPlacements,
   schema.pages,
@@ -70,6 +72,7 @@ const steps = [
   [schema.membershipPlans, membershipPlans],
   [schema.pages, pages],
   [schema.adPlacements, adPlacements],
+  [schema.adScripts, adScripts],
   [schema.siteSettings, [{ key: "config", value: siteConfig }]],
 ];
 

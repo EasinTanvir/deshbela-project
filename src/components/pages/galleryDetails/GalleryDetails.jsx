@@ -39,7 +39,7 @@ export default async function GalleryDetails({ slug }) {
           <PhotoViewer photos={gallery.photos} />
         </div>
         <aside className="lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
-          <AdSlot size="rectangle" />
+          <AdSlot size="rectangle" page="gallery" />
         </aside>
       </div>
 

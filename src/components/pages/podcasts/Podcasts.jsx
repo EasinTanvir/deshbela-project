@@ -33,7 +33,7 @@ export default async function Podcasts() {
               questions from listeners.
             </p>
           </section>
-          <AdSlot size="rectangle" />
+          <AdSlot size="rectangle" page="podcasts" />
         </aside>
       </div>
     </Container>

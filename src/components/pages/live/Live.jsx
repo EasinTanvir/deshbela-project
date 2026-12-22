@@ -21,7 +21,7 @@ export default async function Live() {
           <LivePlayer stream={current} />
         </div>
         <aside className="lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
-          <AdSlot size="rectangle" />
+          <AdSlot size="rectangle" page="live" />
         </aside>
       </div>
 

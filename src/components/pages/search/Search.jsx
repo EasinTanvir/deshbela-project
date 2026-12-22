@@ -38,7 +38,7 @@ export default async function Search({ searchParams }) {
         <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
           <TagList title="Popular Topics" tags={popularTags} />
           <div className="flex justify-center">
-            <AdSlot size="rectangle" />
+            <AdSlot size="rectangle" page="search" />
           </div>
         </aside>
       </div>
