@@ -2,6 +2,7 @@
 
 import { recordPayout } from "@/actions/admin/earningActions";
 import FormField from "@/components/common/FormField";
+import SubmitButton from "@/components/dashboard/SubmitButton";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
 
@@ -26,7 +27,7 @@ export default function PayoutForm({ reporterId, due }) {
       <input type="hidden" name="reporterId" value={reporterId} />
 
       {errors.form && (
-        <p role="alert" className="border border-brand px-3 py-2 text-sm text-brand">
+        <p role="alert" className="rounded-lg border border-brand bg-brand-soft px-3 py-2 text-sm text-brand">
           {errors.form}
         </p>
       )}
@@ -40,13 +41,7 @@ export default function PayoutForm({ reporterId, due }) {
         <p className="mt-1 text-xs text-muted">For example the bKash number or the bank transfer reference.</p>
       </FormField>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
-      >
-        {pending ? "Saving..." : "Record payment"}
-      </button>
+      <SubmitButton pending={pending}>Record payment</SubmitButton>
     </form>
   );
 }

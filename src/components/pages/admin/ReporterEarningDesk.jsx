@@ -5,7 +5,6 @@ import ReporterPhoto from "@/components/common/ReporterPhoto";
 import SectionTitle from "@/components/common/SectionTitle";
 import EarningArticles from "@/components/pages/admin/EarningArticles";
 import ContactReporter from "@/components/pages/admin/ContactReporter";
-import PayoutForm from "@/components/pages/admin/PayoutForm";
 import PayoutHistory from "@/components/pages/admin/PayoutHistory";
 import { isAdmin, requireEditor } from "@/lib/currentUser";
 import { formatTaka } from "@/lib/earnings";
@@ -26,7 +25,7 @@ export default async function ReporterEarningDesk({ params }) {
     { label: "Views", value: reporter.views.toLocaleString("en-US"), note: `${reporter.stories} published stories` },
     { label: "Earned", value: formatTaka(reporter.earned), note: "From all views" },
     { label: "Paid", value: formatTaka(reporter.paid), note: `${payouts.length} payments` },
-    { label: "Due now", value: formatTaka(reporter.due), note: "Earned minus paid", tone: "text-brand" },
+    { label: "Due now", value: formatTaka(reporter.due), note: "Earned minus paid" },
   ];
 
   return (
@@ -42,7 +41,7 @@ export default async function ReporterEarningDesk({ params }) {
             <p className="mt-1 text-sm">
               {reporter.isApproved ? (
                 <>
-                  <span className="bg-brand px-2 py-1 text-xs font-semibold uppercase tracking-wide text-paper">
+                  <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-ink">
                     Monetized Reporter
                   </span>{" "}
                   <span className="font-semibold text-ink">
@@ -58,6 +57,14 @@ export default async function ReporterEarningDesk({ params }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
+          {reporter.isApproved && reporter.due > 0 && (
+            <Link
+              href={`/admin/payments/${reporter.userId}`}
+              className="rounded-lg bg-primary px-4 py-2 text-paper hover:bg-primary-dark"
+            >
+              Make a payment
+            </Link>
+          )}
           {isAdmin(user) && (
             <Link href={`/admin/reporters?edit=${reporter.profileId}`} className="text-ink hover:underline">
               Change pay rate
@@ -76,11 +83,6 @@ export default async function ReporterEarningDesk({ params }) {
           <StatCard key={box.label} {...box} />
         ))}
       </div>
-
-      <section className="max-w-2xl">
-        <SectionTitle title="Record a payment" />
-        <PayoutForm key={`${reporter.userId}-${reporter.due}`} reporterId={reporter.userId} due={reporter.due} />
-      </section>
 
       <section>
         <SectionTitle title="Payments made" />

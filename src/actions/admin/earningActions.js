@@ -41,9 +41,16 @@ export async function recordPayout(formData) {
   });
 
   revalidatePath("/admin/earnings");
+  revalidatePath("/admin/payments");
   revalidatePath(`/admin/earnings/${reporter.userId}`);
   revalidatePath("/reporter", "layout");
-  return { status: "success", message: "Payment recorded.", errors: {}, values: { reporterId: reporter.userId } };
+  return {
+    status: "success",
+    message: "Payment recorded.",
+    errors: {},
+    values: { reporterId: reporter.userId },
+    redirectTo: "/admin/payments",
+  };
 }
 
 export async function removePayout(formData) {
@@ -54,6 +61,7 @@ export async function removePayout(formData) {
 
   await deletePayout(payout.id);
   revalidatePath("/admin/earnings");
+  revalidatePath("/admin/payments");
   revalidatePath(`/admin/earnings/${payout.reporterId}`);
   revalidatePath("/reporter", "layout");
   return { status: "success", message: "Payment removed." };

@@ -12,6 +12,7 @@ export const ADMIN_LINKS = [
   { label: "Reporter applications", href: "/admin/applications", group: "People", icon: "UserPlus" },
   { label: "Reporters", href: "/admin/reporters", group: "People", icon: "UserRound", adminOnly: true },
   { label: "Monetized reporters", href: "/admin/earnings", group: "People", icon: "Wallet", title: "Monetized reporters", childTitle: "Reporter earnings" },
+  { label: "Pay reporters", href: "/admin/payments", group: "People", icon: "HandCoins", childTitle: "Make a payment" },
   { label: "Podcasts", href: "/admin/podcasts", group: "Broadcast", icon: "Mic" },
   { label: "Live streams", href: "/admin/live", group: "Broadcast", icon: "Radio" },
   { label: "Banner ads", href: "/admin/ads", group: "Broadcast", icon: "Megaphone", adminOnly: true },
