@@ -1,0 +1,1 @@
+ALTER TABLE "reporter_subscriptions" DROP COLUMN "auto_renew";

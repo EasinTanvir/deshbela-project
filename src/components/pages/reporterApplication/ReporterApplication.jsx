@@ -99,6 +99,18 @@ export default function ReporterApplication() {
               <li key={duty}>{duty}</li>
             ))}
           </ul>
+
+          <div className="mt-8 border-t-2 border-ink pt-4">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Optional</p>
+            <h2 className="mt-1 font-serif text-xl font-bold text-ink">Reporter subscription</h2>
+            <p className="mt-2 text-muted">
+              Once you are a reporter, you can add AI writing tools, a personal assistant and a top place in the news feed with a monthly
+              or yearly plan.
+            </p>
+            <Link href="/reporter-subscription" className="mt-3 inline-block font-semibold text-ink underline hover:text-brand">
+              See the plans
+            </Link>
+          </div>
         </aside>
         <div className="lg:col-span-8">
           <Panel />

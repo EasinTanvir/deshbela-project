@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ReporterPhoto from "@/components/common/ReporterPhoto";
+import SubscriberBadge from "@/components/subscription/SubscriberBadge";
 import { nameToSlug } from "@/lib/articleHelpers";
 
 export default function ReporterProfileList({ profiles }) {
@@ -9,7 +10,13 @@ export default function ReporterProfileList({ profiles }) {
         <li key={profile.id} className="flex gap-4 py-4">
           <ReporterPhoto name={profile.name} photoUrl={profile.photoUrl} sizeClass="h-14 w-14 text-lg" />
           <div className="min-w-0 flex-1">
-            <p className="font-serif text-lg font-semibold leading-snug text-ink">{profile.name}</p>
+            <p className="flex flex-wrap items-center gap-2 font-serif text-lg font-semibold leading-snug text-ink">
+              {profile.name}
+              {profile.isSubscriber && <SubscriberBadge />}
+            </p>
+            {profile.isSubscriber && profile.payAmount <= 0 && (
+              <p className="mt-1 text-xs font-semibold text-warn">Subscriber waiting for monetization. Review this profile first.</p>
+            )}
             <p className="text-sm text-muted">
               {profile.designation} · {profile.publishedCount} published
               {profile.payAmount > 0 && ` · ${profile.payAmount} taka per ${profile.payViews.toLocaleString("en-US")} views`}

@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { articles, videos } from "@/db/schema";
 import { getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
 import { getMainCategories } from "@/lib/siteData";
+import { subscriberFirst } from "@/lib/subscription/ranking";
 
 const HOURS_48 = 48 * 60 * 60 * 1000;
 
@@ -77,5 +78,5 @@ export async function getVideos(limit = 4) {
 }
 
 export async function getMoreNews(skip = 8, limit = 60) {
-  return queryPublished({ limit, offset: skip });
+  return queryPublished({ orderBy: subscriberFirst, limit, offset: skip });
 }

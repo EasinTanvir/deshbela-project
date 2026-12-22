@@ -1,5 +1,7 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { uploadMedia } from "@/actions/reporter/mediaActions";
 import ArticleStoryFields from "@/components/common/ArticleStoryFields";
@@ -24,7 +26,7 @@ function countWords(text) {
   return (text || "").split(/\s+/).filter(Boolean).length;
 }
 
-export default function ArticleForm({ action, articleId, initialValues, options, selectedPhoto, draftLabel = "Save draft" }) {
+export default function ArticleForm({ action, articleId, initialValues, options, selectedPhoto, aiTools = false, draftLabel = "Save draft" }) {
   const { errors, pending, fieldProps, onSubmit, form } = useActionForm({
     action,
     prefix: "article",
@@ -58,6 +60,7 @@ export default function ArticleForm({ action, articleId, initialValues, options,
             wordCount={wordCount}
             publishHint={{ summary: "", body: "At least 50 words to send for review." }}
             photo={{ page: options.photoPage, selected: selectedPhoto, uploadAction: uploadMedia }}
+            aiForm={aiTools ? form : null}
           />
         </div>
 
@@ -74,6 +77,21 @@ export default function ArticleForm({ action, articleId, initialValues, options,
               ))}
             </ol>
           </FormPanel>
+
+          {!aiTools && (
+            <Link
+              href="/reporter/subscription"
+              className="flex gap-3 rounded-xl border border-dashed border-primary/40 bg-primary-soft/60 p-4 hover:border-primary"
+            >
+              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                <span className="block text-sm font-semibold text-ink">Write faster with AI</span>
+                <span className="mt-0.5 block text-xs leading-5 text-muted">
+                  Subscribers can write the summary, full story and search title from the headline.
+                </span>
+              </span>
+            </Link>
+          )}
 
           <FormPanel title="Section and tags">
             <SectionSelect sections={options.sections} fieldProps={fieldProps} error={errors.categoryId} />

@@ -12,6 +12,7 @@ import {
   pushSubscriptions,
 } from "@/db/schema";
 import { getCategoryWithChildrenIds, queryPublished } from "@/lib/articleHelpers";
+import { subscriberFirst } from "@/lib/subscription/ranking";
 
 export async function getBookmarkedNews(userId) {
   const saved = await db.select().from(bookmarks).where(eq(bookmarks.userId, userId)).orderBy(desc(bookmarks.createdAt));
@@ -151,7 +152,7 @@ export async function getFeedNews(categoryIds, limit = 12) {
   if (categoryIds.length === 0) return [];
 
   const allowedIds = (await Promise.all(categoryIds.map((id) => getCategoryWithChildrenIds(id)))).flat();
-  return queryPublished({ where: inArray(articles.categoryId, allowedIds), limit });
+  return queryPublished({ where: inArray(articles.categoryId, allowedIds), orderBy: subscriberFirst, limit });
 }
 
 export async function setFavouriteCategories(userId, categoryIds) {

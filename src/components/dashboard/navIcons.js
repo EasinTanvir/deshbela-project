@@ -1,10 +1,12 @@
 import {
+  BadgePercent,
   Bell,
   Bookmark,
   ChartColumn,
   ClipboardCheck,
   Code,
   CreditCard,
+  Crown,
   FileStack,
   FileText,
   FolderTree,
@@ -18,6 +20,7 @@ import {
   Newspaper,
   PenLine,
   Radio,
+  Receipt,
   Search,
   Settings,
   SquarePen,
@@ -30,12 +33,14 @@ import {
 } from "lucide-react";
 
 export const NAV_ICONS = {
+  BadgePercent,
   Bell,
   Bookmark,
   ChartColumn,
   ClipboardCheck,
   Code,
   CreditCard,
+  Crown,
   FileStack,
   FileText,
   FolderTree,
@@ -49,6 +54,7 @@ export const NAV_ICONS = {
   Newspaper,
   PenLine,
   Radio,
+  Receipt,
   Search,
   Settings,
   SquarePen,

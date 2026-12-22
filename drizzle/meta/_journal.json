@@ -36,6 +36,20 @@
       "when": 1797919115317,
       "tag": "0004_kind_proudstar",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797945852558,
+      "tag": "0005_furry_omega_red",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797948525088,
+      "tag": "0006_broad_nebula",
+      "breakpoints": true
     }
   ]
 }

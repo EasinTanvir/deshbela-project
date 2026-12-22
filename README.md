@@ -1,22 +1,27 @@
 # DESHBELA News Portal
 
-DESHBELA is an online news portal for Real Capita Group. It has three parts:
+DESHBELA is an online news portal for Real Capita Group. It has four parts:
 
 - a public website for readers,
-- an admin panel (CMS) for editors and administrators,
-- a dashboard for reporters.
+- a reader account,
+- a reporter desk,
+- an admin panel (CMS) for editors and administrators.
 
-This project is my practicum (internship) work for the BCSE degree. All features come from the
-Software Requirements Specification (SRS), *DESHBELA News Portal Requirements Engineering Document*.
-No feature is added that the SRS does not ask for. Section numbers such as 4.1 below refer to that document.
+This project is my practicum (internship) work for the BCSE degree. The features come from the Software
+Requirements Specification (SRS), *DESHBELA News Portal Requirements Engineering Document*. Section numbers such
+as 4.1 below refer to that document.
 
 ## Tech stack
 
-- Next.js 16 (App Router) with React 19
+- Next.js 16 (App Router) with React 19, JavaScript
 - Tailwind CSS 4
 - Neon PostgreSQL with Drizzle ORM
 - Auth.js (next-auth v5) credentials login with JWT sessions
-- Axios for HTTP calls and react-hot-toast for messages
+- EdgeStore for photos
+- Groq through LangChain for the AI features
+- SSLCommerz for reporter subscription payments
+- pdf-lib for invoices, sharp for share images
+- react-hook-form, Axios, react-hot-toast and lucide-react icons
 
 ## Getting started
 
@@ -27,330 +32,231 @@ npm run db:seed
 npm run dev
 ```
 
-Put `DATABASE_URL` (the Neon connection string) and `AUTH_SECRET` in `.env` (optional keys are listed, commented, in `.env.example`).
-`db:migrate` creates the tables and `db:seed` clears them and loads only the base data: roles, categories, membership plans, ad places, static pages, site settings and one administrator.
-
 Open http://localhost:3000 in the browser.
 
-## Folder structure
+`db:migrate` creates the tables. `db:seed` clears every table and loads the base data: roles, categories,
+membership plans, ad places, static pages, site settings and one administrator. Do not run it on a site with real
+content.
 
-```
-src/
-  app/                       routes (each page.js only imports its page component; dynamic routes also list their slugs and metadata)
-    (admin)/admin/           route groups: the folder in brackets is not part of the URL. Sections with several pages
-    (reporter)/reporter/     sit in their own group: (admin), (reporter), (account), (login), (membership), (videos), (gallery)
-    (admin)/admin/layout.js  admin layout: title, breadcrumb and side menu shared by every admin page
-  assets/fonts/              Bangla font files for the share cards
-  app/api/edgestore/         EdgeStore upload route (checks the logged-in user before an upload)
-  components/
-    upload/                  EdgeStore upload parts: UploaderProvider, SingleImageDropzone, ProgressBar
-    pages/home/              Home.jsx and every section of the home page
-    pages/article/           Article.jsx and the parts of the news details page
-    pages/category/          Category.jsx and the parts of the category page
-    pages/tag/               Tag.jsx and the parts of the tag page
-    pages/search/            Search.jsx, the search form and the result list
-    pages/author/            Author.jsx and the parts of the reporter page
-    pages/notFound/          NotFound.jsx, the 404 page
-    pages/about/             About.jsx and the newsroom list
-    pages/contact/           Contact.jsx and the contact form
-    pages/privacy/, terms/, editorialPolicy/, career/, advertise/   info pages built on common/InfoPageLayout
-    pages/videos/            Videos.jsx and the lead video
-    pages/videoDetails/      VideoDetails.jsx, the player and the title bar
-    pages/live/              Live.jsx, the live box, schedule and past streams
-    pages/gallery/           Gallery.jsx, the list of photo galleries
-    pages/galleryDetails/    GalleryDetails.jsx and the photo viewer
-    pages/membership/        Membership.jsx, plan cards, benefits and questions
-    pages/membershipResult/  MembershipResult.jsx and the payment result message
-    pages/podcasts/          Podcasts.jsx, the episode player and the episode list
-    pages/register/, login/, loginVerify/   sign-up, login and two-factor code pages, built on common/AuthCard
-    pages/account/           the five reader account pages, AccountShell (side menu) and their sections
-    pages/reporter/          the seven reporter desk pages, ReporterShell (side menu), the article form and their sections
-    pages/admin/             the eighteen admin pages, AdminShell (menu by role), the staff article form and their sections
-    common/                  reusable parts: NewsCard, SectionTitle, CategoryBadge, AdSlot, Breadcrumb, RankedNewsList, TagList, PageBody, ContactDetails ...
-    layout/                  Header, NavLinks, Footer, MobileMenu, NewsletterForm
-  actions/                   server actions, one file per form (contact, advertise, register, login, verify, logout, profile, password, bookmark, notification, feed, article, media, reporterProfile, adminArticle, review, breakingNews, category, tag, libraryMedia, user, reporterAdmin, ad, message, page, seo, settings)
-  db/                        Drizzle schema and database client
-  lib/                       data functions (homeData.js, articleData.js, categoryData.js, tagData.js, searchData.js, authorData.js, notFoundData.js, pageData.js, siteData.js, advertiseData.js, videoData.js, liveData.js, galleryData.js, membershipData.js, podcastData.js, accountData.js, reporterData.js, adminArticleData.js, reviewData.js, breakingNewsData.js, taxonomyData.js, mediaLibraryData.js, userAdminData.js, reporterAdminData.js, adData.js, messageData.js, pageAdminData.js, siteSettingsData.js, adminDashboardData.js) and helpers
-  styles/
-    globals.css              main stylesheet
-    theme.css                shared colours and fonts
-    pages/home.css           home page colours and ticker animation
-    pages/article.css        news details colours (sponsored label, members-only box)
-    pages/live.css           live label colour and blinking animation
-```
+The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`. Change the password after the
+first login.
 
-Tailwind classes are written directly in each component. Colours are not hard-coded: each one is a named
-variable in `theme.css` (shared) or `styles/pages/<page>.css` (one page). For example
-`--color-home-breaking` gives the class `text-home-breaking`.
+### Settings in `.env`
 
-Fonts: Source Serif 4 for headlines and Source Sans 3 for body text. The site uses a light theme only.
-The full set of conventions is in `CLAUDE.md`.
+| Key | Needed for |
+|---|---|
+| `DATABASE_URL` | Neon connection string (required) |
+| `AUTH_SECRET` | Signs the login session (required) |
+| `SITE_URL` | Public address of the site, for share links, preview images and payment callbacks |
+| `EDGE_STORE_ACCESS_KEY`, `EDGE_STORE_SECRET_KEY` | Photo uploads |
+| `GROQ_API_KEY`, `GROQ_MODEL` | AI story summary, chat assistants and the AI writing helper |
+| `STORE_ID`, `STORE_PASSWD` | SSLCommerz store for reporter subscriptions |
+| `SSLCOMMERZ_MODE` | Leave empty for the sandbox, `live` for real payments |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Emails to reporters from the earnings page |
+| `AUTH_TRUST_HOST` | Only when the site runs behind a proxy |
 
-## Pages built so far
+`.env.example` lists every key.
 
-| Route | Page | Sections |
-|---|---|---|
-| `/` | Home (SRS 4.1) | Live news ticker, Top Stories, breaking news slider, Trending, banner ad, Featured, news by category, Video, Popular, Latest Updates |
-| `/news/[slug]` | News details (SRS 4.3, 4.6, 4.8, 4.9) | Breadcrumb, headline, authors, sponsored label, members-only notice, share links, save button, photo with caption, body, tags, reactions, comments, related news, Latest and Most Read sidebar, ads, NewsArticle schema markup |
-| `/category/[slug]` | Category (SRS 4.3) | Breadcrumb, sub-category links, lead story, more news list, Most Read in the category, ad |
-| `/tag/[slug]` | Tag (SRS 4.2) | Breadcrumb, topic name and story count, lead story, list of the other stories, Other Topics, Most Read, ad |
-| `/search` | Search (SRS 4.4) | Keyword box, category, author and date filters, result count and list, Popular Topics, ad |
-| `/author/[slug]` | Author (SRS 4.4) | Breadcrumb, reporter name, designation and bio, story count, list of their news, Other Reporters, ad |
-| (any wrong URL) | Not found (404) | Message, search box, links to the front page and sections, Latest News |
-| `/about` | About Us (SRS 4.13) | Page text, Our Newsroom (links to every reporter), About DESHBELA links, office details |
-| `/contact` | Contact Us (SRS 4.13, 4.10) | Page text, contact form checked on the server with a hidden spam trap field, office details, About DESHBELA links |
+### Commands
 
-| `/privacy-policy` | Privacy Policy (SRS 4.13) | Page text with last updated date, About DESHBELA links, office details |
-| `/terms` | Terms and Conditions (SRS 4.13) | Page text with last updated date, About DESHBELA links, office details |
-| `/editorial-policy` | Editorial Policy (SRS 4.13) | Page text with last updated date, About DESHBELA links, office details |
-| `/advertise` | Advertise With Us (SRS 4.13, 4.10) | Page text, table of ad options, advertiser inquiry form (name, email, phone, message) with a hidden spam trap field |
-| `/career` | Career (SRS 4.13) | Page text, how to apply with a careers email link |
-| `/videos` | Video News (SRS 4.7) | Lead video, Up Next list, ad, More Videos grid |
-| `/videos/[slug]` | Video details (SRS 4.7) | YouTube player (or the thumbnail until the video is uploaded), category, title, date, length, share links, Latest Videos, ad, More Videos |
-| `/live` | Live (SRS 4.7) | Live stream box with a blinking LIVE label, Coming Up schedule, ad, Past Live Streams |
-| `/gallery` | Photo Gallery (SRS 4.7) | Lead gallery, second gallery, ad, More Galleries |
-| `/gallery/[slug]` | Gallery details (SRS 4.7) | Title, date, photo count, share links, photo viewer (previous and next buttons, arrow keys, thumbnails, caption and photographer), ad, More Galleries |
-| `/membership` | Membership (SRS 4.6) | Three plans with price and price per month, best value plan, What members get, Common questions |
-| `/membership/result` | Membership result (SRS 4.6) | Payment result from `?status=success\|failed\|cancelled&plan=<id>`, plan summary, next step link |
-| `/podcasts` | Podcasts (SRS 4.7) | Episode player, All Episodes list with Listen buttons, About the show, ad |
-
-| `/register` | Register (SRS 4.8, 4.10) | Name, email, password, confirm password, accept terms, hidden spam trap field. Checks that the email is not used yet. The password is hashed with scrypt |
-| `/login` | Log in (SRS 4.8) | Email and password checked against the stored hash. Readers are logged in; staff go on to the code page |
-| `/login/verify` | Two-factor code (SRS 4.10) | 6-digit code sent to staff by email, valid for 10 minutes, kept in a signed cookie |
-
-| `/account` | My profile (SRS 4.8) | Name, role and member-since date, edit name and email, change password (checks the current one) |
-| `/account/bookmarks` | Saved news (SRS 4.3) | Saved stories with the date saved and a Remove button |
-| `/account/feed` | My news feed (SRS 4.8, 4.12) | Pick favourite sections (`CategoryPreference`), news from those sections |
-| `/account/notifications` | Notifications (SRS 4.8) | Morning newsletter on or off (`NewsletterSubscriber`), breaking news alerts in this browser |
-| `/account/membership` | My membership (SRS 4.6) | Current plan with start and end date, or a link to the plans, and the payment history |
-
-| `/reporter` | Reporter dashboard (SRS 4.5) | Count of own articles by status, rejected articles with the editor's note, recent articles |
-| `/reporter/articles` | My articles (SRS 4.5) | Own articles with status, filter by status (`?status=draft`), message after saving |
-| `/reporter/articles/new` | Write an article (SRS 4.2, 4.5) | Headline, web address (slug), section, summary, story, photo from My media, tags, search title. Save as draft or send for review |
-| `/reporter/articles/[id]` | My article (SRS 4.2, 4.5) | Editor feedback (`EditorialReview`). Drafts and rejected articles can be changed and sent again; drafts can be deleted. Other articles are read only |
-| `/reporter/media` | My media (SRS 4.2) | Upload a JPG, PNG or WebP photo (up to 2 MB) with a description, list of own photos, delete photos that are not used |
-| `/reporter/profile` | My profile (SRS 4.5) | Job title, bio and photo shown on the public reporter page |
-| `/reporter/performance` | Performance (SRS 4.5) | Published stories, total and average views, approval rate, stories by views, views by section |
-
-| `/admin` | Admin dashboard (SRS 4.2) | Article count by status, articles waiting for review, latest comments, latest messages (administrator only) |
-| `/admin/articles` | Articles (SRS 4.2) | All articles with status tabs and section and author filters, message after saving |
-| `/admin/articles/new` | New article (SRS 4.2, 4.3, 4.9) | Headline, web address, section, authors, summary (meta description), story, photo from the media library, tags, meta title, featured, breaking, save as draft / publish now / schedule |
-| `/admin/articles/[id]` | Edit article (SRS 4.2) | Same form for drafts, scheduled and published articles, delete with a confirm step. Articles in review link to the review page |
-| `/admin/reviews` | Review queue (SRS 4.2, 4.5) | Articles in review, the one that has waited longest first |
-| `/admin/reviews/[id]` | Review article (SRS 4.2, 4.5) | The full article, earlier feedback, approve (publish now or schedule) or send back with feedback (`EditorialReview`) |
-| `/admin/breaking-news` | Breaking news (SRS 4.1, 4.3) | Order of the breaking news in the slider and ticker with Up, Down and Remove, add a published article |
-| `/admin/categories` | Categories (SRS 4.2, 4.3) | Add and edit sections and sub-sections, delete only when a section has no articles and no sub-sections. Administrator only |
-| `/admin/tags` | Tags (SRS 4.2) | Add, edit and delete tags with the number of articles that use them |
-| `/admin/media` | Media library (SRS 4.2) | Photos from every reporter and editor, upload, delete photos that are not used in an article or gallery |
-| `/admin/users` | Users and roles (SRS 4.2, 4.10) | All users with role filter, change role, block or unblock. Staff roles turn on the login code. Your own account can not be changed |
-| `/admin/reporters` | Reporters (SRS 4.5) | Reporter profiles (job title, bio), create a profile for a user who was given the Reporter role |
-| `/admin/ads` | Banner ads (SRS 4.6) | Ads with place, dates and status, add a banner image ad or a Google AdSense ad, pause, run again, remove |
-| `/admin/earnings` | Monetized reporters | Earnings of all monetized authors (earned, paid, pending), filters and sorting, one author page to record payments and send an email |
-| `/admin/podcasts` | Podcasts | Add, edit and delete episodes by link (YouTube, Facebook, Vimeo, audio or video file) |
-| `/admin/live` | Live streams | Paste a YouTube or Facebook link to go live at once, end a stream, no schedule |
-| `/admin/messages` | Messages (SRS 4.13) | Advertiser inquiries (mark as replied) and contact messages (delete), with email reply links |
-| `/admin/pages` | Website pages (SRS 4.9, 4.13) | Edit the title, text, meta title and meta description of About, Contact, Privacy and the other pages |
-| `/admin/seo` | SEO settings (SRS 4.9) | Site title and default meta description (used by every page), social preview image, Google News name and language |
-| `/admin/settings` | Site settings (SRS 4.6, 4.7, 4.11) | Site name, tagline, logo, social media links, Google AdSense publisher ID and Google Analytics ID |
-
-Data lives in Neon PostgreSQL. The tables are in `src/db/schema/` (Drizzle) and the migrations are in `drizzle/`.
-`src/lib/*Data.js` are the only files that run queries. The base data for the seed script is in `scripts/seed-data/`;
-`npm run db:seed` clears every table and loads it again, so do not run it on a site with real content.
-
-Login uses Auth.js (`src/auth.js`) with the credentials provider and a 7 day JWT session. `src/proxy.js` sends
-visitors who are not logged in away from `/admin`, `/reporter` and `/account`, and every page and action checks
-the role again on the server. Email verification and the staff login code are switched off for now.
-
-Server actions are split by who uses them: `src/actions/user/`, `src/actions/reporter/`, `src/actions/admin/` and
-`src/actions/common/` (login, register, contact, newsletter). Actions never redirect. They return
-`{ status, message, errors, redirectTo }` and the component shows a toast. Forms keep their loading and error state
-in `useState` and call the action directly. HTTP calls use the shared Axios client in `src/lib/http/apiClient.js`
-(article views go to `/api/articles/[id]/views`).
-
-The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`. Change the password after the first login. Create reporters and editors from the register page and change their role in Admin > Users.
-
-Reporters land on `/reporter` after login. Only the Reporter role can open these pages; other users are
-sent to `/account`. Uploaded photos are kept as data URLs in the database for now; they will move to file storage later.
-
-Editors and administrators land on `/admin`. Editors see the content pages (dashboard, articles, reviews,
-breaking news, comments, tags, media); administrators also see categories, users, reporters, ads, messages, website
-pages, SEO and settings. Readers can react, save articles and comment (comments wait for an editor).
-Membership uses a sandbox payment: choosing a plan creates the membership and a payment record without a real gateway.
-
-The site is written in English. The বাংলা button in the top bar (`layout/TranslateButton.jsx`, SRS 4.12 automatic
-content translation) uses Chrome's built-in Translator API, so the page is translated on the reader's own computer
-at no cost. It works in Chrome on a computer; other browsers show a note to use the browser's own Translate option.
-The choice is remembered, and the English button brings the original text back.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on http://localhost:3000 |
+| `npm run build` | Production build (must pass) |
+| `npm run start` | Runs the production build |
+| `npm run lint` | ESLint (must show no errors) |
+| `npm run db:generate` | Makes a migration from changes in `src/db/schema/` |
+| `npm run db:migrate` | Applies the migrations in `drizzle/` |
+| `npm run db:seed` | Clears the tables and loads the base data |
 
 ## Users
 
 | User | What they can do |
 |---|---|
-| Visitor | Reads news, searches, shares and watches media without an account. |
-| Registered Reader | Everything a visitor can do. Also comments, reacts, bookmarks, subscribes and gets a personal feed and notifications. |
-| Subscriber / Member | A registered reader with a paid membership. |
-| Reporter | Submits articles and sees own dashboard and performance. |
-| Editor | Reviews, approves, schedules and publishes articles. Sets breaking news priority. Moderates comments. |
-| Administrator | Manages users, roles, categories, ads, memberships, SEO and reports. |
+| Visitor | Reads news, searches, shares, watches videos, uses the Bangla converter and the news chat assistant. |
+| Reader | Everything a visitor can do. Also comments, reacts, saves stories, gets a personal feed, AI story summaries, notifications and a membership. Can apply to become a reporter. |
+| Reporter | Writes stories and sends them for review. Sees own dashboard, performance and earnings. Regular reporters earn nothing; monetized reporters earn from views. Can buy a reporter subscription. |
+| Editor | Reviews, approves, schedules and publishes stories. Breaking news, comments, tags, media, applications, earnings, podcasts, live, ad scripts and subscriptions. |
+| Administrator | Everything an editor can do, plus categories, users and roles, reporters, banner ads, messages, website pages, SEO and site settings. |
 
-Reporter, Editor and Administrator are staff. Staff log in with two-factor authentication (4.10).
+The admin menu only shows the pages the user's role may open, and every page and action checks the role again on
+the server.
 
-## Frontend pages
+## Folder structure
 
-Priority follows the SRS: **Must** = first release, **Should** = if time allows, **Could** = optional or later.
-When a page covers several requirements, it takes the highest priority among them.
+```
+src/
+  app/                        routes; each page.js only imports its page component
+    (admin)/admin/            route groups: the folder in brackets is not part of the URL
+    (reporter)/reporter/      (admin), (reporter), (account), (login), (membership), (videos), (gallery)
+    api/                      article views, Auth.js, EdgeStore, subscription payment callbacks and invoice PDFs
+    opengraph-image.js        share images (also under news, videos and gallery)
+  assets/fonts/               font files for share images and invoices
+  components/
+    pages/<page>/             one folder per page: the page component and its sections
+    pages/admin/              admin panel pages
+    pages/adminSubscriptions/ subscriber, payment and discount pages of the admin panel
+    pages/reporter/           reporter desk pages
+    pages/reporterSubscription/ reporter subscription and billing pages
+    pages/subscriptionPlans/  public reporter subscription page
+    subscription/             plan cards, discount banner, subscriber badge, invoice sheet
+    aiWriter/                 "Write with AI" button and its window
+    chatbot/                  public, admin and reporter chat assistants
+    dashboard/                shared frame, menu and cards of the three panels
+    common/                   parts used on many pages (NewsCard, SectionTitle, FormField, ActionButton ...)
+    layout/                   Header, Footer, MobileMenu, NewsletterForm
+    upload/                   EdgeStore dropzone and progress bar
+  actions/                    server actions: user/, reporter/, admin/, common/
+  db/schema/                  Drizzle tables
+  lib/                        data functions (the only code that runs queries) and helpers
+    subscription/             plans, prices, discounts, SSLCommerz client, ranking, invoice PDF
+    ai/                       Groq model, story summary, AI writing helper
+    chatbot/, adminChatbot/, reporterChatbot/   prompts and tools of the chat assistants
+    banglaConverter/          Bijoy and Unicode converter
+    share/                    share image layouts
+  styles/                     globals.css, theme.css and one CSS file per page that has its own colours
+drizzle/                      migrations
+scripts/                      seed script and seed data
+```
 
-### 1. Public website
+Tailwind classes are written directly in each component. Colours are named variables in `theme.css` or
+`styles/pages/<page>.css`; no colour is hard-coded. The site uses a light theme only. Server actions never redirect.
+They return `{ status, message, errors, redirectTo }` and the form shows a toast.
 
-| # | Route | Page | What it contains | SRS | Priority |
-|---|---|---|---|---|---|
-| 1 | `/` | Home | Breaking news slider, live news ticker, Top Stories, Trending News, Featured News, news by category, Video News, Popular Articles, Latest Updates, ad slots | 4.1, 4.3, 4.6 | Must |
-| 2 | `/news/[slug]` | Article details | Full article, authors, sponsored label, social share buttons, bookmark, reactions, comments, related news, ad slots, schema markup, AI summary and translation (Could) | 4.3, 4.8, 4.9, 4.12 | Must |
-| 3 | `/category/[slug]` | Category | Articles of one category, with its sub-categories | 4.3 | Must |
-| 4 | `/tag/[slug]` | Tag | Articles with one tag | 4.2 | Must |
-| 5 | `/author/[slug]` | Author | Articles written by one author | 4.4 | Should |
-| 6 | `/search` | Search | Keyword search with category, date range and author filters, voice search button (Could) | 4.4 | Must |
-| 7 | `/videos` | Video news | List of video news | 4.7 | Should |
-| 8 | `/videos/[slug]` | Video details | Video player (YouTube embed) and description | 4.7 | Should |
-| 9 | `/live` | Live stream | Current live stream | 4.7 | Should |
-| 10 | `/gallery` | Photo gallery | List of photo galleries | 4.7 | Should |
-| 11 | `/gallery/[slug]` | Gallery details | Photos of one gallery | 4.7 | Should |
-| 12 | `/podcasts` | Podcasts | Podcast episodes with audio player | 4.7 | Could |
-| 13 | `/membership` | Membership plans | Plans and prices, buy button that goes to the payment gateway | 4.6 | Should |
-| 14 | `/membership/result` | Payment result | Success or failure message after payment | 4.6 | Should |
-| 15 | `/about` | About Us | Static page | 4.13 | Must |
-| 16 | `/contact` | Contact Us | Contact details and contact form with spam protection | 4.13, 4.10 | Must |
-| 17 | `/privacy-policy` | Privacy Policy | Static page | 4.13 | Must |
-| 18 | `/terms` | Terms and Conditions | Static page | 4.13 | Must |
-| 19 | `/advertise` | Advertise With Us | Ad information and advertiser inquiry form | 4.13 | Should |
-| 20 | `/editorial-policy` | Editorial Policy | Static page | 4.13 | Should |
-| 21 | `/career` | Career | Static page | 4.13 | Could |
-| 22 | (any wrong URL) | Not found (404) | Message and links back to the site | - | Must |
+## Pages
 
-### 2. Login and registration
+### Public website
 
-| # | Route | Page | What it contains | SRS | Priority |
-|---|---|---|---|---|---|
-| 23 | `/register` | Register | Registration form for readers | 4.8 | Must |
-| 24 | `/login` | Log in | Login form for readers and staff | 4.8 | Must |
-| 25 | `/login/verify` | Two-factor code | Code sent by email, for staff accounts only | 4.10 | Must |
+| Route | Page | SRS |
+|---|---|---|
+| `/` | Home: news ticker, Top Stories, breaking news slider, Trending, Featured, news by section, Video, Popular, Latest | 4.1, 4.3 |
+| `/news/[slug]` | Story: reporters, share links, save, reactions, comments, AI summary, related news, schema markup | 4.3, 4.8, 4.9, 4.12 |
+| `/category/[slug]` | Section page with sub-sections and Most Read | 4.3 |
+| `/tag/[slug]` | Stories with one tag | 4.2 |
+| `/search` | Keyword search with section, reporter and date filters | 4.4 |
+| `/author/[slug]` | Reporter page with bio and stories | 4.4 |
+| `/videos`, `/videos/[slug]` | Video news and video player | 4.7 |
+| `/live` | Live stream | 4.7 |
+| `/gallery`, `/gallery/[slug]` | Photo galleries and photo viewer | 4.7 |
+| `/podcasts` | Podcast episodes with a player | 4.7 |
+| `/membership`, `/membership/result` | Reader membership plans and result | 4.6 |
+| `/become-a-reporter` | Reporter application form and its status | 4.5 |
+| `/reporter-subscription` | Reporter subscription plans, features and questions | 4.5, 4.6 |
+| `/bangla-converter` | Bijoy to Unicode and back | 4.12 |
+| `/about`, `/contact`, `/privacy-policy`, `/terms`, `/editorial-policy`, `/advertise`, `/career` | Information pages; contact and advertise have forms with a spam trap | 4.13, 4.10 |
+| `/register`, `/login` | Sign up and log in | 4.8 |
+| (any wrong URL) | Not found (404) | - |
 
-### 3. Reader account (logged-in readers)
+### Reader account
 
-| # | Route | Page | What it contains | SRS | Priority |
-|---|---|---|---|---|---|
-| 26 | `/account` | My profile | Name, email, password change | 4.8 | Must |
-| 27 | `/account/bookmarks` | Bookmarks | Saved articles | 4.3 | Should |
-| 28 | `/account/notifications` | Notifications | Newsletter and push notification settings | 4.8 | Should |
-| 29 | `/account/membership` | My membership | Current plan, expiry date, payment history | 4.6 | Should |
-| 30 | `/account/feed` | My news feed | Personalised feed and favourite categories | 4.8, 4.12 | Could |
-
-### 4. Reporter dashboard (Reporter role)
-
-| # | Route | Page | What it contains | SRS | Priority |
-|---|---|---|---|---|---|
-| 31 | `/reporter` | Dashboard | Summary of own articles by status | 4.5 | Must |
-| 32 | `/reporter/articles` | My articles | Own articles with status (Draft, In review, Rejected, Scheduled, Published) | 4.5 | Must |
-| 33 | `/reporter/articles/new` | Submit article | Article form, save as draft or submit for review | 4.5 | Must |
-| 34 | `/reporter/articles/[id]` | Edit article | Edit a draft or rejected article, see editor feedback, submit again | 4.2, 4.5 | Must |
-| 35 | `/reporter/media` | My media | Upload images and files for own articles | 4.2 | Must |
-| 36 | `/reporter/profile` | My profile | Reporter profile (photo, bio) | 4.5 | Must |
-| 37 | `/reporter/performance` | Performance | Own published articles, views and approval rate | 4.5 | Should |
-
-### 5. Admin panel / CMS (Editor and Administrator roles)
-
-The menu shows only the pages allowed for the user's role (role-based access control, 4.10).
-E = Editor, A = Administrator.
-
-| # | Route | Page | What it contains | Role | SRS | Priority |
-|---|---|---|---|---|---|---|
-| 38 | `/admin` | Dashboard | Overview of content, reviews waiting, latest comments and messages | E, A | 4.2 | Must |
-| 39 | `/admin/articles` | Articles | All articles with filters by status, category and author | E, A | 4.2 | Must |
-| 40 | `/admin/articles/new` | New article | Article form: content, authors, category, tags, slug, featured image, meta title and description, featured, breaking, schedule date | E, A | 4.2, 4.3, 4.9 | Must |
-| 41 | `/admin/articles/[id]` | Edit article | Same form as above, delete button | E, A | 4.2 | Must |
-| 42 | `/admin/reviews` | Review queue | Articles waiting for review | E, A | 4.2, 4.5 | Must |
-| 43 | `/admin/reviews/[id]` | Review article | Read the article, approve or reject with feedback, publish now or schedule | E, A | 4.2, 4.5 | Must |
-| 44 | `/admin/breaking-news` | Breaking news | Set the order of breaking news in the slider and ticker | E, A | 4.3 | Must |
-| 45 | `/admin/categories` | Categories | Create, edit and delete categories and sub-categories | A | 4.2, 4.3 | Must |
-| 46 | `/admin/tags` | Tags | Create, edit and delete tags | E, A | 4.2 | Must |
-| 47 | `/admin/media` | Media library | Upload, organise and reuse images and files | E, A | 4.2 | Must |
-| 48 | `/admin/comments` | Comments | Approve, hide or delete comments, spam list | E, A | 4.8, 4.10 | Should |
-| 49 | `/admin/videos` | Video news | Add and edit video news (YouTube links) | E, A | 4.7 | Should |
-| 50 | `/admin/live` | Live stream | Set the live stream link and status | E, A | 4.7 | Should |
-| 51 | `/admin/galleries` | Photo galleries | Create galleries and add photos | E, A | 4.7 | Should |
-| 52 | `/admin/podcasts` | Podcasts | Add and edit podcast episodes | E, A | 4.7 | Could |
-| 53 | `/admin/users` | Users and roles | All users, assign roles, block users, manage author accounts | A | 4.2, 4.10 | Must |
-| 54 | `/admin/reporters` | Reporters | Create and edit reporter profiles | A | 4.5 | Must |
-| 55 | `/admin/reporters/[id]` | Reporter performance | Articles, views and approval rate of one reporter | A | 4.5 | Should |
-| 56 | `/admin/ads` | Banner ads | Create, place, schedule and remove banner ads | A | 4.6 | Must |
-| 57 | `/admin/ads/[id]` | Ad statistics | Views and clicks of one ad by day | A | 4.6 | Should |
-| 58 | `/admin/sponsored` | Sponsored content | Mark articles as sponsored, sponsor name and period | A | 4.6 | Should |
-| 59 | `/admin/memberships` | Memberships | Membership plans, members and payments | A | 4.6 | Should |
-| 60 | `/admin/newsletter` | Newsletter | Newsletter subscribers | A | 4.8 | Should |
-| 61 | `/admin/notifications` | Push notifications | Send a push notification to subscribed readers, sent list | E, A | 4.8 | Should |
-| 62 | `/admin/messages` | Messages | Contact messages and advertiser inquiries | A | 4.13 | Must |
-| 63 | `/admin/pages` | Website pages | Edit content and meta tags of About, Contact, Privacy and other pages | A | 4.9, 4.13 | Must |
-| 64 | `/admin/seo` | SEO settings | Site title, default meta tags, social preview image, Google News settings | A | 4.9 | Must |
-| 65 | `/admin/reports` | Reports | Most read news, real-time visitors, user behaviour, revenue, ad analytics (data from Google Analytics and the portal) | A | 4.11, 4.6 | Should |
-| 66 | 67 | `/admin/settings` | Site settings | Site name, logo, social media links, Google AdSense and Google Analytics IDs | A | 4.6, 4.7, 4.11 | Must |
-
-### 6. Generated files (no visible page)
-
-| Route | What it is | SRS | Priority |
-|---|---|---|---|
-| `/sitemap.xml` | XML sitemap, built automatically | 4.9 | Must |
-| `/news-sitemap.xml` | Google News sitemap | 4.9 | Should |
-| `/robots.txt` | Rules for search engine crawlers | 4.9 | Must |
-| `/manifest.webmanifest` | PWA manifest so the site can be installed | 4.12 | Should |
-
-### Shared parts used on many pages
-
-These are components, not separate pages:
-
-- Header with menu, categories and search box; footer with links to the essential pages (4.13).
-- Live news ticker and breaking news slider (4.1).
-- Social share buttons and Open Graph preview tags (4.3, 4.9).
-- Newsletter subscribe form in the footer (4.8).
-- Ad slots for banner ads and Google AdSense (4.6).
-- Push notification permission prompt (4.8).
-
-### Requirements that need no frontend page
-
-- SSL (HTTPS) and firewall protection (4.10): set up on the server and hosting.
-- Scheduled publishing: the system publishes scheduled articles automatically.
-- Android and iOS app integration (4.12, Could): served by the backend API.
-- Google Analytics tracking (4.11): a script added to every public page.
-
-### Page count
-
-| Area | Pages |
+| Route | Page |
 |---|---|
-| Public website | 22 |
-| Login and registration | 3 |
-| Reader account | 5 |
-| Reporter dashboard | 7 |
-| Admin panel | 30 |
-| **Total** | **67** |
+| `/account` | Profile and password |
+| `/account/bookmarks` | Saved stories |
+| `/account/feed` | Personal feed from favourite sections |
+| `/account/notifications` | Newsletter and breaking news alerts |
+| `/account/membership` | Current plan and payment history |
 
-## Photos, summaries and forms
-- Every photo is stored in EdgeStore (`files.edgestore.dev`); the database keeps only the link. Set
-  `EDGE_STORE_ACCESS_KEY` and `EDGE_STORE_SECRET_KEY` in `.env`. `next.config.mjs` allows these links in `next/image`.
-  Deleting a photo, an article, an ad or replacing a profile photo also deletes the file.
-- Article forms and the media pages use the EdgeStore dropzone: drag and drop (or click) a photo, see a small preview,
-  describe it, then press Upload photo to see the progress bar. The photo is uploaded as temporary and the server
-  confirms it when it is saved in the media library. Every story needs a cover photo.
-- Ads, the logo, the share image and reporter photos are sent with their form and uploaded to EdgeStore by the server.
-- Logged-in readers see a "Summary of this story" button on every story. It uses Groq through LangChain
-  (`src/lib/ai/`). Set `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in `.env`. The story text is cut to 5000
-  letters, the answer to 400 tokens, each reader gets 5 summaries a minute and finished summaries are cached.
-- Forms use react-hook-form (`src/lib/forms/useActionForm.js`, rules in `src/lib/forms/rules.js`). They check the
-  input while you type. The server actions check it again.
+### Reporter desk
 
-## Becoming a reporter
-- Anyone can open `/become-a-reporter`. Logged-out visitors are asked to log in first and come back to the form.
-- A reader sends phone, topics, a short bio, an optional writing link and photo. The page then shows the status
-  (waiting, or the reason if it was rejected, with a new form to apply again).
-- Editors and admins review applications on `/admin/applications`. Approving makes the reader a reporter and creates
-  the reporter profile (pay is set later by an admin). Rejecting needs a reason.
-- Admins can also add a user with any role from `/admin/users`.
-- Paid plans stay on `/membership`.
+| Route | Page |
+|---|---|
+| `/reporter` | Dashboard: subscription card, earnings, stories by status, stories sent back, recent stories |
+| `/reporter/articles`, `/reporter/articles/new`, `/reporter/articles/[id]` | My stories, write a story, edit a draft or a story sent back |
+| `/reporter/media` | My photos |
+| `/reporter/profile` | Job title, bio and photo |
+| `/reporter/performance` | Views, approval rate, top stories, views by section |
+| `/reporter/earnings` | Earnings and payments received |
+| `/reporter/subscription` | Plans, current plan, renew, payment result |
+| `/reporter/billing`, `/reporter/billing/[id]` | Payment history and invoices (print or PDF) |
+
+### Admin panel
+
+| Route | Page | Role |
+|---|---|---|
+| `/admin` | Dashboard | Editor, Admin |
+| `/admin/articles`, `/admin/articles/new`, `/admin/articles/[id]` | All stories, write and edit (draft, publish now or schedule) | Editor, Admin |
+| `/admin/reviews`, `/admin/reviews/[id]` | Review queue, approve or send back with a note | Editor, Admin |
+| `/admin/breaking-news` | Order of breaking news | Editor, Admin |
+| `/admin/comments` | Approve, hide or delete comments | Editor, Admin |
+| `/admin/categories` | Sections and sub-sections | Admin |
+| `/admin/tags` | Tags | Editor, Admin |
+| `/admin/media` | Media library | Editor, Admin |
+| `/admin/users` | Users, roles, block, add a user | Admin |
+| `/admin/applications` | Reporter applications | Editor, Admin |
+| `/admin/reporters` | Reporter profiles and pay rate; subscribers waiting for monetization come first | Admin |
+| `/admin/earnings`, `/admin/earnings/[id]` | Monetized reporters, earned, paid and due | Editor, Admin |
+| `/admin/payments`, `/admin/payments/[id]` | Pay reporters | Editor, Admin |
+| `/admin/subscriptions`, `/admin/subscriptions/[id]` | Turn subscriptions on or off, prices, stats, search subscribers | Editor, Admin |
+| `/admin/subscription-payments`, `/admin/subscription-payments/[id]` | Subscription payments and invoices | Editor, Admin |
+| `/admin/subscription-discounts` | Flat and percentage discounts | Editor, Admin |
+| `/admin/podcasts` | Podcast episodes by link | Editor, Admin |
+| `/admin/live` | Live streams by link | Editor, Admin |
+| `/admin/ads` | Banner and AdSense ads | Admin |
+| `/admin/ad-scripts` | Ad scripts and the pages they show on | Editor, Admin |
+| `/admin/messages` | Contact messages and advertiser inquiries | Admin |
+| `/admin/pages` | About, Contact, Privacy and the other pages | Admin |
+| `/admin/seo` | Site title, meta description, share image, Google News | Admin |
+| `/admin/settings` | Site name, logo, social links, AdSense and Analytics IDs | Admin |
+
+## Features
+
+### Stories and reviews
+- Reporters save a draft or send a story for review. Editors approve it (publish now or schedule) or send it back
+  with a note. Scheduled stories are published when their time comes.
+- Every story needs a cover photo. Photos are stored in EdgeStore; the database keeps only the link. Deleting a
+  photo, a story or an ad also deletes the file.
+
+### Reporters and earnings
+- Readers apply on `/become-a-reporter`. Editors approve or reject on `/admin/applications`. Approving makes the
+  reader a reporter and creates the profile.
+- A reporter is monetized when the admin sets a pay rate (taka per views), otherwise a regular reporter. Editors
+  record payments and can email a reporter from the earnings page.
+
+### Reporter subscription
+- Monthly 350 taka, or yearly 320 taka a month (3,840 taka a year). Regular reporting stays free.
+- Subscribers get:
+  - the AI writing helper,
+  - a personal desk assistant,
+  - their stories from the last 7 days first in the home feed, section pages and reader feeds,
+  - first place in the monetization list on `/admin/reporters`,
+  - a Subscriber badge on the desk and in the admin lists.
+- Payment goes through SSLCommerz. The gateway result is checked with the SSLCommerz validation API before the plan
+  starts. Every paid payment gets an invoice that can be printed or downloaded as a PDF.
+- A plan cannot be cancelled in the middle of its month or year. It does not renew by itself: in the last 7 days a
+  Renew now button appears, and the new cycle starts when the old one ends.
+- Editors and admins can turn new subscriptions off for a while. Reporters then see that subscriptions are paused;
+  reporters who already have a plan keep it.
+- Discounts are flat (taka) or percentage, for one plan or both, with a start and end date. The best running
+  discount is shown on the plan cards.
+
+### AI features (Groq)
+- Story summary for logged-in readers on every story (5 a minute, cached).
+- "Ask Deshbela" news assistant on the public site.
+- Admin assistant for editors and admins, with quick buttons for site numbers.
+- Reporter desk assistant for subscribers: their stories, editor notes, views, earnings and plan, and headline help.
+- "Write with AI" next to Summary, Full story and Search title in the article forms. It needs a headline. The
+  writer adds instructions, generates again if needed, edits the text and inserts it. Missing facts become
+  placeholders in square brackets, and a quote that is not in the writer's own text is replaced with a placeholder.
+  Editors and admins always have it; reporters need a subscription.
+
+### Sharing and search engines
+- Each story, video and gallery has its own share image drawn in the newspaper style; the home page has a front
+  page image. Open Graph and Twitter tags use `SITE_URL`.
+- Stories have NewsArticle schema markup. Meta titles and descriptions can be edited.
+
+### Language
+- The site is written in English. The বাংলা button uses Chrome's built-in Translator API to translate the page on
+  the reader's own computer. The choice is remembered.
+- `/bangla-converter` converts Bijoy text to Unicode and back.
+
+### Ads
+- Banner image ads and Google AdSense ads with places and dates (admin).
+- Ad scripts with a choice of pages (editors and admins).
+
+## Not built yet
+
+These SRS pages are still open: `/admin/videos`, `/admin/galleries`, `/admin/reporters/[id]`, `/admin/ads/[id]`,
+`/admin/sponsored`, `/admin/memberships`, `/admin/newsletter`, `/admin/notifications`, `/admin/reports`,
+`/sitemap.xml`, `/news-sitemap.xml`, `/robots.txt` and the web app manifest. Reader membership on `/membership`
+does not use a payment gateway yet; choosing a plan creates the membership directly.

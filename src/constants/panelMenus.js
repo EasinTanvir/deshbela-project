@@ -16,6 +16,13 @@ export const REPORTER_MENU = [
       { label: "Performance", href: "/reporter/performance", icon: "ChartColumn" },
     ],
   },
+  {
+    label: "Subscription",
+    links: [
+      { label: "Subscription", href: "/reporter/subscription", icon: "Crown" },
+      { label: "Billing", href: "/reporter/billing", icon: "Receipt" },
+    ],
+  },
 ];
 
 export const ACCOUNT_MENU = [
