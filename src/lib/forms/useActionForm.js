@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
-export const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink";
+export const fieldClass = "w-full border bg-paper px-3 py-2 text-base text-ink outline-none focus:border-ink in-data-[dashboard]:text-sm";
 export function useActionForm({ action, prefix, rules = {}, initialValues = {}, resetOnSuccess = false, reloadOnRedirect = false, refreshOnSuccess = true }) {
   const router = useRouter();
   const [state, setState] = useState({ status: "idle", errors: {}, values: initialValues });

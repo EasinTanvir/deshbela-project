@@ -65,7 +65,7 @@ export default function ApplicationRow({ application }) {
               fields={{ applicationId: application.id }}
               label={`Approve ${application.name}`}
               confirmText={`Make ${application.name} a reporter?`}
-              className="bg-brand px-4 py-1.5 text-sm font-semibold text-paper hover:bg-brand-dark"
+              className="rounded-lg bg-primary px-4 py-1.5 text-sm font-semibold text-paper hover:bg-primary-dark"
             >
               Approve
             </ActionButton>

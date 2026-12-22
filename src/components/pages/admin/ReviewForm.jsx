@@ -52,7 +52,7 @@ export default function ReviewForm({ articleId }) {
                     defaultChecked={values.decision === decision.value}
                     {...fieldProps("decision", { bare: true })}
                     id={`review-decision-${decision.value}`}
-                    className="h-4 w-4 accent-brand"
+                    className="h-4 w-4 accent-primary"
                   />
                   {decision.label}
                 </span>
@@ -84,7 +84,7 @@ export default function ReviewForm({ articleId }) {
               name="publishMode"
               value="now"
               defaultChecked={values.publishMode === "now"}
-              className="h-4 w-4 accent-brand"
+              className="h-4 w-4 accent-primary"
             />
             Publish now
           </label>
@@ -94,7 +94,7 @@ export default function ReviewForm({ articleId }) {
               name="publishMode"
               value="schedule"
               defaultChecked={values.publishMode === "schedule"}
-              className="h-4 w-4 accent-brand"
+              className="h-4 w-4 accent-primary"
             />
             Schedule for later
           </label>
@@ -109,7 +109,7 @@ export default function ReviewForm({ articleId }) {
       <button
         type="submit"
         disabled={pending}
-        className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
+        className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-paper hover:bg-primary-dark disabled:opacity-60"
       >
         {pending ? "Saving..." : "Save decision"}
       </button>

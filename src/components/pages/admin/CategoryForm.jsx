@@ -59,7 +59,7 @@ export default function CategoryForm({ category, mainSections }) {
         <button
           type="submit"
           disabled={pending}
-          className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
+          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-paper hover:bg-primary-dark disabled:opacity-60"
         >
           {pending ? "Saving..." : category ? "Save changes" : "Add section"}
         </button>

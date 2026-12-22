@@ -31,7 +31,7 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
     return (
       <p className="text-sm text-muted">
         Every reporter already has a profile. To add a new reporter, first give the user the Reporter role in{" "}
-        <Link href="/admin/users" className="font-semibold text-brand hover:underline">
+        <Link href="/admin/users" className="font-semibold text-primary hover:underline">
           Users and roles
         </Link>
         .
@@ -70,7 +70,7 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
 
       <FormField id="reporter-bio" label="Bio" error={errors.bio}>
         <textarea rows={4} {...fieldProps("bio")} />
-        <p className="mt-1 text-xs text-muted">Shown on the author page. The reporter can change it later.</p>
+        <p className="mt-1 text-xs text-muted">Shown on the reporter page. The reporter can change it later.</p>
       </FormField>
 
       <fieldset>
@@ -90,7 +90,7 @@ export default function ReporterProfileEditor({ profile, reportersWithoutProfile
         <button
           type="submit"
           disabled={pending}
-          className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
+          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-paper hover:bg-primary-dark disabled:opacity-60"
         >
           {pending ? "Saving..." : profile ? "Save changes" : "Create profile"}
         </button>

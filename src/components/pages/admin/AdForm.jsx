@@ -66,7 +66,7 @@ export default function AdForm({ placements }) {
               value="IMAGE"
               checked={type === "IMAGE"}
               onChange={() => setType("IMAGE")}
-              className="h-4 w-4 accent-brand"
+              className="h-4 w-4 accent-primary"
             />
             Banner image from an advertiser
           </label>
@@ -77,7 +77,7 @@ export default function AdForm({ placements }) {
               value="ADSENSE"
               checked={type === "ADSENSE"}
               onChange={() => setType("ADSENSE")}
-              className="h-4 w-4 accent-brand"
+              className="h-4 w-4 accent-primary"
             />
             Google AdSense
           </label>
@@ -132,7 +132,7 @@ export default function AdForm({ placements }) {
       <button
         type="submit"
         disabled={pending}
-        className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
+        className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-paper hover:bg-primary-dark disabled:opacity-60"
       >
         {pending ? "Saving..." : "Add ad"}
       </button>

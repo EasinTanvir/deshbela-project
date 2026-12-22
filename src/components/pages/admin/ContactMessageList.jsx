@@ -20,7 +20,7 @@ export default function ContactMessageList({ messages }) {
           <p className="text-sm text-muted">From {message.name}</p>
           <p className="mt-1 leading-relaxed text-ink">{message.message}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <a href={`mailto:${message.email}`} className="font-semibold text-brand hover:underline">
+            <a href={`mailto:${message.email}`} className="font-semibold text-primary hover:underline">
               Reply to {message.email}
             </a>
             <ActionButton

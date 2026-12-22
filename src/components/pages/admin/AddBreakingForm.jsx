@@ -33,7 +33,7 @@ export default function AddBreakingForm({ candidates }) {
       <ActionButton
         action={addBreaking}
         fields={{ articleId }}
-        className="bg-brand px-5 py-2 text-sm font-semibold text-paper hover:bg-brand-dark"
+        className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-paper hover:bg-primary-dark"
       >
         Add to the end
       </ActionButton>

@@ -43,7 +43,7 @@ export default function EarningsPanel({ performance, showLink = false }) {
 
       {showLink && (
         <p className="text-sm">
-          <Link href="/reporter/earnings" className="font-semibold text-brand hover:underline">
+          <Link href="/reporter/earnings" className="font-semibold text-primary hover:underline">
             See my payments and contact details
           </Link>
         </p>

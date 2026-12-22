@@ -42,7 +42,7 @@ export default async function AllArticles({ searchParams }) {
   return (
     <div className="space-y-6">
       <div className="flex justify-end">
-        <Link href="/admin/articles/new" className="bg-brand px-5 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark">
+        <Link href="/admin/articles/new" className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-paper hover:bg-primary-dark">
           New article
         </Link>
       </div>

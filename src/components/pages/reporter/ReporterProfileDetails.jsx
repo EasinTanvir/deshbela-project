@@ -34,7 +34,7 @@ export default async function ReporterProfileDetails() {
         <SectionTitle title="Name, email and password" />
         <p>
           Your job title is set by the editor. To change your name, email or password, go to{" "}
-          <Link href="/account" className="font-semibold text-brand hover:underline">
+          <Link href="/account" className="font-semibold text-primary hover:underline">
             My account
           </Link>
           .

@@ -7,7 +7,7 @@ export default function PeopleCountBoxes({ people }) {
     { label: "Reporters", value: people.authors, href: "/admin/reporters", icon: PenLine },
     { label: "Editors", value: people.editors, href: "/admin/users", icon: UserCheck },
     { label: "Regular Reporters", value: people.regularAuthors, href: "/admin/reporters", icon: UserRound },
-    { label: "Monetized Reporters", value: people.monetizedAuthors, href: "/admin/earnings", tone: "text-brand", icon: BadgeDollarSign },
+    { label: "Monetized Reporters", value: people.monetizedAuthors, href: "/admin/earnings", icon: BadgeDollarSign },
   ];
 
   return (

@@ -7,7 +7,7 @@ export default function SectionTitle({ title, href }) {
       {href && (
         <Link
           href={href}
-          className="text-xs font-semibold uppercase tracking-wider text-brand hover:underline in-data-[dashboard]:rounded-md in-data-[dashboard]:px-2 in-data-[dashboard]:py-1 in-data-[dashboard]:normal-case in-data-[dashboard]:tracking-normal in-data-[dashboard]:hover:bg-brand-soft in-data-[dashboard]:hover:no-underline"
+          className="text-xs font-semibold uppercase tracking-wider text-brand hover:underline in-data-[dashboard]:rounded-md in-data-[dashboard]:px-2 in-data-[dashboard]:py-1 in-data-[dashboard]:normal-case in-data-[dashboard]:tracking-normal in-data-[dashboard]:text-primary in-data-[dashboard]:hover:bg-primary-soft in-data-[dashboard]:hover:no-underline"
         >
           More
         </Link>

@@ -23,7 +23,7 @@ export default function NeedsAttention({ articles }) {
             )}
             <Link
               href={`/reporter/articles/${article.id}`}
-              className="mt-2 inline-block text-sm font-semibold text-brand hover:underline"
+              className="mt-2 inline-block text-sm font-semibold text-primary hover:underline"
             >
               Fix and send again
             </Link>

@@ -45,7 +45,7 @@ export default function FavouriteSections({ categories, selectedIds }) {
                 name="categories"
                 value={category.id}
                 defaultChecked={selectedIds.includes(category.id)}
-                className="accent-brand"
+                className="accent-primary"
               />
               {category.name}
             </label>
@@ -57,7 +57,7 @@ export default function FavouriteSections({ categories, selectedIds }) {
         <button
           type="submit"
           disabled={pending}
-          className="bg-brand px-5 py-2 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
+          className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-paper hover:bg-primary-dark disabled:opacity-60"
         >
           {pending ? "Saving..." : "Update my feed"}
         </button>

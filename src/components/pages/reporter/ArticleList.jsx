@@ -53,7 +53,7 @@ export default async function ArticleList({ searchParams }) {
       {shown.length === 0 ? (
         <div className="border-y border-line py-10 text-center">
           <p className="font-serif text-xl font-semibold text-ink">No articles here</p>
-          <Link href="/reporter/articles/new" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">
+          <Link href="/reporter/articles/new" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
             Write an article
           </Link>
         </div>

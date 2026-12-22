@@ -39,7 +39,7 @@ export default function UserMenu({ name, dashboardHref, dashboardLabel }) {
       >
         <span
           aria-hidden="true"
-          className="hidden h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand in-data-[dashboard]:flex"
+          className="hidden h-8 w-8 items-center justify-center rounded-full bg-desk text-sm font-bold text-ink in-data-[dashboard]:flex"
         >
           {name.charAt(0)}
         </span>

@@ -40,7 +40,7 @@ export default async function ReviewDesk({ params }) {
         ) : (
           <p className="text-sm text-ink">
             This article is not waiting for review.{" "}
-            <Link href="/admin/reviews" className="font-semibold text-brand hover:underline">
+            <Link href="/admin/reviews" className="font-semibold text-primary hover:underline">
               Back to the review queue
             </Link>
           </p>

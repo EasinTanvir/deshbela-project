@@ -19,7 +19,7 @@ export default function ArticlePreview({ article, payRate }) {
       <p className="border border-line bg-surface px-3 py-2 text-sm text-ink">
         {statusNote(article)}{" "}
         {article.status === "PUBLISHED" && (
-          <Link href={`/news/${article.slug}`} className="font-semibold text-brand hover:underline">
+          <Link href={`/news/${article.slug}`} className="font-semibold text-primary hover:underline">
             View it on the site
           </Link>
         )}

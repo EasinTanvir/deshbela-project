@@ -24,7 +24,7 @@ export default function InquiryList({ inquiries }) {
           </div>
           <p className="mt-1 leading-relaxed text-ink">{inquiry.message}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <a href={`mailto:${inquiry.email}`} className="font-semibold text-brand hover:underline">
+            <a href={`mailto:${inquiry.email}`} className="font-semibold text-primary hover:underline">
               Reply to {inquiry.email}
             </a>
             <a href={`tel:${inquiry.phone.replace(/\s/g, "")}`} className="text-muted hover:underline">

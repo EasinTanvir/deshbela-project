@@ -16,7 +16,7 @@ export default function ReporterProfileList({ profiles }) {
               {!profile.isStillReporter && " · no longer has the Reporter role"}
             </p>
             {profile.payAmount > 0 ? (
-              <span className="mt-1 inline-block bg-brand px-2 py-1 text-xs font-semibold uppercase tracking-wide text-paper">
+              <span className="mt-1 inline-block rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-ink">
                 Monetized Reporter
               </span>
             ) : (

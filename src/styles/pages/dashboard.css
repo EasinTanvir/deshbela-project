@@ -5,3 +5,14 @@
 [data-dashboard] main a.bg-brand {
   border-radius: 0.5rem;
 }
+
+[data-dashboard] main a.bg-primary {
+  border-radius: 0.5rem;
+}
+
+[data-dashboard] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+[data-dashboard] select:focus,
+[data-dashboard] textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}

@@ -15,7 +15,7 @@ export default async function SavedNewsList() {
       <div className="border-y border-line py-10 text-center">
         <p className="font-serif text-xl font-semibold text-ink">You have not saved any news yet</p>
         <p className="mt-2 text-muted">Press the Save button on any story to read it later from here.</p>
-        <Link href="/" className="mt-4 inline-block text-sm font-semibold text-brand hover:underline">
+        <Link href="/" className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">
           Go to the front page
         </Link>
       </div>

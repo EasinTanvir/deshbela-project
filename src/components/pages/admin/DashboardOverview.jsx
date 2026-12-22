@@ -66,7 +66,7 @@ export default async function DashboardOverview() {
                 <li key={article.id} className="py-3 first:pt-0 last:pb-0">
                   <Link
                     href={`/admin/reviews/${article.id}`}
-                    className="line-clamp-2 text-sm font-medium leading-snug text-ink hover:text-brand"
+                    className="line-clamp-2 text-sm font-medium leading-snug text-ink hover:text-primary"
                   >
                     {article.title}
                   </Link>

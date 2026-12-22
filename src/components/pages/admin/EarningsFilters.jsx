@@ -47,7 +47,7 @@ export default function EarningsFilters({ filters }) {
       </div>
 
       <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-5">
-        <button type="submit" className="bg-brand px-5 py-2 text-sm font-semibold text-paper hover:bg-brand-dark">
+        <button type="submit" className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-paper hover:bg-primary-dark">
           Apply
         </button>
         {isFiltered(filters) && (

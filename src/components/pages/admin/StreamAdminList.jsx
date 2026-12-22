@@ -26,7 +26,7 @@ export default function StreamAdminList({ streams }) {
               <ActionButton
                 action={changeStreamStatus}
                 fields={{ streamId: stream.id, status: "LIVE" }}
-                className="text-brand hover:underline"
+                className="text-primary hover:underline"
                 confirmText="Show this stream on the Live page now? The stream that is live now will be ended."
               >
                 {stream.status === "ENDED" ? "Show again" : "Go live"}

@@ -25,7 +25,7 @@ export default async function EarningsDesk({ searchParams }) {
         <p className="mt-2 text-xs text-muted">
           {monetized.length} Monetized {monetized.length === 1 ? "Reporter" : "Reporters"} and {regularCount} Regular{" "}
           {regularCount === 1 ? "Reporter" : "Reporters"}. A reporter becomes monetized when you set a pay rate in{" "}
-          <Link href="/admin/reporters" className="font-semibold text-brand hover:underline">
+          <Link href="/admin/reporters" className="font-semibold text-primary hover:underline">
             Reporters
           </Link>
           . Earning is views of published stories divided by the views in the rate, times the amount.

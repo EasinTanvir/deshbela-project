@@ -19,7 +19,7 @@ export default function PaymentHelp({ contact, reporterName }) {
         <div className="flex flex-wrap justify-between gap-2 py-3">
           <dt className="font-semibold text-muted">Email</dt>
           <dd>
-            <a href={`mailto:${contact.email}?subject=${subject}`} className="font-semibold text-brand hover:underline">
+            <a href={`mailto:${contact.email}?subject=${subject}`} className="font-semibold text-primary hover:underline">
               {contact.email}
             </a>
           </dd>

@@ -77,7 +77,7 @@ export default function SeoForm({ settings }) {
         <legend className="mb-3 border-t-2 border-ink pt-2 font-serif text-xl font-bold text-ink">Google News</legend>
 
         <label className="flex items-center gap-2 text-sm text-ink">
-          <input type="checkbox" name="inGoogleNews" defaultChecked={values.inGoogleNews} className="h-4 w-4 accent-brand" />
+          <input type="checkbox" name="inGoogleNews" defaultChecked={values.inGoogleNews} className="h-4 w-4 accent-primary" />
           Make the news sitemap for Google News
         </label>
 
@@ -95,7 +95,7 @@ export default function SeoForm({ settings }) {
       <button
         type="submit"
         disabled={pending}
-        className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
+        className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-paper hover:bg-primary-dark disabled:opacity-60"
       >
         {pending ? "Saving..." : "Save SEO settings"}
       </button>

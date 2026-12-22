@@ -8,9 +8,7 @@ export default function StatCard({ label, value, note, href, icon: Icon, tone = 
           {label}
         </span>
         {Icon && (
-          <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand in-data-[dashboard]:flex">
-            <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
-          </span>
+          <Icon className="hidden h-5 w-5 shrink-0 text-muted/70 in-data-[dashboard]:block" strokeWidth={1.5} aria-hidden="true" />
         )}
       </span>
       <span className={`mt-2 block font-serif text-4xl font-bold leading-none in-data-[dashboard]:mt-1 in-data-[dashboard]:text-3xl in-data-[dashboard]:tabular-nums ${tone}`}>{value}</span>
@@ -23,7 +21,7 @@ export default function StatCard({ label, value, note, href, icon: Icon, tone = 
 
   if (href) {
     return (
-      <Link href={href} className={`${className} hover:bg-surface in-data-[dashboard]:hover:border-brand/40 in-data-[dashboard]:hover:bg-paper`}>
+      <Link href={href} className={`${className} hover:bg-surface in-data-[dashboard]:hover:border-primary/40 in-data-[dashboard]:hover:bg-paper`}>
         {content}
       </Link>
     );
