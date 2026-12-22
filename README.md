@@ -354,3 +354,23 @@ These are components, not separate pages:
   the reporter profile (pay is set later by an admin). Rejecting needs a reason.
 - Admins can also add a user with any role from `/admin/users`.
 - Paid plans stay on `/membership`.
+
+## Reporter subscription
+- Reporters can buy a monthly (350 taka) or yearly (320 taka a month, paid as 3,840 taka) plan on
+  `/reporter/subscription`. The public page `/reporter-subscription` shows the plans and is linked from
+  `/become-a-reporter`. Regular reporting stays free.
+- Subscribers get the AI writing helper (summary, full story and search title, from the headline), a personal desk
+  assistant, their new stories first in the news feed and section pages for 7 days, and first place in the
+  monetization list on `/admin/reporters`. Editors and admins always have the AI writing helper.
+- Payment goes through SSLCommerz. Set `STORE_ID` and `STORE_PASSWD` in `.env` (sandbox by default). Set
+  `SSLCOMMERZ_MODE=live` for the live gateway. `SITE_URL` must be the public address so the gateway can call back.
+- A plan cannot be cancelled in the middle of a cycle. Auto renew is off by default. SSLCommerz has no recurring
+  charge in its standard API, so with auto renew on the reporter gets a renew button in the last 7 days of the cycle.
+  The new cycle starts when the old one ends.
+- Reporters see their invoices on `/reporter/billing` and can print them or download a PDF.
+- Editors and admins manage everything under Subscriptions in the admin menu: `/admin/subscriptions` (turn new
+  subscriptions on or off, prices, search subscribers), `/admin/subscription-payments` (all payments and invoices) and
+  `/admin/subscription-discounts` (flat or percentage discounts with dates). When subscriptions are off, reporters who
+  already have a plan keep it.
+- Code: `src/lib/subscription/`, `src/components/subscription/`, `src/components/pages/reporterSubscription/`,
+  `src/components/pages/adminSubscriptions/`, `src/components/aiWriter/`, `src/lib/reporterChatbot/`.
