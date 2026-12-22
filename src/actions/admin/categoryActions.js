@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { nameToSlug } from "@/lib/articleHelpers";
+import { CATEGORIES_TAG } from "@/lib/siteData";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
 import {
   deleteCategory,
@@ -60,6 +61,7 @@ export async function submitCategory(formData) {
   }
 
   await saveCategory({ id: existing ? existing.id : null, ...values });
+  updateTag(CATEGORIES_TAG);
   revalidatePath("/", "layout");
   return { status: "success", message: existing ? "Section updated." : "Section added.", redirectTo: "/admin/categories" };
 }
@@ -68,6 +70,7 @@ export async function removeCategory(formData) {
   if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   const removed = await deleteCategory(readText(formData, "categoryId"));
+  updateTag(CATEGORIES_TAG);
   revalidatePath("/", "layout");
   if (!removed) return { status: "error", message: "This section still has news or sub-sections, so it can not be deleted." };
   return { status: "success", message: "Section deleted.", redirectTo: "/admin/categories" };

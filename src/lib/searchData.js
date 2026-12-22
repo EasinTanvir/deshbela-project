@@ -1,7 +1,8 @@
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { articleAuthors, articles, articleTags, categories, tags, users } from "@/db/schema";
+import { articleAuthors, articles, articleTags, tags, users } from "@/db/schema";
 import { getCategoryWithChildrenIds, queryPublished } from "@/lib/articleHelpers";
+import { getAllCategories } from "@/lib/siteData";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -28,7 +29,14 @@ export function hasSearchFilters(filters) {
 }
 
 export async function getSearchOptions() {
-  const allCategories = await db.select().from(categories).orderBy(asc(categories.id));
+  const [allCategories, authorRows] = await Promise.all([
+    getAllCategories(),
+    db
+      .selectDistinct({ id: users.id, name: users.name })
+      .from(articleAuthors)
+      .innerJoin(users, eq(users.id, articleAuthors.userId))
+      .orderBy(asc(users.name)),
+  ]);
   const mainCategories = allCategories.filter((category) => category.parentId === null);
 
   const categoryOptions = mainCategories.flatMap((main) => [
@@ -38,11 +46,6 @@ export async function getSearchOptions() {
       .map((sub) => ({ value: sub.slug, label: `${main.name} / ${sub.name}` })),
   ]);
 
-  const authorRows = await db
-    .selectDistinct({ id: users.id, name: users.name })
-    .from(articleAuthors)
-    .innerJoin(users, eq(users.id, articleAuthors.userId))
-    .orderBy(asc(users.name));
   const authorOptions = authorRows.map((user) => ({ value: user.id, label: user.name }));
 
   return { categoryOptions, authorOptions };
@@ -69,7 +72,7 @@ export async function searchNews(filters) {
   if (filters.to) conditions.push(lte(dhakaDay(), filters.to));
 
   if (filters.category) {
-    const [category] = await db.select().from(categories).where(eq(categories.slug, filters.category)).limit(1);
+    const category = (await getAllCategories()).find((item) => item.slug === filters.category);
     if (category) conditions.push(inArray(articles.categoryId, await getCategoryWithChildrenIds(category.id)));
   }
 

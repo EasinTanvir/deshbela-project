@@ -11,8 +11,7 @@ import TranslateButton from "@/components/layout/TranslateButton";
 import { getMainCategories, getSiteConfig } from "@/lib/siteData";
 
 export default async function Header() {
-  const site = await getSiteConfig();
-  const categories = await getMainCategories();
+  const [site, categories] = await Promise.all([getSiteConfig(), getMainCategories()]);
 
   return (
     <>

@@ -5,8 +5,7 @@ import NewsletterForm from "@/components/layout/NewsletterForm";
 import { getMainCategories, getSiteConfig } from "@/lib/siteData";
 
 export default async function Footer() {
-  const site = await getSiteConfig();
-  const categories = await getMainCategories();
+  const [site, categories] = await Promise.all([getSiteConfig(), getMainCategories()]);
 
   return (
     <footer className="mt-14 border-t-4 border-ink bg-surface text-sm text-muted print:hidden">

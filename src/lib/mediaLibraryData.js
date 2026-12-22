@@ -1,5 +1,5 @@
 import { deleteImage } from "@/lib/imageStorage";
-import { count, desc, eq } from "drizzle-orm";
+import { count, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, galleryItems, media, users } from "@/db/schema";
 import nextId from "@/lib/nextId";
@@ -10,20 +10,36 @@ async function timesUsed(mediaId) {
   return inArticles.total + inGalleries.total;
 }
 
-export async function getMediaLibrary() {
-  const rows = await db
-    .select({ item: media, uploaderName: users.name })
-    .from(media)
-    .leftJoin(users, eq(users.id, media.uploadedById))
-    .orderBy(desc(media.createdAt));
+async function countUses() {
+  const [inArticles, inGalleries] = await Promise.all([
+    db
+      .select({ mediaId: articles.featuredImageId, total: count() })
+      .from(articles)
+      .where(isNotNull(articles.featuredImageId))
+      .groupBy(articles.featuredImageId),
+    db.select({ mediaId: galleryItems.mediaId, total: count() }).from(galleryItems).groupBy(galleryItems.mediaId),
+  ]);
 
-  return Promise.all(
-    rows.map(async ({ item, uploaderName }) => ({
-      ...item,
-      uploaderName: uploaderName || "Unknown",
-      usedIn: await timesUsed(item.id),
-    })),
-  );
+  const totals = new Map();
+  [...inArticles, ...inGalleries].forEach((row) => totals.set(row.mediaId, (totals.get(row.mediaId) || 0) + row.total));
+  return totals;
+}
+
+export async function getMediaLibrary() {
+  const [rows, totals] = await Promise.all([
+    db
+      .select({ item: media, uploaderName: users.name })
+      .from(media)
+      .leftJoin(users, eq(users.id, media.uploadedById))
+      .orderBy(desc(media.createdAt)),
+    countUses(),
+  ]);
+
+  return rows.map(({ item, uploaderName }) => ({
+    ...item,
+    uploaderName: uploaderName || "Unknown",
+    usedIn: totals.get(item.id) || 0,
+  }));
 }
 
 export async function addLibraryMedia(userId, { file, altText, caption, sizeBytes }, now) {

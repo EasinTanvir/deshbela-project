@@ -2,6 +2,7 @@ import { and, count, desc, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articleAuthors, articles, bookmarks, comments, reactions, reporterProfiles, users } from "@/db/schema";
 import { getArticleCounts } from "@/lib/adminArticleData";
+import { publishDueArticles } from "@/lib/articleHelpers";
 import { earningFor } from "@/lib/earnings";
 import { getAdvertiserInquiries, getContactMessages } from "@/lib/messageData";
 import { getReviewQueue } from "@/lib/reviewData";
@@ -104,6 +105,7 @@ function topFive(posts, field) {
 }
 
 export async function getDashboard(includeMessages) {
+  await publishDueArticles();
   const [counts, queue, recentComments, people, posts] = await Promise.all([
     getArticleCounts(),
     getReviewQueue(),

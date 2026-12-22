@@ -1,27 +1,21 @@
-import { asc, desc, eq, notInArray } from "drizzle-orm";
+import { desc, notInArray } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { getCategoryWithChildrenIds, getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
+import { getAllCategories } from "@/lib/siteData";
 
 export async function getCategorySlugs() {
   return db.select({ slug: categories.slug }).from(categories);
 }
 
 export async function getCategoryBySlug(slug) {
-  const [category] = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
+  const all = await getAllCategories();
+  const category = all.find((item) => item.slug === slug);
   if (!category) return null;
 
-  let parentCategory = null;
-  if (category.parentId) {
-    [parentCategory = null] = await db.select().from(categories).where(eq(categories.id, category.parentId)).limit(1);
-  }
-
+  const parentCategory = category.parentId ? all.find((item) => item.id === category.parentId) || null : null;
   const mainCategory = parentCategory || category;
-  const subCategories = await db
-    .select()
-    .from(categories)
-    .where(eq(categories.parentId, mainCategory.id))
-    .orderBy(asc(categories.id));
+  const subCategories = all.filter((item) => item.parentId === mainCategory.id);
 
   return { ...category, parentCategory, mainCategory, subCategories };
 }

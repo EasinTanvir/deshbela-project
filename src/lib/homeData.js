@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, gte, isNull, notInArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, notInArray } from "drizzle-orm";
 import { db } from "@/db";
-import { articles, categories, videos } from "@/db/schema";
+import { articles, videos } from "@/db/schema";
 import { getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
+import { getMainCategories } from "@/lib/siteData";
 
 const HOURS_48 = 48 * 60 * 60 * 1000;
 
@@ -40,18 +41,20 @@ export async function getTrending(limit = 5) {
 }
 
 export async function getFeatured(limit = 7, skip = 4) {
-  const featured = await queryPublished({ where: eq(articles.isFeatured, true) });
-  const others = await queryPublished({
-    where: and(eq(articles.isBreaking, false), eq(articles.isFeatured, false)),
-    limit,
-    offset: skip,
-  });
+  const [featured, others] = await Promise.all([
+    queryPublished({ where: eq(articles.isFeatured, true) }),
+    queryPublished({
+      where: and(eq(articles.isBreaking, false), eq(articles.isFeatured, false)),
+      limit,
+      offset: skip,
+    }),
+  ]);
 
   return [...featured, ...others].slice(0, limit);
 }
 
 export async function getCategorySections(perCategory = 7) {
-  const mainCategories = await db.select().from(categories).where(isNull(categories.parentId)).orderBy(asc(categories.id));
+  const mainCategories = await getMainCategories();
 
   return Promise.all(
     mainCategories.map(async (category) => ({

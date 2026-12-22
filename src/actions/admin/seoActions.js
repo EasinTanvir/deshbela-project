@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { SITE_CONFIG_TAG } from "@/lib/siteData";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
 import { saveImage } from "@/lib/imageStorage";
 import { readImageUpload } from "@/lib/imageUpload";
@@ -51,6 +52,7 @@ export async function saveSeoSettings(formData) {
   }
 
   await updateSeoSettings({ ...values, shareImage: upload ? await saveImage(upload) : null });
+  updateTag(SITE_CONFIG_TAG);
   revalidatePath("/", "layout");
 
   return { status: "saved", errors: {}, values };

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { auth } from "@/auth";
 import { findUserById } from "@/lib/authData";
 
@@ -16,7 +17,7 @@ export function homePathFor(user) {
   return "/account";
 }
 
-export async function getCurrentUser() {
+export const getCurrentUser = cache(async () => {
   const session = await auth();
   if (!session?.user?.id) return null;
 
@@ -24,7 +25,7 @@ export async function getCurrentUser() {
   if (!user || user.status !== "ACTIVE") return null;
 
   return user;
-}
+});
 
 export async function requireUser() {
   const user = await getCurrentUser();
