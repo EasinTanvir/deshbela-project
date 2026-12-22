@@ -31,7 +31,6 @@ export default function VideoPlayer({ video }) {
         alt={video.title}
         fill
         preload
-        placeholder="blur"
         sizes="(min-width: 1024px) 60vw, 100vw"
         className="object-cover"
       />

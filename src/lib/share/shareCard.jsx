@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { filePathFor, isStoredFile } from "@/lib/fileStorage";
+import { isStoredImage } from "@/lib/imageStorage";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 export const SHARE_TYPE = "image/png";
 
 const COLORS = { brand: "#b3122a", ink: "#1c1c1c", muted: "#666666", line: "#dddddd", paper: "#ffffff" };
 
-const PHOTO_TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png" };
+const PHOTO_TYPES = ["image/jpeg", "image/png"];
 
 async function loadFonts() {
   const fontsDir = path.join(process.cwd(), "src", "assets", "fonts");
@@ -22,19 +22,14 @@ async function loadFonts() {
   ];
 }
 
-function photoFile(image) {
-  if (isStoredFile(image)) return filePathFor(image);
-  if (image && image.src) return path.join(process.cwd(), ".next", "static", "media", path.basename(image.src.split("?")[0]));
-  return null;
-}
-
 async function loadPhoto(image) {
-  const file = photoFile(image);
-  const type = file && PHOTO_TYPES[path.extname(file).toLowerCase()];
-  if (!type) return null;
+  if (!isStoredImage(image)) return null;
 
   try {
-    const bytes = await readFile(file);
+    const response = await fetch(image);
+    const type = response.headers.get("content-type");
+    if (!response.ok || !PHOTO_TYPES.includes(type)) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
     return `data:${type};base64,${bytes.toString("base64")}`;
   } catch {
     return null;

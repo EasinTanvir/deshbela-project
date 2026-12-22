@@ -1,4 +1,4 @@
-import { deleteStoredFile } from "@/lib/fileStorage";
+import { deleteImage } from "@/lib/imageStorage";
 import { removeMediaIfUnused } from "@/lib/mediaCleanup";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
@@ -18,7 +18,6 @@ import { queryArticles } from "@/lib/articleHelpers";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
 import { earningFor } from "@/lib/earnings";
 import { getPaidTotal } from "@/lib/earningsData";
-import { resolveImage, storeImage } from "@/lib/imageValue";
 import nextId from "@/lib/nextId";
 
 async function ownArticleIds(userId) {
@@ -92,7 +91,7 @@ export async function getArticleFormOptions(userId) {
     .from(media)
     .where(and(eq(media.uploadedById, userId), eq(media.type, "IMAGE")))
     .orderBy(desc(media.createdAt));
-  const photos = photoRows.map((item) => ({ id: item.id, file: resolveImage(item.file), altText: item.altText }));
+  const photos = photoRows.map((item) => ({ id: item.id, file: item.file, altText: item.altText }));
 
   const tagRows = await db.select().from(tags).orderBy(tags.name);
 
@@ -188,7 +187,7 @@ export async function getReporterMedia(userId) {
     .groupBy(media.id)
     .orderBy(desc(media.createdAt));
 
-  return rows.map(({ item, usedIn }) => ({ ...item, file: resolveImage(item.file), usedIn }));
+  return rows.map(({ item, usedIn }) => ({ ...item, usedIn }));
 }
 
 export async function addMedia(userId, { file, altText, caption, sizeBytes }, now) {
@@ -197,13 +196,13 @@ export async function addMedia(userId, { file, altText, caption, sizeBytes }, no
     id,
     uploadedById: userId,
     type: "IMAGE",
-    file: storeImage(file),
+    file,
     altText,
     caption,
     sizeBytes,
     createdAt: now,
   });
-  return { id, file: resolveImage(file), altText };
+  return { id, file, altText };
 }
 
 export async function deleteMedia(userId, mediaId) {
@@ -217,7 +216,7 @@ export async function deleteMedia(userId, mediaId) {
 
   const [item] = await db.select({ file: media.file }).from(media).where(eq(media.id, mediaId)).limit(1);
   await db.delete(media).where(eq(media.id, mediaId));
-  await deleteStoredFile(item.file);
+  await deleteImage(item.file);
   return true;
 }
 
@@ -243,7 +242,7 @@ export async function updateReporterProfile(userId, { bio, photoUrl }) {
   const changes = photoUrl ? { bio, photoUrl } : { bio };
   if (photoUrl) {
     const [profile] = await db.select({ photoUrl: reporterProfiles.photoUrl }).from(reporterProfiles).where(eq(reporterProfiles.userId, userId)).limit(1);
-    if (profile) await deleteStoredFile(profile.photoUrl);
+    if (profile) await deleteImage(profile.photoUrl);
   }
   await db.update(reporterProfiles).set(changes).where(eq(reporterProfiles.userId, userId));
 }

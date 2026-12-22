@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
-import { saveUpload } from "@/lib/fileStorage";
+import { saveImage } from "@/lib/imageStorage";
 import { readImageUpload } from "@/lib/imageUpload";
 import { getSiteSettings, updateSiteSettings } from "@/lib/siteSettingsData";
 
@@ -59,7 +59,7 @@ export async function saveSiteSettings(formData) {
     return { status: "error", errors, values };
   }
 
-  await updateSiteSettings({ ...values, logoUrl: upload ? await saveUpload(upload, "site") : null });
+  await updateSiteSettings({ ...values, logoUrl: upload ? await saveImage(upload) : null });
   revalidatePath("/", "layout");
 
   return { status: "saved", errors: {}, values };

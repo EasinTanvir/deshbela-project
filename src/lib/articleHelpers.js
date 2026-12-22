@@ -2,7 +2,6 @@ import { and, desc, eq, inArray, lte, or, sql } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
-import { resolveImage } from "@/lib/imageValue";
 
 const EXCERPT_LENGTH = 220;
 
@@ -20,7 +19,7 @@ function makeExcerpt(body) {
 export function toArticle(row) {
   return {
     ...row.article,
-    image: resolveImage(row.article.image),
+    image: row.article.image,
     excerpt: makeExcerpt(row.article.body),
     category: row.category || undefined,
   };

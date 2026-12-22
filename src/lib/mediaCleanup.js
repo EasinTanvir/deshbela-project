@@ -1,7 +1,7 @@
 import { count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, galleryItems, media } from "@/db/schema";
-import { deleteStoredFile } from "@/lib/fileStorage";
+import { deleteImage } from "@/lib/imageStorage";
 
 export async function removeMediaIfUnused(mediaId) {
   if (!mediaId) return;
@@ -13,5 +13,5 @@ export async function removeMediaIfUnused(mediaId) {
   const [item] = await db.select({ file: media.file }).from(media).where(eq(media.id, mediaId)).limit(1);
   if (!item) return;
   await db.delete(media).where(eq(media.id, mediaId));
-  await deleteStoredFile(item.file);
+  await deleteImage(item.file);
 }

@@ -2,7 +2,6 @@ import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { galleries, galleryItems, media, users } from "@/db/schema";
 import { nameToSlug } from "@/lib/articleHelpers";
-import { resolveImage } from "@/lib/imageValue";
 
 async function getSortedGalleries() {
   const [galleryRows, photoRows] = await Promise.all([
@@ -20,7 +19,7 @@ async function getSortedGalleries() {
       .filter((row) => row.item.galleryId === gallery.id)
       .map((row) => ({
         ...row.photo,
-        file: resolveImage(row.photo.file),
+        file: row.photo.file,
         position: row.item.position,
         photographer: row.photographer || null,
       }));

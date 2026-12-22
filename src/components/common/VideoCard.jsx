@@ -12,7 +12,6 @@ export default function VideoCard({ video }) {
           src={video.thumbnail}
           alt={video.title}
           fill
-          placeholder="blur"
           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80vw"
           className="object-cover"
         />

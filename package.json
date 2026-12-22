@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@abdalgolabs/ansi-unicode-converter": "^1.0.5",
+    "@edgestore/react": "^1.0.1",
+    "@edgestore/server": "^1.0.1",
     "@langchain/core": "^1.5.4",
     "@langchain/groq": "^1.3.3",
     "@neondatabase/serverless": "^1.2.2",
@@ -24,6 +26,7 @@
     "nodemailer": "^8.0.11",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-dropzone": "^20.2.3",
     "react-hook-form": "^7.93.0",
     "react-hot-toast": "^2.6.1"
   },

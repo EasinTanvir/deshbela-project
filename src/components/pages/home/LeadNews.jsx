@@ -3,7 +3,6 @@ import Link from "next/link";
 import CategoryBadge from "@/components/common/CategoryBadge";
 import NewsCard from "@/components/common/NewsCard";
 import PublishedDate from "@/components/common/PublishedDate";
-import { isUploadedImage } from "@/lib/imageSource";
 
 export default function LeadNews({ articles }) {
   if (articles.length === 0) return null;
@@ -19,8 +18,6 @@ export default function LeadNews({ articles }) {
               alt={lead.title}
               fill
               priority
-              unoptimized={isUploadedImage(lead.image)}
-              placeholder={isUploadedImage(lead.image) ? "empty" : "blur"}
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="object-cover"
             />

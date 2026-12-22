@@ -1,7 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, videos } from "@/db/schema";
-import { resolveImage } from "@/lib/imageValue";
 
 async function getSortedVideos() {
   const rows = await db
@@ -12,7 +11,6 @@ async function getSortedVideos() {
 
   return rows.map(({ video, category }) => ({
     ...video,
-    thumbnail: resolveImage(video.thumbnail),
     category: category || undefined,
   }));
 }

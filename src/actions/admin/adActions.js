@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { addAdvertisement, deleteAdvertisement, getBannerPlacements, setAdvertisementStatus } from "@/lib/adData";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
-import { saveUpload } from "@/lib/fileStorage";
+import { saveImage } from "@/lib/imageStorage";
 import { readImageUpload } from "@/lib/imageUpload";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -71,7 +71,7 @@ export async function createAdvertisement(formData) {
     title: values.title,
     type: values.type,
     placement: values.placement,
-    imageUrl: upload ? await saveUpload(upload, "ads") : null,
+    imageUrl: upload ? await saveImage(upload) : null,
     targetUrl: values.type === "IMAGE" ? values.targetUrl : null,
     adsenseSlotId: values.type === "ADSENSE" ? values.adsenseSlotId : null,
     startDate: values.startDate,

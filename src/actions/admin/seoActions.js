@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
-import { saveUpload } from "@/lib/fileStorage";
+import { saveImage } from "@/lib/imageStorage";
 import { readImageUpload } from "@/lib/imageUpload";
 import { updateSeoSettings } from "@/lib/siteSettingsData";
 
@@ -50,7 +50,7 @@ export async function saveSeoSettings(formData) {
     return { status: "error", errors, values };
   }
 
-  await updateSeoSettings({ ...values, shareImage: upload ? await saveUpload(upload, "site") : null });
+  await updateSeoSettings({ ...values, shareImage: upload ? await saveImage(upload) : null });
   revalidatePath("/", "layout");
 
   return { status: "saved", errors: {}, values };

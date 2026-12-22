@@ -39,7 +39,8 @@ export async function checkArticle(userId, values, articleId) {
   if (tagIds.length > MAX_TAGS) errors.tagIds = `Please choose up to ${MAX_TAGS} tags.`;
 
   const photo = values.photoId ? await findOwnPhoto(userId, values.photoId) : null;
-  if (values.photoId && !photo) errors.photoId = "Please choose one of your own photos.";
+  if (!values.photoId) errors.photoId = "Please choose a photo for the story.";
+  else if (!photo) errors.photoId = "Please choose one of your own photos.";
 
   if (values.intent === "submit") {
     const wordCount = values.body.split(/\s+/).filter(Boolean).length;
@@ -47,7 +48,6 @@ export async function checkArticle(userId, values, articleId) {
     if (!values.categoryId) errors.categoryId = "Please choose a section.";
     if (values.summary.length < 30) errors.summary = "Please write a summary of at least 30 letters.";
     if (wordCount < 50) errors.body = "The story needs at least 50 words before the editor can review it.";
-    if (!photo) errors.photoId = "Please choose a photo for the story.";
   }
 
   const slug = await makeUniqueSlug(values.title, articleId);

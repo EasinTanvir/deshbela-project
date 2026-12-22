@@ -54,7 +54,8 @@ export async function checkStaffArticle(values, articleId, now) {
   if (authorIds.length === 0) errors.authorIds = "Please choose at least one author.";
 
   const photo = values.photoId ? await findPhoto(values.photoId) : null;
-  if (values.photoId && !photo) errors.photoId = "Please choose a photo from the media library.";
+  if (!values.photoId) errors.photoId = "Please choose a photo for the story.";
+  else if (!photo) errors.photoId = "Please choose a photo from the media library.";
 
   const publishing = { mode: values.publishMode, scheduledAt: null };
 
@@ -64,7 +65,6 @@ export async function checkStaffArticle(values, articleId, now) {
     if (!values.categoryId) errors.categoryId = "Please choose a section.";
     if (values.summary.length < 30) errors.summary = "Please write a summary of at least 30 letters.";
     if (wordCount < 50) errors.body = "The story needs at least 50 words before it can be published.";
-    if (!photo) errors.photoId = "Please choose a photo for the story.";
   }
 
   if (values.publishMode === "schedule") {

@@ -1,6 +1,6 @@
 import { removeLibraryMedia, uploadLibraryMedia } from "@/actions/admin/mediaLibraryActions";
 import MediaGrid from "@/components/common/MediaGrid";
-import MediaUploadForm from "@/components/common/MediaUploadForm";
+import PhotoUploader from "@/components/common/PhotoUploader";
 import SectionTitle from "@/components/common/SectionTitle";
 import { requireEditor } from "@/lib/currentUser";
 import { getMediaLibrary } from "@/lib/mediaLibraryData";
@@ -13,7 +13,7 @@ export default async function MediaLibraryDesk() {
     <div className="space-y-10">
       <section className="max-w-2xl">
         <SectionTitle title="Upload a photo" />
-        <MediaUploadForm action={uploadLibraryMedia} />
+        <PhotoUploader saveAction={uploadLibraryMedia} withCaption />
       </section>
 
       <section>

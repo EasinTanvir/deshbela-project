@@ -2,7 +2,6 @@ import { and, asc, desc, eq, gte, isNull, notInArray } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories, videos } from "@/db/schema";
 import { getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
-import { resolveImage } from "@/lib/imageValue";
 
 const HOURS_48 = 48 * 60 * 60 * 1000;
 
@@ -71,8 +70,7 @@ export async function getLatest(limit = 8) {
 }
 
 export async function getVideos(limit = 4) {
-  const rows = await db.select().from(videos).orderBy(desc(videos.publishedAt)).limit(limit);
-  return rows.map((video) => ({ ...video, thumbnail: resolveImage(video.thumbnail) }));
+  return db.select().from(videos).orderBy(desc(videos.publishedAt)).limit(limit);
 }
 
 export async function getMoreNews(skip = 8, limit = 60) {

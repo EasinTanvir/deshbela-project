@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import CategoryBadge from "@/components/common/CategoryBadge";
 import NewsCard from "@/components/common/NewsCard";
-import { isUploadedImage } from "@/lib/imageSource";
 
 export default function FeaturedNews({ articles }) {
   if (articles.length === 0) return null;
@@ -16,8 +15,6 @@ export default function FeaturedNews({ articles }) {
             src={lead.image}
             alt={lead.title}
             fill
-            unoptimized={isUploadedImage(lead.image)}
-            placeholder={isUploadedImage(lead.image) ? "empty" : "blur"}
             sizes="(min-width: 1024px) 35vw, 100vw"
             className="object-cover"
           />

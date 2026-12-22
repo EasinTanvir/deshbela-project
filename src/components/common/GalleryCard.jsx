@@ -13,7 +13,6 @@ export default function GalleryCard({ gallery, large = false }) {
           alt={gallery.cover.altText}
           fill
           preload={large}
-          placeholder="blur"
           sizes={large ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"}
           className="object-cover"
         />

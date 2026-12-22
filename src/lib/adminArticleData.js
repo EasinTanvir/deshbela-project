@@ -14,7 +14,6 @@ import {
 } from "@/db/schema";
 import { queryArticles } from "@/lib/articleHelpers";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
-import { resolveImage } from "@/lib/imageValue";
 import nextId from "@/lib/nextId";
 
 const STAFF_ROLE_IDS = ["role-reporter", "role-editor", "role-admin"];
@@ -118,7 +117,7 @@ export async function getStaffArticleFormOptions() {
     }));
 
   const photoRows = await db.select().from(media).where(eq(media.type, "IMAGE")).orderBy(desc(media.createdAt));
-  const photos = photoRows.map((item) => ({ id: item.id, file: resolveImage(item.file), altText: item.altText }));
+  const photos = photoRows.map((item) => ({ id: item.id, file: item.file, altText: item.altText }));
 
   const authorRows = await db
     .select({ id: users.id, name: users.name })

@@ -1,20 +1,25 @@
-import { readImageUpload } from "@/lib/imageUpload";
+import { confirmImage } from "@/lib/imageStorage";
+
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 function readText(formData, name) {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
 }
 
-export async function checkMediaForm(formData) {
-  const values = { altText: readText(formData, "altText"), caption: readText(formData, "caption") };
+export async function checkUploadedPhoto(formData) {
+  const values = {
+    file: readText(formData, "url"),
+    altText: readText(formData, "altText"),
+    caption: readText(formData, "caption"),
+    sizeBytes: Number(readText(formData, "sizeBytes")) || 0,
+  };
 
-  const errors = {};
-  if (values.altText.length < 5) errors.altText = "Please describe what the photo shows.";
-  else if (values.altText.length > 150) errors.altText = "Please keep this under 150 letters.";
-  if (values.caption.length > 200) errors.caption = "Please keep the caption under 200 letters.";
+  if (values.altText.length < 5) return { error: "Please describe what the photo shows." };
+  if (values.altText.length > 150) return { error: "Please keep the photo description under 150 letters." };
+  if (values.caption.length > 200) return { error: "Please keep the caption under 200 letters." };
+  if (values.sizeBytes > MAX_IMAGE_BYTES) return { error: "The photo is too big. Please choose one under 2 MB." };
+  if (!(await confirmImage(values.file))) return { error: "The photo upload could not be found. Please upload it again." };
 
-  const upload = await readImageUpload(formData.get("file"));
-  if (upload.error) errors.file = upload.error;
-
-  return { values, errors, upload };
+  return { values };
 }

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { nameToSlug } from "@/lib/articleHelpers";
 import { getCurrentUser } from "@/lib/currentUser";
-import { saveUpload } from "@/lib/fileStorage";
+import { saveImage } from "@/lib/imageStorage";
 import { readImageUpload } from "@/lib/imageUpload";
 import { updateReporterProfile } from "@/lib/reporterData";
 
@@ -32,7 +32,7 @@ export async function saveReporterProfile(formData) {
     return { status: "error", errors, values };
   }
 
-  const photoUrl = photoUpload ? await saveUpload(photoUpload, "profiles") : null;
+  const photoUrl = photoUpload ? await saveImage(photoUpload) : null;
   await updateReporterProfile(user.id, { bio: values.bio, photoUrl });
   revalidatePath("/reporter/profile");
   revalidatePath(`/author/${nameToSlug(user.name)}`);

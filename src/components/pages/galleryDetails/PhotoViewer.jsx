@@ -31,7 +31,6 @@ export default function PhotoViewer({ photos }) {
             alt={photo.altText}
             fill
             preload={current === 0}
-            placeholder="blur"
             sizes="(min-width: 1024px) 60vw, 100vw"
             className="object-cover"
           />

@@ -1,8 +1,7 @@
-import { deleteStoredFile } from "@/lib/fileStorage";
+import { deleteImage } from "@/lib/imageStorage";
 import { count, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, galleryItems, media, users } from "@/db/schema";
-import { resolveImage, storeImage } from "@/lib/imageValue";
 import nextId from "@/lib/nextId";
 
 async function timesUsed(mediaId) {
@@ -21,7 +20,6 @@ export async function getMediaLibrary() {
   return Promise.all(
     rows.map(async ({ item, uploaderName }) => ({
       ...item,
-      file: resolveImage(item.file),
       uploaderName: uploaderName || "Unknown",
       usedIn: await timesUsed(item.id),
     })),
@@ -34,13 +32,13 @@ export async function addLibraryMedia(userId, { file, altText, caption, sizeByte
     id,
     uploadedById: userId,
     type: "IMAGE",
-    file: storeImage(file),
+    file,
     altText,
     caption,
     sizeBytes,
     createdAt: now,
   });
-  return { id, file: resolveImage(file), altText };
+  return { id, file, altText };
 }
 
 export async function deleteLibraryMedia(mediaId) {
@@ -49,6 +47,6 @@ export async function deleteLibraryMedia(mediaId) {
 
   const [item] = await db.select({ file: media.file }).from(media).where(eq(media.id, mediaId)).limit(1);
   await db.delete(media).where(eq(media.id, mediaId));
-  await deleteStoredFile(item.file);
+  await deleteImage(item.file);
   return true;
 }

@@ -40,9 +40,10 @@ src/
     (admin)/admin/           route groups: the folder in brackets is not part of the URL. Sections with several pages
     (reporter)/reporter/     sit in their own group: (admin), (reporter), (account), (login), (membership), (videos), (gallery)
     (admin)/admin/layout.js  admin layout: title, breadcrumb and side menu shared by every admin page
-  assets/images/news/        sample news photos
-  constants/images.js        imports every image and exports it with a label (NEWS_IMAGES)
+  assets/fonts/              Bangla font files for the share cards
+  app/api/edgestore/         EdgeStore upload route (checks the logged-in user before an upload)
   components/
+    upload/                  EdgeStore upload parts: UploaderProvider, SingleImageDropzone, ProgressBar
     pages/home/              Home.jsx and every section of the home page
     pages/article/           Article.jsx and the parts of the news details page
     pages/category/          Category.jsx and the parts of the category page
@@ -332,10 +333,13 @@ These are components, not separate pages:
 | **Total** | **67** |
 
 ## Photos, summaries and forms
-- Uploaded photos are saved in the `uploads/` folder (served from `/uploads/...`). The database keeps only the link.
-  Deleting a photo, an article, an ad or replacing a profile photo also deletes the file. Use object storage such as
-  S3 or Cloudflare R2 when the site is hosted on a service with a read-only disk.
-- Article forms (reporter and admin) can upload a photo without leaving the page.
+- Every photo is stored in EdgeStore (`files.edgestore.dev`); the database keeps only the link. Set
+  `EDGE_STORE_ACCESS_KEY` and `EDGE_STORE_SECRET_KEY` in `.env`. `next.config.mjs` allows these links in `next/image`.
+  Deleting a photo, an article, an ad or replacing a profile photo also deletes the file.
+- Article forms and the media pages use the EdgeStore dropzone: drag and drop (or click) a photo, see a small preview,
+  describe it, then press Upload photo to see the progress bar. The photo is uploaded as temporary and the server
+  confirms it when it is saved in the media library. Every story needs a cover photo.
+- Ads, the logo, the share image and reporter photos are sent with their form and uploaded to EdgeStore by the server.
 - Logged-in readers see a "Summary of this story" button on every story. It uses Groq through LangChain
   (`src/lib/ai/`). Set `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in `.env`. The story text is cut to 5000
   letters, the answer to 400 tokens, each reader gets 5 summaries a minute and finished summaries are cached.

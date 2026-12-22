@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createApplication, getLatestApplication } from "@/lib/applicationData";
 import { getCurrentUser } from "@/lib/currentUser";
-import { saveUpload } from "@/lib/fileStorage";
+import { saveImage } from "@/lib/imageStorage";
 import { readImageUpload } from "@/lib/imageUpload";
 
 const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{6,17}$/;
@@ -52,7 +52,7 @@ export async function applyAsReporter(formData) {
 
   if (Object.keys(errors).length > 0) return { status: "error", errors, values };
 
-  const photoUrl = photoUpload ? await saveUpload(photoUpload, "profiles") : null;
+  const photoUrl = photoUpload ? await saveImage(photoUpload) : null;
   await createApplication(user.id, { ...values, photoUrl });
   revalidatePath("/become-a-reporter");
   revalidatePath("/admin/applications");

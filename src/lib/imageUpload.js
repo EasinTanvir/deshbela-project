@@ -28,6 +28,7 @@ export async function readImageUpload(file) {
 
   return {
     bytes,
+    type: imageType.type,
     extension: imageType.extension,
     sizeBytes: file.size,
   };

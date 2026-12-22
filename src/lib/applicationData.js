@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { reporterApplications, reporterProfiles, users } from "@/db/schema";
-import { deleteStoredFile } from "@/lib/fileStorage";
+import { deleteImage } from "@/lib/imageStorage";
 import nextId from "@/lib/nextId";
 
 export async function getLatestApplication(userId) {
@@ -82,5 +82,5 @@ export async function rejectApplication(application, reviewerId, note) {
     .update(reporterApplications)
     .set({ status: "REJECTED", reviewNote: note, reviewedBy: reviewerId, reviewedAt: new Date().toISOString() })
     .where(eq(reporterApplications.id, application.id));
-  if (application.photoUrl) await deleteStoredFile(application.photoUrl);
+  if (application.photoUrl) await deleteImage(application.photoUrl);
 }

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { isUploadedImage } from "@/lib/imageSource";
 
 export default function ArticleImage({ image, caption }) {
   return (
@@ -10,8 +9,6 @@ export default function ArticleImage({ image, caption }) {
           alt={caption}
           fill
           preload
-          unoptimized={isUploadedImage(image)}
-          placeholder={isUploadedImage(image) ? "empty" : "blur"}
           sizes="(min-width: 1280px) 820px, (min-width: 1024px) 66vw, 100vw"
           className="object-cover"
         />

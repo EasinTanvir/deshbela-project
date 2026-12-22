@@ -2,29 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/currentUser";
-import { saveUpload } from "@/lib/fileStorage";
-import { checkMediaForm } from "@/lib/mediaForm";
+import { checkUploadedPhoto } from "@/lib/mediaForm";
 import { addMedia, deleteMedia } from "@/lib/reporterData";
 
 export async function uploadMedia(formData) {
   const user = await getCurrentUser();
   if (!user || user.roleId !== "role-reporter") {
-    return { status: "error", errors: { form: "Please log in again as a reporter." }, values: {} };
+    return { status: "error", message: "Please log in again as a reporter." };
   }
 
-  const { values, errors, upload } = await checkMediaForm(formData);
-  if (Object.keys(errors).length > 0) {
-    return { status: "error", errors, values };
-  }
+  const { values, error } = await checkUploadedPhoto(formData);
+  if (error) return { status: "error", message: error };
 
-  await addMedia(
-    user.id,
-    { file: await saveUpload(upload, "media"), altText: values.altText, caption: values.caption, sizeBytes: upload.sizeBytes },
-    new Date().toISOString(),
-  );
+  const photo = await addMedia(user.id, values, new Date().toISOString());
   revalidatePath("/reporter/media");
 
-  return { status: "saved", errors: {}, values: { altText: "", caption: "" } };
+  return { status: "success", message: "Photo uploaded.", photo };
 }
 
 export async function removeMedia(formData) {
@@ -38,25 +31,4 @@ export async function removeMedia(formData) {
   revalidatePath("/reporter/media");
   if (!removed) return { status: "error", message: "This photo is used in an article, so it can not be deleted." };
   return { status: "success", message: "Photo deleted." };
-}
-
-export async function uploadMediaInline(formData) {
-  const user = await getCurrentUser();
-  if (!user || user.roleId !== "role-reporter") {
-    return { status: "error", message: "Please log in again as a reporter." };
-  }
-
-  const { errors, upload, values } = await checkMediaForm(formData);
-  if (Object.keys(errors).length > 0) {
-    return { status: "error", errors, message: Object.values(errors)[0] };
-  }
-
-  const photo = await addMedia(
-    user.id,
-    { file: await saveUpload(upload, "media"), altText: values.altText, caption: values.caption, sizeBytes: upload.sizeBytes },
-    new Date().toISOString(),
-  );
-  revalidatePath("/reporter/media");
-
-  return { status: "success", message: "Photo uploaded.", photo };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { saveStaffArticle } from "@/actions/admin/articleActions";
-import { uploadLibraryMediaInline } from "@/actions/admin/mediaLibraryActions";
+import { uploadLibraryMedia } from "@/actions/admin/mediaLibraryActions";
 import FormField from "@/components/common/FormField";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
@@ -109,7 +109,7 @@ export default function StaffArticleForm({ articleId, initialValues, options }) 
         photos={options.photos}
         selectedId={values.photoId}
         error={errors.photoId}
-        uploadAction={uploadLibraryMediaInline}
+        uploadAction={uploadLibraryMedia}
       />
 
       <TagPicker tags={options.tags} selectedIds={values.tagIds} error={errors.tagIds} maxTags={MAX_TAGS} />

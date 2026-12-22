@@ -1,4 +1,4 @@
-import { deleteStoredFile } from "@/lib/fileStorage";
+import { deleteImage } from "@/lib/imageStorage";
 import { readSiteConfig, writeSiteConfig } from "@/lib/siteConfigStore";
 
 export async function getSeoSettings() {
@@ -18,7 +18,7 @@ export async function updateSeoSettings({ siteTitle, description, shareImage, go
   siteConfig.description = description;
   Object.assign(siteConfig.seo, { siteTitle, googleNewsName, googleNewsLanguage, inGoogleNews });
   if (shareImage) {
-    await deleteStoredFile(siteConfig.seo.shareImage);
+    await deleteImage(siteConfig.seo.shareImage);
     siteConfig.seo.shareImage = shareImage;
   }
   await writeSiteConfig(siteConfig);
@@ -40,7 +40,7 @@ export async function updateSiteSettings({ name, tagline, logoUrl, adsensePublis
   const siteConfig = await readSiteConfig();
   Object.assign(siteConfig, { name, tagline, adsensePublisherId, analyticsId });
   if (logoUrl) {
-    await deleteStoredFile(siteConfig.logoUrl);
+    await deleteImage(siteConfig.logoUrl);
     siteConfig.logoUrl = logoUrl;
   }
 

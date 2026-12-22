@@ -1,14 +1,10 @@
-import { publicImagePath } from "@/lib/imageSource";
-
 export default function ArticleSchema({ article, articleUrl, site }) {
-  const imagePath = publicImagePath(article.image);
-
   const schema = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
     description: article.metaDescription,
-    image: imagePath ? [`${site.siteUrl}${imagePath}`] : [],
+    image: article.image ? [article.image] : [],
     datePublished: article.publishedAt,
     articleSection: article.category.name,
     isAccessibleForFree: !article.isMembersOnly,

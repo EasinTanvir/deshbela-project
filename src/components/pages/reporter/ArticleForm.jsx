@@ -1,6 +1,6 @@
 "use client";
 
-import { uploadMediaInline } from "@/actions/reporter/mediaActions";
+import { uploadMedia } from "@/actions/reporter/mediaActions";
 import FormField from "@/components/common/FormField";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
@@ -76,7 +76,7 @@ export default function ArticleForm({ action, articleId, initialValues, options,
         photos={options.photos}
         selectedId={values.photoId}
         error={errors.photoId}
-        uploadAction={uploadMediaInline}
+        uploadAction={uploadMedia}
       />
 
       <TagPicker tags={options.tags} selectedIds={values.tagIds} error={errors.tagIds} maxTags={MAX_TAGS} />
