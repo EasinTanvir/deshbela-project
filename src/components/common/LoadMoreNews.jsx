@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import NewsCard from "@/components/common/NewsCard";
 
-export default function LoadMoreNews({ articles, pageSize = 6, showCategory = false, showExcerpt = false }) {
+export default function LoadMoreNews({ articles, pageSize = 6, showCategory = false, showExcerpt = false, columns = 3, layout = "grid" }) {
   const [shown, setShown] = useState(pageSize);
   const endRef = useRef(null);
   const hasMore = shown < articles.length;
@@ -24,10 +24,22 @@ export default function LoadMoreNews({ articles, pageSize = 6, showCategory = fa
 
   return (
     <div>
-      <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul
+        className={
+          layout === "list"
+            ? "divide-y divide-line"
+            : `grid gap-x-6 gap-y-8 sm:grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`
+        }
+      >
         {articles.slice(0, shown).map((article) => (
-          <li key={article.id}>
-            <NewsCard article={article} showSummary={!showExcerpt} showExcerpt={showExcerpt} showCategory={showCategory} />
+          <li key={article.id} className={layout === "list" ? "py-6 first:pt-0" : undefined}>
+            <NewsCard
+              article={article}
+              variant={layout === "list" ? "row" : "default"}
+              showSummary={!showExcerpt}
+              showExcerpt={showExcerpt}
+              showCategory={showCategory}
+            />
           </li>
         ))}
       </ul>

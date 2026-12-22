@@ -19,9 +19,31 @@ export default function NewsCard({ article, variant = "default", showSummary = f
             {article.title}
           </Link>
         </h3>
-        {showSummary && <p className="mt-1 text-[15px] leading-6 text-ink/75">{article.metaDescription}</p>}
+        {showSummary && <p className="mt-1 font-body text-base leading-6 text-ink/75">{article.metaDescription}</p>}
         <div className="mt-1">
           <PublishedDate date={article.publishedAt} />
+        </div>
+      </article>
+    );
+  }
+
+  if (variant === "row") {
+    return (
+      <article className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
+        <Link href={href} className="relative block aspect-[3/2] overflow-hidden bg-surface">
+          <Image src={article.image} alt={article.title} fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 40vw, 100vw" className="object-cover" />
+        </Link>
+        <div className="min-w-0">
+          {showCategory && <CategoryBadge category={article.category} />}
+          <h3 className="mt-0.5 font-serif text-xl font-bold leading-snug text-balance">
+            <Link href={href} className={titleLink}>
+              {article.title}
+            </Link>
+          </h3>
+          <p className="mt-2 line-clamp-3 font-body text-[17px] leading-7 text-ink/75">{showExcerpt ? article.excerpt : article.metaDescription}</p>
+          <div className="mt-2">
+            <PublishedDate date={article.publishedAt} />
+          </div>
         </div>
       </article>
     );
@@ -47,9 +69,9 @@ export default function NewsCard({ article, variant = "default", showSummary = f
             </Link>
           </h3>
           {showSummary && (
-            <p className="mt-1 hidden text-[15px] leading-6 text-ink/75 sm:block">{article.metaDescription}</p>
+            <p className="mt-1 hidden font-body text-base leading-6 text-ink/75 sm:block">{article.metaDescription}</p>
           )}
-          {showExcerpt && <p className="mt-1 line-clamp-3 text-[15px] leading-6 text-ink/75">{article.excerpt}</p>}
+          {showExcerpt && <p className="mt-1 line-clamp-3 font-body text-base leading-6 text-ink/75">{article.excerpt}</p>}
           <div className="mt-1">
             <PublishedDate date={article.publishedAt} />
           </div>
@@ -90,9 +112,9 @@ export default function NewsCard({ article, variant = "default", showSummary = f
           </Link>
         </h3>
         {((isLarge && !showExcerpt) || showSummary) && (
-          <p className="mt-1.5 text-[15px] leading-6 text-ink/75">{article.metaDescription}</p>
+          <p className="mt-1.5 font-body text-base leading-6 text-ink/75">{article.metaDescription}</p>
         )}
-        {showExcerpt && <p className="mt-1.5 text-[15px] leading-6 text-ink/75">{article.excerpt}</p>}
+        {showExcerpt && <p className="mt-1.5 font-body text-base leading-6 text-ink/75">{article.excerpt}</p>}
         <div className="mt-1.5">
           <PublishedDate date={article.publishedAt} />
         </div>

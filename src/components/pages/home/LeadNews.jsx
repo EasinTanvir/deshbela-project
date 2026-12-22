@@ -4,49 +4,39 @@ import CategoryBadge from "@/components/common/CategoryBadge";
 import NewsCard from "@/components/common/NewsCard";
 import PublishedDate from "@/components/common/PublishedDate";
 
-export default function LeadNews({ articles }) {
-  if (articles.length === 0) return null;
-  const [lead, ...others] = articles;
+export default function LeadNews({ article, related = [] }) {
+  if (!article) return null;
+  const href = `/news/${article.slug}`;
 
   return (
-    <section aria-label="Top stories">
-      <article className="grid gap-4 md:grid-cols-12 md:gap-6">
-        <div className="md:order-2 md:col-span-7">
-          <Link href={`/news/${lead.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-surface">
-            <Image
-              src={lead.image}
-              alt={lead.title}
-              fill
-              priority
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover"
-            />
-          </Link>
-          <p className="mt-1 text-xs text-muted">{lead.imageAlt}</p>
-        </div>
-        <div className="md:order-1 md:col-span-5 md:pr-2">
-          <CategoryBadge category={lead.category} />
-          <h2 className="mt-1 font-serif text-2xl font-bold leading-snug text-balance lg:text-[1.75rem]">
-            <Link href={`/news/${lead.slug}`} className="text-ink decoration-2 underline-offset-4 hover:underline">
-              {lead.title}
-            </Link>
-          </h2>
-          <p className="mt-3 text-base leading-7 text-ink/75">{lead.metaDescription}</p>
-          <div className="mt-2">
-            <PublishedDate date={lead.publishedAt} />
-          </div>
-        </div>
-      </article>
+    <article aria-label="Lead story">
+      <Link href={href} className="relative block aspect-[16/10] overflow-hidden bg-surface">
+        <Image src={article.image} alt={article.title} fill preload sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+      </Link>
+      {article.imageAlt && <p className="mt-1.5 font-body text-xs italic text-muted">{article.imageAlt}</p>}
 
-      {others.length > 0 && (
-        <div className="mt-6 grid gap-4 border-t border-line pt-5 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
-          {others.map((article) => (
-            <div key={article.id} className="md:px-4 md:first:pl-0 md:last:pr-0">
-              <NewsCard article={article} variant="horizontal" showCategory={false} />
-            </div>
-          ))}
+      <div className="mt-4 text-center">
+        <CategoryBadge category={article.category} />
+        <h2 className="mt-2 font-serif text-[1.9rem] font-bold leading-[1.15] tracking-tight text-balance lg:text-[2.5rem]">
+          <Link href={href} className="text-ink decoration-2 underline-offset-4 hover:underline">
+            {article.title}
+          </Link>
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl font-body text-lg leading-relaxed text-ink/75">{article.metaDescription}</p>
+        <div className="mt-2">
+          <PublishedDate date={article.publishedAt} />
         </div>
+      </div>
+
+      {related.length > 0 && (
+        <ul className="mt-6 grid gap-6 border-t border-line pt-5 sm:grid-cols-2 sm:gap-0">
+          {related.map((item) => (
+            <li key={item.id} className="border-line sm:px-4 sm:first:pl-0 sm:last:border-l sm:last:pr-0">
+              <NewsCard article={item} variant="horizontal" />
+            </li>
+          ))}
+        </ul>
       )}
-    </section>
+    </article>
   );
 }

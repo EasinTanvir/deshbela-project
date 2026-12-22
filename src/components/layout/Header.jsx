@@ -17,8 +17,10 @@ export default async function Header() {
     <>
       <header className="bg-paper print:hidden">
         <div className="border-b border-line text-xs text-muted">
-          <Container className="flex h-8 items-center justify-between">
-            <TodayDate />
+          <Container className="flex h-8 items-center justify-end sm:justify-between">
+            <span className="hidden sm:inline">
+              <TodayDate />
+            </span>
             <div className="flex items-center gap-4">
               <TranslateButton />
               <Suspense fallback={<LoginLinks />}>

@@ -1,43 +1,32 @@
 import Link from "next/link";
-import NewsCard from "@/components/common/NewsCard";
+import CategoryBadge from "@/components/common/CategoryBadge";
 import SectionTitle from "@/components/common/SectionTitle";
-import { formatTime } from "@/lib/formatDate";
 
-export default function PopularLatest({ popular, latest }) {
+export default function PopularNews({ articles }) {
+  if (articles.length === 0) return null;
+
   return (
-    <div className="grid gap-10 md:grid-cols-2 md:gap-8">
-      <section aria-label="Popular articles">
-        <SectionTitle title="Popular" />
-        <div className="divide-y divide-line">
-          {popular.map((article) => (
-            <div key={article.id} className="py-3 first:pt-0">
-              <NewsCard article={article} variant="horizontal" />
+    <section aria-label="Most read">
+      <SectionTitle title="Most Read" />
+      <ol className="grid gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+        {articles.map((article, index) => (
+          <li
+            key={article.id}
+            className="flex gap-3 border-line sm:pr-5 lg:border-l lg:px-5 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0"
+          >
+            <span className="font-serif text-4xl font-bold leading-none text-home-trending-num">{index + 1}</span>
+            <div className="min-w-0">
+              <CategoryBadge category={article.category} />
+              <Link
+                href={`/news/${article.slug}`}
+                className="mt-0.5 block font-serif text-base font-semibold leading-snug text-ink decoration-1 underline-offset-2 hover:underline"
+              >
+                {article.title}
+              </Link>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section aria-label="Latest updates">
-        <SectionTitle title="Latest Updates" />
-        <ol className="divide-y divide-line">
-          {latest.map((article) => (
-            <li key={article.id} className="flex gap-4 py-2.5 first:pt-0">
-              <time dateTime={article.publishedAt} className="w-16 shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-brand">
-                {formatTime(article.publishedAt)}
-              </time>
-              <div className="min-w-0">
-                <Link
-                  href={`/news/${article.slug}`}
-                  className="font-serif text-base font-semibold leading-snug text-ink decoration-1 underline-offset-2 hover:underline"
-                >
-                  {article.title}
-                </Link>
-                {article.category && <p className="mt-0.5 text-xs text-muted">{article.category.name}</p>}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
