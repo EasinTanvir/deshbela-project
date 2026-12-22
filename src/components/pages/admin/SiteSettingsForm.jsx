@@ -10,6 +10,8 @@ const rules = {
   logo: check.imageFile(),
   name: check.text({ label: "a site name", min: 2, max: 40 }),
   tagline: check.text({ label: "a tagline", max: 80, required: false }),
+  copyright: check.text({ label: "the copyright text", min: 2, max: 120 }),
+  favicon: check.imageFile(),
   adsensePublisherId: {
     validate: (value) => !value || /^ca-pub-\d{16}$/.test(value.trim()) || "The publisher ID looks like ca-pub- followed by 16 numbers.",
   },
@@ -65,6 +67,30 @@ export default function SiteSettingsForm({ settings }) {
             className={`${fieldClass} ${errors.logo ? "border-brand" : "border-line"} file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-sm file:font-semibold file:text-ink`}
           />
           <p className="mt-1 text-xs text-muted">PNG with a clear background works best. Up to 2 MB.</p>
+        </FormField>
+
+        <div className="flex items-start gap-4">
+          {settings.faviconUrl && (
+            <div className="relative mt-7 h-12 w-12 shrink-0 border border-line bg-surface">
+              <MediaImage file={settings.faviconUrl} alt="Current site icon" sizes="48px" />
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <FormField id="settings-favicon" label={settings.faviconUrl ? "Change the site icon (favicon)" : "Site icon (favicon)"} error={errors.favicon}>
+              <input
+                type="file"
+                accept="image/png,image/webp"
+                {...fieldProps("favicon", { bare: true })}
+                className={`${fieldClass} ${errors.favicon ? "border-brand" : "border-line"} file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-sm file:font-semibold file:text-ink`}
+              />
+              <p className="mt-1 text-xs text-muted">Shown in the browser tab. Use a square PNG, at least 64 x 64. Leave it empty to keep the current icon.</p>
+            </FormField>
+          </div>
+        </div>
+
+        <FormField id="settings-copyright" label="Copyright text" error={errors.copyright}>
+          <input type="text" {...fieldProps("copyright")} />
+          <p className="mt-1 text-xs text-muted">Shown at the bottom of every page after the year and the site name.</p>
         </FormField>
       </fieldset>
 

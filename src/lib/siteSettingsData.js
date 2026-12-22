@@ -30,15 +30,21 @@ export async function getSiteSettings() {
     name: siteConfig.name,
     tagline: siteConfig.tagline,
     logoUrl: siteConfig.logoUrl,
+    faviconUrl: siteConfig.faviconUrl || "",
+    copyright: siteConfig.copyright || "All rights reserved.",
     adsensePublisherId: siteConfig.adsensePublisherId,
     analyticsId: siteConfig.analyticsId,
     socialLinks: siteConfig.socialLinks.map((link) => ({ label: link.label, href: link.href === "#" ? "" : link.href })),
   };
 }
 
-export async function updateSiteSettings({ name, tagline, logoUrl, adsensePublisherId, analyticsId, socialLinks }) {
+export async function updateSiteSettings({ name, tagline, copyright, logoUrl, faviconUrl, adsensePublisherId, analyticsId, socialLinks }) {
   const siteConfig = await readSiteConfig();
-  Object.assign(siteConfig, { name, tagline, adsensePublisherId, analyticsId });
+  Object.assign(siteConfig, { name, tagline, copyright, adsensePublisherId, analyticsId });
+  if (faviconUrl) {
+    await deleteImage(siteConfig.faviconUrl);
+    siteConfig.faviconUrl = faviconUrl;
+  }
   if (logoUrl) {
     await deleteImage(siteConfig.logoUrl);
     siteConfig.logoUrl = logoUrl;

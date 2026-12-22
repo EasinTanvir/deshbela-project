@@ -1,5 +1,6 @@
 import { Inter, Playfair_Display, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
+import defaultFavicon from "@/assets/icons/favicon.ico";
 import AppToaster from "@/components/common/AppToaster";
 import Chatbot from "@/components/chatbot/Chatbot";
 import Header from "@/components/layout/Header";
@@ -46,6 +47,7 @@ export async function generateMetadata() {
     },
     description: site.description,
     applicationName: site.name,
+    icons: { icon: site.faviconUrl || defaultFavicon.src },
     openGraph: {
       type: "website",
       siteName: site.name,

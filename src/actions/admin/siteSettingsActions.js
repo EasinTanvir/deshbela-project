@@ -28,6 +28,7 @@ export async function saveSiteSettings(formData) {
   const values = {
     name: readText(formData, "name"),
     tagline: readText(formData, "tagline"),
+    copyright: readText(formData, "copyright"),
     adsensePublisherId: readText(formData, "adsensePublisherId"),
     analyticsId: readText(formData, "analyticsId").toUpperCase(),
     socialLinks: current.socialLinks.map((link) => ({ label: link.label, href: readText(formData, `social-${link.label}`) })),
@@ -41,6 +42,7 @@ export async function saveSiteSettings(formData) {
   const errors = {};
   if (values.name.length < 2 || values.name.length > 40) errors.name = "Please write a site name between 2 and 40 letters.";
   if (values.tagline.length > 80) errors.tagline = "Please keep the tagline under 80 letters.";
+  if (values.copyright.length < 2 || values.copyright.length > 120) errors.copyright = "Please write a copyright text between 2 and 120 letters.";
   if (values.adsensePublisherId && !ADSENSE_PATTERN.test(values.adsensePublisherId)) {
     errors.adsensePublisherId = "The publisher ID looks like ca-pub- followed by 16 numbers.";
   }
@@ -56,11 +58,21 @@ export async function saveSiteSettings(formData) {
   const upload = hasNewLogo ? await readImageUpload(file) : null;
   if (upload && upload.error) errors.logo = upload.error;
 
+  const icon = formData.get("favicon");
+  const hasNewIcon = icon && typeof icon !== "string" && icon.size > 0;
+  const iconUpload = hasNewIcon ? await readImageUpload(icon) : null;
+  if (iconUpload && iconUpload.error) errors.favicon = iconUpload.error;
+  else if (hasNewIcon && iconUpload.type === "image/jpeg") errors.favicon = "Please use a PNG or WebP icon.";
+
   if (Object.keys(errors).length > 0) {
     return { status: "error", errors, values };
   }
 
-  await updateSiteSettings({ ...values, logoUrl: upload ? await saveImage(upload) : null });
+  await updateSiteSettings({
+    ...values,
+    logoUrl: upload ? await saveImage(upload) : null,
+    faviconUrl: iconUpload ? await saveImage(iconUpload) : null,
+  });
   updateTag(SITE_CONFIG_TAG);
   revalidatePath("/", "layout");
 

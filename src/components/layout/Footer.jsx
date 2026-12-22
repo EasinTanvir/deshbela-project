@@ -62,7 +62,7 @@ export default async function Footer() {
       <div className="border-t border-line">
         <Container className="flex flex-col items-center justify-between gap-1 py-4 text-xs sm:flex-row">
           <p>
-            &copy; <TodayDate format="year" /> {site.name}. All rights reserved.
+            &copy; <TodayDate format="year" /> {site.name}. {site.copyright || "All rights reserved."}
           </p>
           <p>A Real Capita Group publication</p>
         </Container>
