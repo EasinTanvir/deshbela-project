@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import DashboardLoading from "@/components/dashboard/DashboardLoading";
 import DashboardFrame from "@/components/dashboard/DashboardFrame";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import TodayDate from "@/components/common/TodayDate";
@@ -20,7 +21,7 @@ export default async function DashboardShell({ panelLabel, menu, children }) {
       dateline={
         <p className="flex items-center gap-2 text-muted">
           <span className="font-semibold text-ink">{panelLabel}</span>
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-brand" />
+          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-muted/50" />
           <TodayDate />
         </p>
       }
@@ -35,7 +36,7 @@ export default async function DashboardShell({ panelLabel, menu, children }) {
         </Suspense>
       }
     >
-      <Suspense fallback={<p className="text-muted">Loading...</p>}>{children}</Suspense>
+      <Suspense fallback={<DashboardLoading />}>{children}</Suspense>
     </DashboardFrame>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NavLinkSpinner from "@/components/dashboard/NavLinkSpinner";
 import { NAV_ICONS } from "@/components/dashboard/navIcons";
 
 export default function SidebarNav({ label, groups, activeHref }) {
@@ -19,12 +20,13 @@ export default function SidebarNav({ label, groups, activeHref }) {
                     aria-current={isActive ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${
                       isActive
-                        ? "bg-brand font-semibold text-paper shadow-sm"
+                        ? "bg-primary font-semibold text-paper"
                         : "font-medium text-ink/75 hover:bg-desk hover:text-ink"
                     }`}
                   >
                     <Icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? "text-paper" : "text-muted"}`} strokeWidth={1.75} aria-hidden="true" />
                     <span className="truncate">{link.label}</span>
+                    <NavLinkSpinner />
                   </Link>
                 </li>
               );
