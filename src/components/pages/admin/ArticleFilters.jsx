@@ -25,10 +25,10 @@ export default function ArticleFilters({ options, status, categoryId, authorId }
 
       <div>
         <label htmlFor="filter-author" className="mb-1 block text-sm font-semibold text-ink">
-          Author
+          Reporter
         </label>
         <select id="filter-author" name="author" defaultValue={authorId || ""} className={selectClass}>
-          <option value="">All authors</option>
+          <option value="">All reporters</option>
           {options.authors.map((author) => (
             <option key={author.id} value={author.id}>
               {author.name}

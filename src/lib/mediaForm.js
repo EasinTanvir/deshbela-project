@@ -15,7 +15,6 @@ export async function checkUploadedPhoto(formData) {
     sizeBytes: Number(readText(formData, "sizeBytes")) || 0,
   };
 
-  if (values.altText.length < 5) return { error: "Please describe what the photo shows." };
   if (values.altText.length > 150) return { error: "Please keep the photo description under 150 letters." };
   if (values.caption.length > 200) return { error: "Please keep the caption under 200 letters." };
   if (values.sizeBytes > MAX_IMAGE_BYTES) return { error: "The photo is too big. Please choose one under 2 MB." };

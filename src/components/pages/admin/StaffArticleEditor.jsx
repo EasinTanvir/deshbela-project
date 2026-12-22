@@ -38,10 +38,11 @@ export default async function StaffArticleEditor({ params }) {
           </span>
         )}
         {article.status === "PUBLISHED" && (
-          <Link href={`/news/${article.slug}`} className="font-semibold text-brand hover:underline">
+          <Link href={`/news/${article.slug}`} className="font-semibold text-primary hover:underline">
             View on the site
           </Link>
         )}
+        <DeleteArticleForm articleId={article.id} />
       </div>
 
       {earnings && <ArticleEarnings earnings={earnings} />}
@@ -49,7 +50,7 @@ export default async function StaffArticleEditor({ params }) {
       {article.status === "IN_REVIEW" && (
         <p className="border border-line bg-surface px-3 py-2 text-sm text-ink">
           This article is waiting for review.{" "}
-          <Link href={`/admin/reviews/${article.id}`} className="font-semibold text-brand hover:underline">
+          <Link href={`/admin/reviews/${article.id}`} className="font-semibold text-primary hover:underline">
             Review it now
           </Link>
         </p>
@@ -62,10 +63,15 @@ export default async function StaffArticleEditor({ params }) {
       )}
 
       {isEditable && (
-        <section className="max-w-3xl">
+        <section>
           <StaffArticleForm
             articleId={article.id}
             options={options}
+            selectedPhoto={
+              article.featuredImageId
+                ? { id: article.featuredImageId, file: article.image, altText: article.imageAlt }
+                : null
+            }
             initialValues={{
               title: article.title,
               categoryId: article.categoryId || "",
@@ -83,8 +89,6 @@ export default async function StaffArticleEditor({ params }) {
           />
         </section>
       )}
-
-      <DeleteArticleForm articleId={article.id} />
     </div>
   );
 }

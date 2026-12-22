@@ -15,6 +15,7 @@ import {
 } from "@/db/schema";
 import { reviewsFor } from "@/lib/adminArticleData";
 import { queryArticles } from "@/lib/articleHelpers";
+import { getPhotoChoices } from "@/lib/photoChoices";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
 import { earningFor } from "@/lib/earnings";
 import { getPaidTotal } from "@/lib/earningsData";
@@ -86,16 +87,12 @@ export async function getArticleFormOptions(userId) {
       children: allCategories.filter((category) => category.parentId === parent.id),
     }));
 
-  const photoRows = await db
-    .select()
-    .from(media)
-    .where(and(eq(media.uploadedById, userId), eq(media.type, "IMAGE")))
-    .orderBy(desc(media.createdAt));
-  const photos = photoRows.map((item) => ({ id: item.id, file: item.file, altText: item.altText }));
+  const [photoPage, tagRows] = await Promise.all([
+    getPhotoChoices({ uploadedById: userId }),
+    db.select().from(tags).orderBy(tags.name),
+  ]);
 
-  const tagRows = await db.select().from(tags).orderBy(tags.name);
-
-  return { sections, tags: tagRows, photos };
+  return { sections, tags: tagRows, photoPage };
 }
 
 export async function isValidCategory(categoryId) {
@@ -135,7 +132,7 @@ function articleFields(values, photo) {
     body: values.body,
     featuredImageId: photo ? photo.id : null,
     image: photo ? photo.file : null,
-    imageAlt: photo ? photo.altText : "",
+    imageAlt: photo ? photo.altText || values.title : "",
   };
 }
 

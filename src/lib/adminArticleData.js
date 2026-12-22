@@ -13,6 +13,7 @@ import {
   users,
 } from "@/db/schema";
 import { queryArticles } from "@/lib/articleHelpers";
+import { getPhotoChoices } from "@/lib/photoChoices";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
 import nextId from "@/lib/nextId";
 
@@ -116,18 +117,17 @@ export async function getStaffArticleFormOptions() {
       children: allCategories.filter((category) => category.parentId === parent.id),
     }));
 
-  const photoRows = await db.select().from(media).where(eq(media.type, "IMAGE")).orderBy(desc(media.createdAt));
-  const photos = photoRows.map((item) => ({ id: item.id, file: item.file, altText: item.altText }));
+  const [photoPage, authorRows, tagRows] = await Promise.all([
+    getPhotoChoices(),
+    db
+      .select({ id: users.id, name: users.name, roleId: users.roleId })
+      .from(users)
+      .where(and(inArray(users.roleId, STAFF_ROLE_IDS), eq(users.status, "ACTIVE")))
+      .orderBy(asc(users.name)),
+    db.select().from(tags).orderBy(asc(tags.name)),
+  ]);
 
-  const authorRows = await db
-    .select({ id: users.id, name: users.name })
-    .from(users)
-    .where(and(inArray(users.roleId, STAFF_ROLE_IDS), eq(users.status, "ACTIVE")))
-    .orderBy(asc(users.name));
-
-  const tagRows = await db.select().from(tags).orderBy(asc(tags.name));
-
-  return { sections, tags: tagRows, photos, authors: authorRows };
+  return { sections, tags: tagRows, photoPage, reporters: authorRows };
 }
 
 export async function isCategory(categoryId) {
@@ -147,7 +147,8 @@ export async function keepStaffIds(userIds) {
     .select({ id: users.id })
     .from(users)
     .where(and(inArray(users.id, userIds), inArray(users.roleId, STAFF_ROLE_IDS)));
-  return rows.map((row) => row.id);
+  const found = rows.map((row) => row.id);
+  return userIds.filter((userId) => found.includes(userId));
 }
 
 export async function findPhoto(mediaId) {
@@ -193,7 +194,7 @@ function contentFields(values, photo) {
     body: values.body,
     featuredImageId: photo ? photo.id : null,
     image: photo ? photo.file : null,
-    imageAlt: photo ? photo.altText : "",
+    imageAlt: photo ? photo.altText || values.title : "",
     isFeatured: values.isFeatured,
   };
 }

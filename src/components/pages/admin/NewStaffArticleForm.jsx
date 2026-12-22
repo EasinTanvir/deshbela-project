@@ -7,24 +7,22 @@ export default async function NewStaffArticleForm() {
   const options = await getStaffArticleFormOptions();
 
   return (
-    <div className="max-w-3xl">
-      <StaffArticleForm
-        options={options}
-        initialValues={{
-          title: "",
-          categoryId: "",
-          summary: "",
-          body: "",
-          metaTitle: "",
-          photoId: "",
-          tagIds: [],
-          authorIds: [user.id],
-          isFeatured: false,
-          isBreaking: false,
-          publishMode: "draft",
-          scheduledAt: "",
-        }}
-      />
-    </div>
+    <StaffArticleForm
+      options={options}
+      initialValues={{
+        title: "",
+        categoryId: "",
+        summary: "",
+        body: "",
+        metaTitle: "",
+        photoId: "",
+        tagIds: [],
+        authorIds: [user.id],
+        isFeatured: false,
+        isBreaking: false,
+        publishMode: "draft",
+        scheduledAt: "",
+      }}
+    />
   );
 }

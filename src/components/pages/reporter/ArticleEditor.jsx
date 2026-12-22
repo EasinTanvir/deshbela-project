@@ -30,17 +30,32 @@ export default async function ArticleEditor({ params }) {
             Last changed on <time dateTime={lastChanged}>{formatDay(lastChanged)}</time>
           </span>
         )}
+        {isEditable && article.status === "DRAFT" && (
+          <ActionButton
+            action={deleteDraft}
+            fields={{ articleId: article.id }}
+            className="ml-auto rounded-lg px-3 py-1.5 text-sm font-semibold text-muted hover:bg-brand-soft hover:text-brand"
+            confirmText="Delete this draft?"
+          >
+            Delete draft
+          </ActionButton>
+        )}
       </div>
 
       <EditorFeedback reviews={article.reviews} />
 
       {isEditable ? (
-        <section className="max-w-3xl">
+        <section>
           <ArticleForm
             action={saveArticleChanges}
             articleId={article.id}
             options={options}
             draftLabel="Save changes"
+            selectedPhoto={
+              article.featuredImageId
+                ? { id: article.featuredImageId, file: article.image, altText: article.imageAlt }
+                : null
+            }
             initialValues={{
               title: article.title,
               categoryId: article.categoryId || "",
@@ -51,20 +66,6 @@ export default async function ArticleEditor({ params }) {
               tagIds: article.tagIds,
             }}
           />
-
-          {article.status === "DRAFT" && (
-            <div className="mt-8 border-t border-line pt-5">
-              <p className="mb-2 text-sm text-muted">Don&apos;t need this draft any more?</p>
-              <ActionButton
-                action={deleteDraft}
-                fields={{ articleId: article.id }}
-                className="text-sm font-semibold text-brand hover:underline"
-                confirmText="Delete this draft?"
-              >
-                Delete this draft
-              </ActionButton>
-            </div>
-          )}
         </section>
       ) : (
         <ArticlePreview article={article} payRate={payRate} />

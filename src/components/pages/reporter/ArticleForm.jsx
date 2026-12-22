@@ -1,12 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { uploadMedia } from "@/actions/reporter/mediaActions";
-import FormField from "@/components/common/FormField";
+import ArticleStoryFields from "@/components/common/ArticleStoryFields";
+import SectionSelect from "@/components/common/SectionSelect";
+import TagPicker from "@/components/common/TagPicker";
+import FormActionBar from "@/components/dashboard/FormActionBar";
+import FormPanel from "@/components/dashboard/FormPanel";
+import SubmitButton from "@/components/dashboard/SubmitButton";
+import { MAX_TAGS } from "@/constants/articleRules";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
-import PhotoPicker from "@/components/common/PhotoPicker";
-import TagPicker from "@/components/common/TagPicker";
-import { MAX_TAGS } from "@/constants/articleRules";
 
 const rules = {
   title: check.text({ label: "a title", min: 10, max: 150 }),
@@ -14,100 +18,94 @@ const rules = {
   metaTitle: check.text({ label: "a search title", max: 70, required: false }),
 };
 
-export default function ArticleForm({ action, articleId, initialValues, options, draftLabel = "Save as draft" }) {
-  const { state, values, errors, pending, fieldProps, onSubmit } = useActionForm({
-    action: action,
+const steps = ["Save a draft while you write.", "Send it for review when it is ready.", "An editor checks it and publishes it."];
+
+function countWords(text) {
+  return (text || "").split(/\s+/).filter(Boolean).length;
+}
+
+export default function ArticleForm({ action, articleId, initialValues, options, selectedPhoto, draftLabel = "Save draft" }) {
+  const { errors, pending, fieldProps, onSubmit, form } = useActionForm({
+    action,
     prefix: "article",
     rules,
-    initialValues: initialValues,
+    initialValues,
   });
+  const [intent, setIntent] = useState("");
+  const watched = {
+    title: form.watch("title") ?? initialValues.title,
+    summary: form.watch("summary") ?? initialValues.summary,
+    metaTitle: form.watch("metaTitle") ?? initialValues.metaTitle,
+  };
+  const wordCount = countWords(form.watch("body") ?? initialValues.body);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
+    <form onSubmit={onSubmit} noValidate aria-busy={pending}>
       {articleId && <input type="hidden" name="articleId" value={articleId} />}
 
       {Object.keys(errors).length > 0 && (
-        <p role="alert" className="border border-brand px-3 py-2 text-sm text-brand">
+        <p role="alert" className="mb-6 rounded-lg border border-brand bg-brand-soft px-4 py-3 text-sm text-brand">
           {errors.form || "Please fix the marked fields below."}
         </p>
       )}
 
-      <FormField id="article-title" label="Headline" error={errors.title}>
-        <input type="text" {...fieldProps("title")} />
-        <p id="article-title-hint" className="mt-1 text-xs text-muted">
-          A short, clear headline. Between 10 and 150 letters.
-        </p>
-      </FormField>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-6">
+          <ArticleStoryFields
+            fieldProps={fieldProps}
+            errors={errors}
+            watched={watched}
+            wordCount={wordCount}
+            publishHint={{ summary: "", body: "At least 50 words to send for review." }}
+            photo={{ page: options.photoPage, selected: selectedPhoto, uploadAction: uploadMedia }}
+          />
+        </div>
 
-      <FormField id="article-categoryId" label="Section" error={errors.categoryId}>
-        <select {...fieldProps("categoryId")}>
-          <option value="">Choose a section</option>
-          {options.sections.map((section) => (
-            <optgroup key={section.id} label={section.name}>
-              <option value={section.id}>{section.name}</option>
-              {section.children.map((child) => (
-                <option key={child.id} value={child.id}>
-                  {child.name}
-                </option>
+        <div className="space-y-6">
+          <FormPanel title="How it works">
+            <ol className="space-y-3">
+              {steps.map((step, index) => (
+                <li key={step} className="flex gap-3 text-sm text-ink">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-xs font-semibold text-muted">
+                    {index + 1}
+                  </span>
+                  {step}
+                </li>
               ))}
-            </optgroup>
-          ))}
-        </select>
-        <p id="article-categoryId-hint" className="sr-only">
-          The section where the story will appear.
-        </p>
-      </FormField>
+            </ol>
+          </FormPanel>
 
-      <FormField id="article-summary" label="Summary" error={errors.summary}>
-        <textarea rows={3} {...fieldProps("summary")} />
-        <p id="article-summary-hint" className="mt-1 text-xs text-muted">
-          One or two sentences. It is shown under the headline and in search results.
-        </p>
-      </FormField>
-
-      <FormField id="article-body" label="Story" error={errors.body}>
-        <textarea rows={14} {...fieldProps("body")} />
-        <p id="article-body-hint" className="mt-1 text-xs text-muted">
-          Leave an empty line between paragraphs. At least 50 words to send for review.
-        </p>
-      </FormField>
-
-      <PhotoPicker
-        photos={options.photos}
-        selectedId={values.photoId}
-        error={errors.photoId}
-        uploadAction={uploadMedia}
-      />
-
-      <TagPicker tags={options.tags} selectedIds={values.tagIds} error={errors.tagIds} maxTags={MAX_TAGS} />
-
-      <FormField id="article-metaTitle" label="Search engine title (optional)" error={errors.metaTitle}>
-        <input type="text" {...fieldProps("metaTitle")} />
-        <p id="article-metaTitle-hint" className="mt-1 text-xs text-muted">
-          Shown on Google. Leave it empty to use the headline. Up to 70 letters.
-        </p>
-      </FormField>
-
-      <div className="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row">
-        <button
-          type="submit"
-          name="intent"
-          value="submit"
-          disabled={pending}
-          className="bg-brand px-6 py-2.5 text-sm font-semibold text-paper hover:bg-brand-dark disabled:opacity-60"
-        >
-          {pending ? "Saving..." : "Send for review"}
-        </button>
-        <button
-          type="submit"
-          name="intent"
-          value="draft"
-          disabled={pending}
-          className="border border-ink px-6 py-2.5 text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60"
-        >
-          {draftLabel}
-        </button>
+          <FormPanel title="Section and tags">
+            <SectionSelect sections={options.sections} fieldProps={fieldProps} error={errors.categoryId} />
+            <TagPicker tags={options.tags} selectedIds={initialValues.tagIds} error={errors.tagIds} maxTags={MAX_TAGS} showLabel />
+          </FormPanel>
+        </div>
       </div>
+
+      <FormActionBar>
+        <p className="text-sm text-muted">{wordCount} words</p>
+        <div className="flex flex-wrap gap-2">
+          <SubmitButton
+            look="plain"
+            name="intent"
+            value="draft"
+            pending={pending}
+            busy={pending && intent === "draft"}
+            onClick={() => setIntent("draft")}
+          >
+            {draftLabel}
+          </SubmitButton>
+          <SubmitButton
+            name="intent"
+            value="submit"
+            pending={pending}
+            busy={pending && intent === "submit"}
+            onClick={() => setIntent("submit")}
+          >
+            Send for review
+          </SubmitButton>
+        </div>
+      </FormActionBar>
     </form>
   );
 }

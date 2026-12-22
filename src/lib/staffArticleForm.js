@@ -51,7 +51,7 @@ export async function checkStaffArticle(values, articleId, now) {
   if (tagIds.length > MAX_TAGS) errors.tagIds = `Please choose up to ${MAX_TAGS} tags.`;
 
   const authorIds = await keepStaffIds([...new Set(values.authorIds)]);
-  if (authorIds.length === 0) errors.authorIds = "Please choose at least one author.";
+  if (authorIds.length === 0) errors.authorIds = "Please choose the reporter of the story.";
 
   const photo = values.photoId ? await findPhoto(values.photoId) : null;
   if (!values.photoId) errors.photoId = "Please choose a photo for the story.";
