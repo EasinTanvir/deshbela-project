@@ -8,15 +8,15 @@ import VideoInfo from "@/components/pages/videoDetails/VideoInfo";
 import VideoPlayer from "@/components/pages/videoDetails/VideoPlayer";
 import VideoGrid from "@/components/common/VideoGrid";
 import { getLatestVideos, getMoreVideos, getVideoBySlug } from "@/lib/videoData";
-import { getSiteConfig } from "@/lib/siteData";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 export default async function VideoDetails({ slug }) {
   const video = await getVideoBySlug(slug);
   if (!video) notFound();
 
   const [moreVideos, latestVideos] = await Promise.all([getMoreVideos(video), getLatestVideos(video.id)]);
-  const site = await getSiteConfig();
-  const videoUrl = `${site.siteUrl}/videos/${video.slug}`;
+  const siteUrl = await getSiteUrl();
+  const videoUrl = `${siteUrl}/videos/${video.slug}`;
 
   return (
     <Container className="mt-6">

@@ -8,15 +8,15 @@ import ShareLinks from "@/components/common/ShareLinks";
 import PhotoViewer from "@/components/pages/galleryDetails/PhotoViewer";
 import { getGalleryBySlug, getOtherGalleries } from "@/lib/galleryData";
 import { formatDay } from "@/lib/formatDate";
-import { getSiteConfig } from "@/lib/siteData";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 export default async function GalleryDetails({ slug }) {
   const gallery = await getGalleryBySlug(slug);
   if (!gallery) notFound();
 
   const otherGalleries = await getOtherGalleries(gallery.id);
-  const site = await getSiteConfig();
-  const galleryUrl = `${site.siteUrl}/gallery/${gallery.slug}`;
+  const siteUrl = await getSiteUrl();
+  const galleryUrl = `${siteUrl}/gallery/${gallery.slug}`;
 
   return (
     <Container className="mt-6">

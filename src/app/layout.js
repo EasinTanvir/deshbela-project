@@ -6,6 +6,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SiteChrome from "@/components/layout/SiteChrome";
 import { getSiteConfig } from "@/lib/siteData";
+import { getSiteUrl } from "@/lib/siteUrl";
 import "@/styles/globals.css";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export async function generateMetadata() {
   const site = await getSiteConfig();
 
   return {
-    metadataBase: new URL(site.siteUrl),
+    metadataBase: new URL(await getSiteUrl()),
     title: {
       default: site.seo.siteTitle,
       template: `%s | ${site.name}`,

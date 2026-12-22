@@ -29,6 +29,7 @@ import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
 import { getUserReaction, isArticleAuthor } from "@/lib/engagementData";
 import { getArticleEarningsFor } from "@/lib/earningsData";
 import { getSiteConfig } from "@/lib/siteData";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 export default async function Article({ slug }) {
   const article = await getArticleBySlug(slug);
@@ -51,8 +52,8 @@ export default async function Article({ slug }) {
 
   const earnings = user ? await getArticleEarningsFor(user, article.id) : null;
 
-  const site = await getSiteConfig();
-  const articleUrl = `${site.siteUrl}/news/${article.slug}`;
+  const [site, siteUrl] = await Promise.all([getSiteConfig(), getSiteUrl()]);
+  const articleUrl = `${siteUrl}/news/${article.slug}`;
 
   const breadcrumbItems = [];
   if (article.parentCategory) {

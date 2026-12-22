@@ -10,7 +10,7 @@ export default function ArticleSchema({ article, articleUrl, site }) {
     isAccessibleForFree: !article.isMembersOnly,
     mainEntityOfPage: articleUrl,
     author: article.authors.map((author) => ({ "@type": "Person", name: author.name })),
-    publisher: { "@type": "Organization", name: site.name, url: site.siteUrl },
+    publisher: { "@type": "Organization", name: site.name, url: new URL(articleUrl).origin },
   };
 
   return (
