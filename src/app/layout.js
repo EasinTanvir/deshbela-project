@@ -1,4 +1,4 @@
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Playfair_Display, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 import AppToaster from "@/components/common/AppToaster";
 import Chatbot from "@/components/chatbot/Chatbot";
@@ -18,6 +18,12 @@ const inter = Inter({
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 const solaimanLipi = localFont({
@@ -57,7 +63,7 @@ export async function generateMetadata() {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${solaimanLipi.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${sourceSerif.variable} ${solaimanLipi.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <SiteChrome header={<Header />} footer={<Footer />} chatbot={<Chatbot />}>
           {children}

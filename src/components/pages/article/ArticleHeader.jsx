@@ -23,19 +23,19 @@ export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved
         )}
       </div>
 
-      <h1 className="mt-2 font-serif text-3xl font-bold leading-tight text-ink md:text-4xl lg:text-[2.6rem]">
+      <h1 className="mt-3 font-serif text-[2rem] font-bold leading-[1.15] tracking-tight text-ink text-balance md:text-[2.6rem] lg:text-5xl">
         {article.title}
       </h1>
-      <p className="mt-3 font-serif text-lg leading-relaxed text-muted md:text-xl">{article.metaDescription}</p>
+      <p className="mt-4 font-body text-xl italic leading-relaxed text-ink/70 md:text-[1.4rem]">{article.metaDescription}</p>
 
-      <div className="mt-5 flex flex-col gap-4 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between print:flex-row">
+      <div className="mt-6 flex flex-col gap-4 border-y border-ink py-3 sm:flex-row sm:items-center sm:justify-between print:flex-row">
         <div>
-          <p className="text-sm text-ink">
+          <p className="text-xs font-semibold uppercase tracking-[0.15em] text-ink">
             By{" "}
             {article.authors.map((author, index) => (
               <span key={author.id}>
                 {index > 0 && " and "}
-                <Link href={`/author/${author.slug}`} className="font-semibold hover:text-brand hover:underline">
+                <Link href={`/author/${author.slug}`} className="font-bold hover:underline">
                   {author.name}
                 </Link>
               </span>

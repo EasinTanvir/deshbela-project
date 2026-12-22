@@ -13,7 +13,9 @@ export default function ArticleImage({ image, caption }) {
           className="object-cover"
         />
       </div>
-      <figcaption className="mt-2 border-b border-line pb-2 text-xs text-muted">{caption}. File photo</figcaption>
+      <figcaption className="mt-2 border-b border-line pb-2 font-body text-sm italic text-muted">
+        {caption}. <span className="not-italic text-xs uppercase tracking-wider">File photo</span>
+      </figcaption>
     </figure>
   );
 }

@@ -21,4 +21,5 @@
 
   --font-sans: var(--font-inter), Arial, sans-serif;
   --font-serif: var(--font-playfair), Georgia, serif;
+  --font-body: var(--font-source-serif), Georgia, serif;
 }

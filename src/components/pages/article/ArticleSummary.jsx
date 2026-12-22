@@ -28,19 +28,20 @@ export default function ArticleSummary({ articleId, isLoggedIn }) {
   }
 
   return (
-    <section aria-label="Story summary" className="my-5 border-y border-line py-4">
+    <section aria-label="Story summary" className="my-6 border-l-2 border-ink bg-surface px-4 py-4">
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-ink">Short on time?</p>
       {isLoggedIn ? (
         <button
           type="button"
           onClick={handleClick}
           disabled={pending}
-          className="border border-ink px-4 py-2 text-sm font-semibold text-ink hover:bg-surface disabled:opacity-60"
+          className="border border-ink bg-paper px-4 py-2 text-sm font-semibold text-ink hover:bg-ink hover:text-paper disabled:opacity-60"
         >
           {pending ? "Writing the summary..." : summary ? "Write the summary again" : "Summary of this story"}
         </button>
       ) : (
-        <p className="bg-brand px-4 py-3 text-base text-paper">
-          <Link href="/login" className="font-semibold underline underline-offset-2">
+        <p className="text-base text-ink">
+          <Link href="/login" className="font-semibold text-brand underline underline-offset-2">
             Log in
           </Link>{" "}
           to get a short summary of this story.
@@ -49,7 +50,7 @@ export default function ArticleSummary({ articleId, isLoggedIn }) {
       {summary && (
         <div className="mt-4" role="status">
           <h2 className="font-serif text-lg font-bold text-ink">In short</h2>
-          <p className="mt-1 text-base leading-relaxed text-ink">{summary}</p>
+          <p className="mt-1 font-body text-lg leading-relaxed text-ink">{summary}</p>
         </div>
       )}
     </section>

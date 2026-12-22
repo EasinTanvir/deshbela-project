@@ -13,4 +13,5 @@ body {
 html[lang="bn"] {
   --font-sans: var(--font-solaiman), sans-serif;
   --font-serif: var(--font-solaiman), serif;
+  --font-body: var(--font-solaiman), serif;
 }
