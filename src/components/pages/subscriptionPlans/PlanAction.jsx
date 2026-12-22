@@ -2,10 +2,11 @@ import Link from "next/link";
 import { getCurrentUser, homePathFor } from "@/lib/currentUser";
 import { isSubscribed } from "@/lib/subscription/subscriptionData";
 
-const primary = "block w-full bg-ink px-5 py-3 text-center text-sm font-semibold uppercase tracking-wider text-paper hover:bg-brand";
+const base = "block w-full px-5 py-3 text-center text-sm font-semibold uppercase tracking-wider";
 
-export default async function PlanAction({ paused }) {
+export default async function PlanAction({ paused, highlight = false }) {
   const user = await getCurrentUser();
+  const primary = `${base} ${highlight ? "bg-ink text-paper hover:bg-brand" : "bg-desk text-ink hover:bg-line"}`;
 
   if (!user) {
     return (

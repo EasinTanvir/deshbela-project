@@ -54,7 +54,7 @@ export default async function SubscriptionPlans() {
         {offers.map((offer) => (
           <PlanCard key={offer.plan} offer={offer} highlight={offer.plan === "YEARLY"} look="paper">
             <Suspense fallback={<span className="block h-11 bg-surface" />}>
-              <PlanAction paused={paused} />
+              <PlanAction paused={paused} highlight={offer.plan === "YEARLY"} />
             </Suspense>
           </PlanCard>
         ))}

@@ -16,7 +16,7 @@ function buttonFor(offer, { subscription, canPay, paused }) {
 
 export default function PlanChoice({ offers, subscription, canPay, paused }) {
   return (
-    <div className="grid gap-6 pt-3 md:grid-cols-2">
+    <div className="grid gap-6 md:grid-cols-2">
       {offers.map((offer) => {
         const highlight = offer.plan === "YEARLY";
         const button = buttonFor(offer, { subscription, canPay, paused });

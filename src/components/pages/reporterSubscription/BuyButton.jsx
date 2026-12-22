@@ -4,7 +4,7 @@ import { startSubscription } from "@/actions/reporter/subscriptionActions";
 import ActionButton from "@/components/common/ActionButton";
 
 export default function BuyButton({ plan, label, disabled, highlight }) {
-  const look = highlight ? "bg-primary text-paper hover:bg-primary-dark" : "border border-primary text-primary hover:bg-primary-soft";
+  const look = highlight ? "bg-ink text-paper hover:bg-primary" : "bg-desk text-ink hover:bg-line";
 
   return (
     <ActionButton
@@ -13,7 +13,7 @@ export default function BuyButton({ plan, label, disabled, highlight }) {
       reload
       disabled={disabled}
       busyText="Opening the payment page..."
-      className={`w-full rounded-lg px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed ${disabled ? "border border-line bg-desk text-muted" : look}`}
+      className={`w-full rounded-lg px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed ${disabled ? "border border-line bg-paper text-muted" : look}`}
     >
       {label}
     </ActionButton>
