@@ -16,7 +16,7 @@ export default async function Header() {
 
   return (
     <>
-      <header className="bg-paper">
+      <header className="bg-paper print:hidden">
         <div className="border-b border-line text-xs text-muted">
           <Container className="flex h-8 items-center justify-between">
             <TodayDate />
@@ -58,7 +58,7 @@ export default async function Header() {
         </Container>
       </header>
 
-      <nav aria-label="Main menu" className="sticky top-0 z-40 hidden border-y border-ink bg-paper lg:block">
+      <nav aria-label="Main menu" className="sticky top-0 z-40 hidden border-y border-ink bg-paper lg:block print:hidden">
         <Container>
           <Suspense fallback={<NavLinks categories={categories} extraLinks={site.extraNavLinks} />}>
             <ActiveNavLinks categories={categories} extraLinks={site.extraNavLinks} />

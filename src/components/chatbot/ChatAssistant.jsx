@@ -47,7 +47,7 @@ export default function ChatAssistant({ title, subtitle, placeholder, greeting, 
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={open ? `Close ${title}` : `Open ${title}`}
-        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-paper shadow-lg hover:bg-brand-dark sm:right-6"
+        className="fixed bottom-5 right-5 z-50 flex print:hidden h-14 w-14 items-center justify-center rounded-full bg-brand text-paper shadow-lg hover:bg-brand-dark sm:right-6"
       >
         {open ? (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6" aria-hidden="true">

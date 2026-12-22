@@ -2,6 +2,7 @@ import Link from "next/link";
 import CategoryBadge from "@/components/common/CategoryBadge";
 import PublishedDate from "@/components/common/PublishedDate";
 import BookmarkButton from "@/components/pages/article/BookmarkButton";
+import PrintButton from "@/components/pages/article/PrintButton";
 import ShareLinks from "@/components/common/ShareLinks";
 
 export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved }) {
@@ -27,7 +28,7 @@ export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved
       </h1>
       <p className="mt-3 font-serif text-lg leading-relaxed text-muted md:text-xl">{article.metaDescription}</p>
 
-      <div className="mt-5 flex flex-col gap-4 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-5 flex flex-col gap-4 border-y border-line py-3 sm:flex-row sm:items-center sm:justify-between print:flex-row">
         <div>
           <p className="text-sm text-ink">
             By{" "}
@@ -48,8 +49,9 @@ export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           <ShareLinks url={articleUrl} title={article.title} />
+          <PrintButton />
           <BookmarkButton articleId={article.id} isLoggedIn={isLoggedIn} isSaved={isSaved} />
         </div>
       </div>

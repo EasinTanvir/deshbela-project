@@ -10,6 +10,8 @@ import ArticleImage from "@/components/pages/article/ArticleImage";
 import ArticleSchema from "@/components/pages/article/ArticleSchema";
 import ArticleSidebar from "@/components/pages/article/ArticleSidebar";
 import ArticleSummary from "@/components/pages/article/ArticleSummary";
+import PrintFooter from "@/components/pages/article/PrintFooter";
+import PrintMasthead from "@/components/pages/article/PrintMasthead";
 import ArticleTags from "@/components/pages/article/ArticleTags";
 import ViewTracker from "@/components/pages/article/ViewTracker";
 import CommentSection from "@/components/pages/article/CommentSection";
@@ -64,36 +66,44 @@ export default async function Article({ slug }) {
       <ArticleSchema article={article} articleUrl={articleUrl} site={site} />
 
       <Container className="mt-6">
-        <Breadcrumb items={breadcrumbItems} />
+        <PrintMasthead siteName={site.name} tagline={site.tagline} />
+        <div className="print:hidden">
+          <Breadcrumb items={breadcrumbItems} />
+        </div>
 
-        <div className="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-0">
-          <article className="min-w-0 lg:col-span-8 lg:pr-8">
+        <div className="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-0 print:block">
+          <article className="min-w-0 lg:col-span-8 lg:pr-8 print:pr-0">
             <ArticleHeader article={article} articleUrl={articleUrl} isLoggedIn={Boolean(user)} isSaved={saved} />
             <ArticleImage image={article.image} caption={article.imageAlt} />
-            <ArticleSummary articleId={article.id} isLoggedIn={Boolean(user)} />
+            <div className="print:hidden">
+              <ArticleSummary articleId={article.id} isLoggedIn={Boolean(user)} />
+            </div>
             <ArticleBody paragraphs={article.paragraphs} isMembersOnly={article.isMembersOnly} />
-            <ArticleTags tags={article.tags} />
-            {earnings && <ArticleEarnings earnings={earnings} />}
-            <ArticleActions articleId={article.id} reactions={reactions} isLoggedIn={Boolean(user)} userReaction={userReaction} />
+            <div className="print:hidden">
+              <ArticleTags tags={article.tags} />
+              {earnings && <ArticleEarnings earnings={earnings} />}
+              <ArticleActions articleId={article.id} reactions={reactions} isLoggedIn={Boolean(user)} userReaction={userReaction} />
+            </div>
+            <PrintFooter siteName={site.name} url={articleUrl} />
           </article>
 
-          <aside className="lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
+          <aside className="lg:col-span-4 lg:border-l lg:border-line lg:pl-8 print:hidden">
             <ArticleSidebar latest={latest} mostRead={mostRead} />
           </aside>
         </div>
       </Container>
 
-      <Container className="mt-10">
+      <Container className="mt-10 print:hidden">
         <AdSlot />
       </Container>
 
-      <Container className="mt-10 lg:grid lg:grid-cols-12">
+      <Container className="mt-10 lg:grid lg:grid-cols-12 print:hidden">
         <div className="lg:col-span-8 lg:pr-8">
           <CommentSection comments={comments} articleId={article.id} isLoggedIn={Boolean(user)} canDelete={canDelete} />
         </div>
       </Container>
 
-      <Container className="mt-10">
+      <Container className="mt-10 print:hidden">
         <RelatedNews articles={related} categoryName={article.category.name} />
       </Container>
     </>

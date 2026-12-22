@@ -9,7 +9,7 @@ export default async function Footer() {
   const categories = await getMainCategories();
 
   return (
-    <footer className="mt-14 border-t-4 border-ink bg-surface text-sm text-muted">
+    <footer className="mt-14 border-t-4 border-ink bg-surface text-sm text-muted print:hidden">
       <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Link href="/" className="font-serif text-3xl font-bold text-ink">
