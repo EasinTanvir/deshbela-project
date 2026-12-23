@@ -10,7 +10,7 @@ export default function SubscriptionCard({ subscription, cheapestPerMonth, pause
     return (
       <section className="flex flex-wrap items-center gap-4 rounded-xl border border-warn/30 bg-warn/5 p-5">
         <Crown className="h-8 w-8 shrink-0 text-warn" strokeWidth={1.5} aria-hidden="true" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-48 flex-1">
           <SubscriberBadge />
           <p className="mt-1.5 text-sm text-ink">
             {planName(subscription.plan)} plan until <span className="font-semibold">{formatDay(subscription.endsAt)}</span> ·{" "}
@@ -35,7 +35,7 @@ export default function SubscriptionCard({ subscription, cheapestPerMonth, pause
       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-paper">
         <Sparkles className="h-5 w-5" aria-hidden="true" />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-48 flex-1">
         <p className="font-semibold text-ink">Write faster with a subscription</p>
         <p className="text-sm text-muted">
           AI writing tools, a personal assistant and top place in the news feed, from {cheapestPerMonth} taka a month.
