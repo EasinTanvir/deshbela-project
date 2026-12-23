@@ -52,6 +52,7 @@ first login.
 | `GROQ_API_KEY`, `GROQ_MODEL` | AI story summary, chat assistants and the AI writing helper |
 | `STORE_ID`, `STORE_PASSWD` | SSLCommerz store for reporter subscriptions |
 | `SSLCOMMERZ_MODE` | Leave empty for the sandbox, `live` for real payments |
+| `NEXT_PUBLIC_JWPLAYER_LIBRARY_URL` | JW Player for `.m3u8` live streams. Without it, hls.js plays them |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Emails to reporters from the earnings page |
 | `AUTH_TRUST_HOST` | Only when the site runs behind a proxy |
 
@@ -191,7 +192,7 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 | `/admin/subscription-payments`, `/admin/subscription-payments/[id]` | Subscription payments and invoices | Editor, Admin |
 | `/admin/subscription-discounts` | Flat and percentage discounts | Editor, Admin |
 | `/admin/podcasts` | Podcast episodes by link | Editor, Admin |
-| `/admin/live` | Live streams by link | Editor, Admin |
+| `/admin/live` | Live streams by link (YouTube, Facebook, Vimeo, `.m3u8`) | Editor, Admin |
 | `/admin/ads` | Banner and AdSense ads | Admin |
 | `/admin/ad-scripts` | Ad scripts and the pages they show on | Editor, Admin |
 | `/admin/messages` | Contact messages and advertiser inquiries | Admin |

@@ -39,7 +39,7 @@ export default function StreamForm({ stream }) {
       <FormField id="stream-streamUrl" label="Link of the live stream" error={errors.streamUrl}>
         <input type="url" placeholder="https://" {...fieldProps("streamUrl")} />
         <p className="mt-1 text-xs text-muted">
-          Paste any live link: YouTube, Facebook, Vimeo or any other site. It plays here when the site allows it, otherwise it opens on the original site. It plays on the Live page as soon as you add it. Adding a new stream ends
+          Paste any live link: YouTube, Facebook, Vimeo or a direct HLS stream ending in .m3u8. The right player is picked from the link. Links from other sites play here when the site allows it, otherwise they open on the original site. It plays on the Live page as soon as you add it. Adding a new stream ends
           the one that is live now.
         </p>
       </FormField>

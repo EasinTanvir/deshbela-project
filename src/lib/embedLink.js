@@ -1,5 +1,6 @@
 const AUDIO_FILE = /\.(mp3|m4a|aac|wav|ogg|oga)$/i;
 const VIDEO_FILE = /\.(mp4|webm|mov)$/i;
+const STREAM_FILE = /\.m3u8$/i;
 const YOUTUBE_ID = /^[\w-]{6,20}$/;
 
 function youtubeId(url, host) {
@@ -37,6 +38,7 @@ export function readLink(link) {
     if (id && /^\d+$/.test(id)) return { kind: "frame", src: `https://player.vimeo.com/video/${id}`, provider: "Vimeo" };
   }
 
+  if (STREAM_FILE.test(url.pathname)) return { kind: "stream", src: link, provider: "HLS stream" };
   if (AUDIO_FILE.test(url.pathname)) return { kind: "audio", src: link, provider: "audio file" };
   if (VIDEO_FILE.test(url.pathname)) return { kind: "video", src: link, provider: "video file" };
 

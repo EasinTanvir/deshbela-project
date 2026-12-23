@@ -1,3 +1,4 @@
+import StreamPlayer from "@/components/common/StreamPlayer";
 import { readLink } from "@/lib/embedLink";
 
 export default function LinkPlayer({ link, title }) {
@@ -26,6 +27,8 @@ export default function LinkPlayer({ link, title }) {
       </div>
     );
   }
+
+  if (media.kind === "stream") return <StreamPlayer src={media.src} title={title} />;
 
   if (media.kind === "audio") {
     return (
