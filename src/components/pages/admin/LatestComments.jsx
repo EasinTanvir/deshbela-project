@@ -20,6 +20,7 @@ export default function LatestComments({ comments }) {
             )}{" "}
             · <time dateTime={comment.createdAt}>{formatDate(comment.createdAt)}</time>
             {comment.status === "PENDING" && <span className="ml-1 font-semibold text-brand">· waiting for approval</span>}
+            {comment.status === "HIDDEN" && <span className="ml-1 font-semibold text-muted">· hidden</span>}
           </p>
         </li>
       ))}

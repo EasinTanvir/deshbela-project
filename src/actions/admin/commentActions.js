@@ -22,6 +22,22 @@ export async function approveComment(formData) {
   return { status: "success", message: "Comment approved." };
 }
 
+export async function hideComment(formData) {
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
+
+  await setCommentStatus(readText(formData, "commentId"), "HIDDEN");
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Comment hidden from the site." };
+}
+
+export async function showComment(formData) {
+  if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
+
+  await setCommentStatus(readText(formData, "commentId"), "APPROVED");
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Comment shown on the site again." };
+}
+
 export async function removeComment(formData) {
   if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
