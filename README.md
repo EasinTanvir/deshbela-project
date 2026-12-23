@@ -248,8 +248,11 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 - Stories have NewsArticle schema markup. Meta titles and descriptions can be edited.
 
 ### Language
-- The site is written in English. The বাংলা button uses Chrome's built-in Translator API to translate the page on
-  the reader's own computer. The choice is remembered.
+- The site is written in English. The বাংলা button translates the page in every browser, on phones too, and the
+  choice is remembered.
+  - When Chrome's built-in Translator is ready on the device, it is used, so nothing leaves the reader's computer.
+  - Otherwise the text is sent to `/api/translate`. It uses Google Translate, with Groq as a backup, and keeps
+    every answer in the `translations` table so the same text is never translated twice.
 - `/bangla-converter` converts Bijoy text to Unicode and back.
 
 ### Ads

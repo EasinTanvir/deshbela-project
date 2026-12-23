@@ -64,3 +64,10 @@ export const adScripts = pgTable("ad_scripts", {
   status: text("status").notNull().default("ACTIVE"),
   updatedAt: isoTime("updated_at").notNull(),
 });
+
+export const translations = pgTable("translations", {
+  id: text("id").primaryKey(),
+  language: text("language").notNull(),
+  source: text("source").notNull(),
+  text: text("text").notNull(),
+});

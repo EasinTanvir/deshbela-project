@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { apiClient } from "@/lib/http/apiClient";
 
 const SAVED_LANGUAGE_KEY = "deshbela-language";
 const TRANSLATOR_OPTIONS = { sourceLanguage: "en", targetLanguage: "bn" };
 const SKIPPED_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "CODE"]);
-const NOT_SUPPORTED = "Translation needs Chrome on a computer. You can also right-click and choose Translate.";
+const GROUP_SIZE = 40;
+const FAILED = "Bangla could not be loaded. Please try again.";
 
 function findEnglishText(originals, translations) {
   const found = [];
@@ -29,29 +31,70 @@ function findEnglishText(originals, translations) {
   return found;
 }
 
+async function chromeTranslator() {
+  if (!("Translator" in self)) return null;
+  try {
+    if ((await self.Translator.availability(TRANSLATOR_OPTIONS)) !== "available") return null;
+    return await self.Translator.create(TRANSLATOR_OPTIONS);
+  } catch {
+    return null;
+  }
+}
+
+async function askServer(texts) {
+  const { data } = await apiClient.post("/translate", { texts }, { timeout: 60000 });
+  return data.translations || {};
+}
+
 export default function TranslateButton() {
   const [language, setLanguage] = useState("en");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const translatorRef = useRef(null);
+  const translatorRef = useRef(undefined);
   const originalsRef = useRef(new Map());
   const translationsRef = useRef(new Map());
   const cacheRef = useRef(new Map());
+  const queueRef = useRef(Promise.resolve());
+
+  function requestText(texts) {
+    const cache = cacheRef.current;
+    const missing = texts.filter((text) => !cache.has(text));
+    const translator = translatorRef.current;
+
+    if (translator) {
+      for (const text of missing) cache.set(text, translator.translate(text).catch(() => text));
+      return;
+    }
+
+    for (let start = 0; start < missing.length; start += GROUP_SIZE) {
+      const group = missing.slice(start, start + GROUP_SIZE);
+      const reply = queueRef.current.then(() => askServer(group));
+      queueRef.current = reply.catch(() => {});
+      for (const text of group) {
+        cache.set(
+          text,
+          reply.then(
+            (found) => found[text] || text,
+            () => {
+              cache.delete(text);
+              setMessage(FAILED);
+              return text;
+            },
+          ),
+        );
+      }
+    }
+  }
 
   async function translatePage() {
-    const translator = translatorRef.current;
-    if (!translator) return;
-
     const nodes = findEnglishText(originalsRef.current, translationsRef.current);
+    requestText([...new Set(nodes.map((node) => originalsRef.current.get(node).trim()))]);
+
     await Promise.all(
       nodes.map(async (node) => {
         const original = originalsRef.current.get(node);
-        const text = original.trim();
-        if (!cacheRef.current.has(text)) {
-          cacheRef.current.set(text, translator.translate(text).catch(() => text));
-        }
-        const translated = await cacheRef.current.get(text);
-        if (node.nodeValue !== original) return;
+        const translated = await cacheRef.current.get(original.trim());
+        if (node.nodeValue !== original || translated === original.trim()) return;
 
         const start = original.match(/^\s*/)[0];
         const end = original.match(/\s*$/)[0];
@@ -75,7 +118,7 @@ export default function TranslateButton() {
   }
 
   async function loadBangla() {
-    translatorRef.current ??= await self.Translator.create(TRANSLATOR_OPTIONS);
+    if (translatorRef.current === undefined) translatorRef.current = await chromeTranslator();
     document.documentElement.lang = "bn";
     localStorage.setItem(SAVED_LANGUAGE_KEY, "bn");
     setLanguage("bn");
@@ -83,35 +126,25 @@ export default function TranslateButton() {
   }
 
   async function showBangla() {
-    if (!("Translator" in self)) {
-      setMessage(NOT_SUPPORTED);
-      return;
-    }
-
     setBusy(true);
     setMessage("");
     try {
-      if ((await self.Translator.availability(TRANSLATOR_OPTIONS)) === "unavailable") {
-        setMessage(NOT_SUPPORTED);
-        return;
-      }
       await loadBangla();
     } catch {
-      setMessage("Bangla could not be loaded. Please try again.");
+      setMessage(FAILED);
     } finally {
       setBusy(false);
     }
   }
 
-  const restoreBangla = useEffectEvent(() => loadBangla().catch(() => {}));
+  const restoreBangla = useEffectEvent(() => showBangla());
 
   const translateNewText = useEffectEvent(() => translatePage());
 
   useEffect(() => {
-    if (localStorage.getItem(SAVED_LANGUAGE_KEY) !== "bn" || !("Translator" in self)) return;
-    self.Translator.availability(TRANSLATOR_OPTIONS).then((state) => {
-      if (state === "available") restoreBangla();
-    });
+    if (localStorage.getItem(SAVED_LANGUAGE_KEY) !== "bn") return;
+    const timer = setTimeout(restoreBangla, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -142,7 +175,7 @@ export default function TranslateButton() {
       {message && (
         <p
           role="status"
-          className="absolute right-0 top-6 z-50 w-64 border border-line bg-paper p-3 text-xs text-ink"
+          className="absolute right-0 top-6 z-50 w-64 max-w-[80vw] border border-line bg-paper p-3 text-xs text-ink"
         >
           {message}
           <button type="button" onClick={() => setMessage("")} className="mt-2 block font-semibold hover:underline">
