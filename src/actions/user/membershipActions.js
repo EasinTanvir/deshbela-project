@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/currentUser";
 import { createMembership, getPlan } from "@/lib/membershipData";
 
@@ -13,7 +12,6 @@ export async function buyMembership(formData) {
   if (!plan) return { status: "error", message: "This plan does not exist." };
 
   await createMembership(user.id, plan);
-  revalidatePath("/account/membership");
 
   return {
     status: "success",
