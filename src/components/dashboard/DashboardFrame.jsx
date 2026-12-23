@@ -60,7 +60,7 @@ export default function DashboardFrame({ brand, sidebar, dateline, actions, chil
           {actions}
         </header>
 
-        <main className="min-w-0 flex-1 p-3 sm:p-6 lg:p-8 print:p-0">
+        <main className="min-w-0 flex-1 p-3 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24 print:p-0">
           <div className="mx-auto max-w-7xl rounded-2xl border border-line bg-paper p-4 shadow-sm sm:p-6 lg:p-8 print:border-0 print:p-0 print:shadow-none">{children}</div>
         </main>
       </div>
