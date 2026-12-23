@@ -35,7 +35,7 @@ npm run dev
 Open http://localhost:3000 in the browser.
 
 `db:migrate` creates the tables. `db:seed` clears every table and loads the base data: roles, categories,
-membership plans, ad places, static pages, site settings and one administrator. Do not run it on a site with real
+ad places, static pages, site settings and one administrator. Do not run it on a site with real
 content.
 
 The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`. Change the password after the
@@ -75,7 +75,7 @@ first login.
 | User | What they can do |
 |---|---|
 | Visitor | Reads news, searches, shares, watches videos, uses the Bangla converter and the news chat assistant. |
-| Reader | Everything a visitor can do. Also comments, reacts, saves stories, gets a personal feed, AI story summaries, notifications and a membership. Can apply to become a reporter. |
+| Reader | Everything a visitor can do. Also comments, reacts, saves stories and gets AI story summaries. Can apply to become a reporter. |
 | Reporter | Writes stories and sends them for review. Sees own dashboard, performance and earnings. Regular reporters earn nothing; monetized reporters earn from views. Can buy a reporter subscription. |
 | Editor | Reviews, approves, schedules and publishes stories. Breaking news, comments, tags, media, applications, earnings, podcasts, live, ad scripts and subscriptions. |
 | Administrator | Everything an editor can do, plus categories, users and roles, reporters, banner ads, messages, website pages, SEO and site settings. |
@@ -89,7 +89,7 @@ the server.
 src/
   app/                        routes; each page.js only imports its page component
     (admin)/admin/            route groups: the folder in brackets is not part of the URL
-    (reporter)/reporter/      (admin), (reporter), (account), (login), (membership), (videos), (gallery)
+    (reporter)/reporter/      (admin), (reporter), (account), (login), (videos), (gallery)
     api/                      article views, Auth.js, EdgeStore, subscription payment callbacks and invoice PDFs
     opengraph-image.js        share images (also under news, videos and gallery)
   assets/fonts/               font files for share images and invoices
@@ -140,7 +140,6 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 | `/live` | Live stream | 4.7 |
 | `/gallery`, `/gallery/[slug]` | Photo galleries and photo viewer | 4.7 |
 | `/podcasts` | Podcast episodes with a player | 4.7 |
-| `/membership`, `/membership/result` | Reader membership plans and result | 4.6 |
 | `/become-a-reporter` | Reporter application form and its status | 4.5 |
 | `/reporter-subscription` | Reporter subscription plans, features and questions | 4.5, 4.6 |
 | `/bangla-converter` | Bijoy to Unicode and back | 4.12 |
@@ -154,9 +153,6 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 |---|---|
 | `/account` | Profile and password |
 | `/account/bookmarks` | Saved stories |
-| `/account/feed` | Personal feed from favourite sections |
-| `/account/notifications` | Newsletter and breaking news alerts |
-| `/account/membership` | Current plan and payment history |
 
 ### Reporter desk
 
@@ -219,7 +215,7 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 - Subscribers get:
   - the AI writing helper,
   - a personal desk assistant,
-  - their stories from the last 7 days first in the home feed, section pages and reader feeds,
+  - their stories from the last 7 days first on the home page and section pages,
   - first place in the monetization list on `/admin/reporters`,
   - a Subscriber badge on the desk and in the admin lists.
 - Payment goes through SSLCommerz. The gateway result is checked with the SSLCommerz validation API before the plan
@@ -263,6 +259,6 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 ## Not built yet
 
 These SRS pages are still open: `/admin/videos`, `/admin/galleries`, `/admin/reporters/[id]`, `/admin/ads/[id]`,
-`/admin/sponsored`, `/admin/memberships`, `/admin/newsletter`, `/admin/notifications`, `/admin/reports`,
-`/sitemap.xml`, `/news-sitemap.xml`, `/robots.txt` and the web app manifest. Reader membership on `/membership`
-does not use a payment gateway yet; choosing a plan creates the membership directly.
+`/admin/sponsored`, `/admin/newsletter`, `/admin/notifications`, `/admin/reports`,
+`/news-sitemap.xml` and the web app manifest. Readers do not pay: the only subscription is the reporter
+subscription through SSLCommerz.

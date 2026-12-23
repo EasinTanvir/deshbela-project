@@ -7,7 +7,6 @@ import { hashPassword } from "../src/lib/passwords.js";
 import adPlacements from "./seed-data/adPlacements.js";
 import adScripts from "./seed-data/adScripts.js";
 import categories from "./seed-data/categories.js";
-import membershipPlans from "./seed-data/membershipPlans.js";
 import pages from "./seed-data/pages.js";
 import roles from "./seed-data/roles.js";
 import siteConfig from "./seed-data/siteConfig.js";
@@ -41,9 +40,6 @@ const clearOrder = [
   schema.galleryItems,
   schema.galleries,
   schema.media,
-  schema.payments,
-  schema.memberships,
-  schema.membershipPlans,
   schema.pushSubscriptions,
   schema.newsletterSubscribers,
   schema.categoryPreferences,
@@ -69,7 +65,6 @@ const steps = [
   [schema.roles, roles],
   [schema.users, [admin]],
   [schema.categories, categories],
-  [schema.membershipPlans, membershipPlans],
   [schema.pages, pages],
   [schema.adPlacements, adPlacements],
   [schema.adScripts, adScripts],

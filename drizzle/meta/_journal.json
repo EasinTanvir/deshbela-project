@@ -57,6 +57,13 @@
       "when": 1798005141302,
       "tag": "0007_workable_excalibur",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798031658880,
+      "tag": "0008_mysterious_jocasta",
+      "breakpoints": true
     }
   ]
 }

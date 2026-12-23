@@ -31,14 +31,6 @@ export const ACCOUNT_MENU = [
     links: [
       { label: "My profile", href: "/account", icon: "UserRound" },
       { label: "Saved news", href: "/account/bookmarks", icon: "Bookmark" },
-      { label: "My news feed", href: "/account/feed", icon: "Newspaper" },
-      { label: "Notifications", href: "/account/notifications", icon: "Bell" },
-    ],
-  },
-  {
-    label: "Membership",
-    links: [
-      { label: "My membership", href: "/account/membership", icon: "CreditCard" },
       { label: "Become a reporter", href: "/become-a-reporter", icon: "PenLine" },
     ],
   },

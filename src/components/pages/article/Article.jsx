@@ -79,7 +79,7 @@ export default async function Article({ slug }) {
             <div className="print:hidden">
               <ArticleSummary articleId={article.id} isLoggedIn={Boolean(user)} />
             </div>
-            <ArticleBody paragraphs={article.paragraphs} isMembersOnly={article.isMembersOnly} />
+            <ArticleBody paragraphs={article.paragraphs} />
             <div className="print:hidden">
               <ArticleTags tags={article.tags} />
               {earnings && <ArticleEarnings earnings={earnings} />}

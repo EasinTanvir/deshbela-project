@@ -228,7 +228,6 @@ export async function createStaffArticle(userId, values, photo, publishing, now)
     ...contentFields(values, photo),
     ...publishingFields(null, publishing, now),
     ...(await breakingFields(null, values.isBreaking)),
-    isMembersOnly: false,
     viewCount: 0,
     publishedAt: publishing.mode === "now" ? now : null,
     createdAt: now,
