@@ -3,7 +3,7 @@ import SectionTitle from "@/components/common/SectionTitle";
 
 export default function SiteInfoLinks({ links, activeHref }) {
   return (
-    <nav aria-label="About DESHBELA">
+    <nav aria-label="About DESHBELA" className="hidden lg:block">
       <SectionTitle title="About DESHBELA" />
       <ul className="divide-y divide-line">
         {links.map((link) => (
