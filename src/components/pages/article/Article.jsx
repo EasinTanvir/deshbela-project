@@ -105,7 +105,7 @@ export default async function Article({ slug }) {
       </Container>
 
       <Container className="mt-10 print:hidden">
-        <RelatedNews articles={related} categoryName={article.category.name} />
+        <RelatedNews articles={related} />
       </Container>
     </>
   );
