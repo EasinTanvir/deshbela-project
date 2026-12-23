@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 export default function MobileMenu({ categories, extraLinks }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const close = () => setOpen(false);
+  const linkClass = (href) =>
+    `block px-4 py-3 hover:text-brand ${pathname === href ? "font-semibold text-brand" : "text-ink"}`;
 
   return (
     <div className="lg:hidden">
@@ -45,20 +49,30 @@ export default function MobileMenu({ categories, extraLinks }) {
 
             <ul className="divide-y divide-line text-base">
               <li>
-                <Link href="/" onClick={close} className="block px-4 py-3 font-semibold text-brand">
+                <Link href="/" onClick={close} aria-current={pathname === "/" ? "page" : undefined} className={linkClass("/")}>
                   Home
                 </Link>
               </li>
               {categories.map((category) => (
                 <li key={category.id}>
-                  <Link href={`/category/${category.slug}`} onClick={close} className="block px-4 py-3 text-ink hover:text-brand">
+                  <Link
+                    href={`/category/${category.slug}`}
+                    onClick={close}
+                    aria-current={pathname === `/category/${category.slug}` ? "page" : undefined}
+                    className={linkClass(`/category/${category.slug}`)}
+                  >
                     {category.name}
                   </Link>
                 </li>
               ))}
               {extraLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} onClick={close} className="block px-4 py-3 text-ink hover:text-brand">
+                  <Link
+                    href={link.href}
+                    onClick={close}
+                    aria-current={pathname === link.href ? "page" : undefined}
+                    className={linkClass(link.href)}
+                  >
                     {link.label}
                   </Link>
                 </li>
