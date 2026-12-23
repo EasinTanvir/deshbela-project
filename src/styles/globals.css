@@ -15,3 +15,7 @@ html[lang="bn"] {
   --font-serif: var(--font-solaiman), serif;
   --font-body: var(--font-solaiman), serif;
 }
+
+html[lang="bn"] [class*="tracking-"] {
+  letter-spacing: normal;
+}
