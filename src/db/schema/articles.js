@@ -32,7 +32,6 @@ export const articles = pgTable(
     isBreaking: boolean("is_breaking").notNull().default(false),
     breakingPriority: integer("breaking_priority").notNull().default(0),
     isFeatured: boolean("is_featured").notNull().default(false),
-    isMembersOnly: boolean("is_members_only").notNull().default(false),
     viewCount: integer("view_count").notNull().default(0),
     publishedAt: isoTime("published_at"),
     scheduledAt: isoTime("scheduled_at"),
