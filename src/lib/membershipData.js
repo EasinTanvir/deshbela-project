@@ -11,7 +11,7 @@ function withMonthlyPrice(plan) {
 }
 
 export async function getMembershipPlans() {
-  const plans = await db.select().from(membershipPlans).orderBy(membershipPlans.id);
+  const plans = await db.select().from(membershipPlans).orderBy(membershipPlans.durationDays);
   return plans.map(withMonthlyPrice);
 }
 

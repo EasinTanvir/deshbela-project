@@ -34,7 +34,7 @@ export default function PlanCard({ plan, isBestValue }) {
     <article
       className={`flex flex-col border p-6 ${isBestValue ? "border-2 border-ink" : "border-line"}`}
     >
-      <p className={`h-4 text-xs font-semibold uppercase tracking-wider ${isBestValue ? "text-brand" : "text-muted"}`}>
+      <p className={`h-4 text-xs font-semibold uppercase tracking-wider ${isBestValue ? "text-brand" : "hidden text-muted sm:block"}`}>
         {isBestValue ? "Best value" : ""}
       </p>
       <h3 className="mt-2 font-serif text-2xl font-bold text-ink">{plan.name}</h3>
