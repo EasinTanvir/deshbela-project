@@ -7,7 +7,7 @@ export default function ArticleSchema({ article, articleUrl, site }) {
     image: article.image ? [article.image] : [],
     datePublished: article.publishedAt,
     articleSection: article.category.name,
-    isAccessibleForFree: !article.isMembersOnly,
+    isAccessibleForFree: true,
     mainEntityOfPage: articleUrl,
     author: article.authors.map((author) => ({ "@type": "Person", name: author.name })),
     publisher: { "@type": "Organization", name: site.name, url: new URL(articleUrl).origin },

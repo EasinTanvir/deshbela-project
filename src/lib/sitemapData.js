@@ -14,7 +14,6 @@ const FIXED_PAGES = [
   "/gallery",
   "/live",
   "/podcasts",
-  "/membership",
   "/become-a-reporter",
   "/about",
   "/contact",

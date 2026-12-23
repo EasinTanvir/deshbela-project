@@ -16,11 +16,6 @@ export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved
 
       <div>
         <CategoryBadge category={article.category} />
-        {article.isMembersOnly && (
-          <span className="ml-2 border-l border-line pl-2 text-xs font-semibold uppercase tracking-wider text-muted">
-            Members only
-          </span>
-        )}
       </div>
 
       <h1 className="mt-3 font-serif text-[2rem] font-bold leading-[1.15] tracking-tight text-ink text-balance md:text-[2.6rem] lg:text-5xl">

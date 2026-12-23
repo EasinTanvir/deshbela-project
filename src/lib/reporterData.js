@@ -147,7 +147,6 @@ export async function createArticle(userId, values, photo, status, now) {
     isBreaking: false,
     breakingPriority: 0,
     isFeatured: false,
-    isMembersOnly: false,
     viewCount: 0,
     scheduledAt: null,
     publishedAt: null,

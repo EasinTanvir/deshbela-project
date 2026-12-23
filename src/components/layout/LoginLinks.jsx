@@ -9,9 +9,6 @@ export default function LoginLinks() {
       >
         Become a reporter
       </Link>
-      {/* <Link href="/membership" className="font-semibold text-ink hover:underline">
-        Membership
-      </Link> */}
       <Link href="/login" className="font-semibold text-ink hover:underline">
         Log in
       </Link>
