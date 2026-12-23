@@ -14,7 +14,8 @@ export default async function VideoDetails({ slug }) {
   const video = await getVideoBySlug(slug);
   if (!video) notFound();
 
-  const [moreVideos, latestVideos] = await Promise.all([getMoreVideos(video), getLatestVideos(video.id)]);
+  const latestVideos = await getLatestVideos(video.id);
+  const moreVideos = await getMoreVideos(video, latestVideos.map((item) => item.id));
   const siteUrl = await getSiteUrl();
   const videoUrl = `${siteUrl}/videos/${video.slug}`;
 
@@ -43,9 +44,11 @@ export default async function VideoDetails({ slug }) {
         </aside>
       </div>
 
-      <div className="mt-12">
-        <VideoGrid title="More Videos" videos={moreVideos} />
-      </div>
+      {moreVideos.length > 0 && (
+        <div className="mt-12">
+          <VideoGrid title="More Videos" videos={moreVideos} />
+        </div>
+      )}
     </Container>
   );
 }

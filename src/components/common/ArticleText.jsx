@@ -19,9 +19,15 @@ export default function ArticleText({ article }) {
         </figure>
       )}
       <div className="mt-4 space-y-4 leading-relaxed text-ink">
-        {paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
+        {paragraphs.map((paragraph, index) =>
+          /^#{2,3}\s/.test(paragraph) ? (
+            <h3 key={index} className="pt-2 font-serif text-xl font-bold text-ink">
+              {paragraph.replace(/^#{2,3}\s+/, "")}
+            </h3>
+          ) : (
+            <p key={index}>{paragraph}</p>
+          ),
+        )}
       </div>
     </article>
   );

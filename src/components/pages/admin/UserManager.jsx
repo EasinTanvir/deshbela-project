@@ -25,8 +25,7 @@ export default async function UserManager({ searchParams }) {
       </section>
 
       <p className="text-sm text-muted">
-        Reporters, editors and administrators must enter a code sent by email when they log in. Blocked users can not
-        log in.
+        Blocked users can not log in.
       </p>
 
       <nav aria-label="Filter by role">

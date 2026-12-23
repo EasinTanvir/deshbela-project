@@ -28,8 +28,8 @@ export async function getVideoBySlug(slug) {
   return (await getSortedVideos()).find((video) => video.slug === slug) || null;
 }
 
-export async function getMoreVideos(video, limit = 4) {
-  const others = (await getSortedVideos()).filter((item) => item.id !== video.id);
+export async function getMoreVideos(video, skipIds = [], limit = 4) {
+  const others = (await getSortedVideos()).filter((item) => item.id !== video.id && !skipIds.includes(item.id));
   const sameCategory = others.filter((item) => item.categoryId === video.categoryId);
   const rest = others.filter((item) => item.categoryId !== video.categoryId);
 
