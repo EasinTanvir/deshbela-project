@@ -17,7 +17,7 @@ export default function ArticleSidebar({ latest, mostRead }) {
         </ul>
       </section>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center empty:hidden">
         <AdSlot size="rectangle" page="article" />
       </div>
 

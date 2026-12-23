@@ -65,7 +65,7 @@ export default async function Home() {
         </div>
       </Container>
 
-      <Container className="mt-10">
+      <Container className="mt-10 empty:hidden">
         <AdSlot page="home" />
       </Container>
 
@@ -78,7 +78,7 @@ export default async function Home() {
             <SectionTitle title="Breaking" size="small" />
             <BreakingSlider items={breaking} />
           </div>
-          <div className="flex justify-center">
+          <div className="flex justify-center empty:hidden">
             <AdSlot size="rectangle" page="home" />
           </div>
         </div>
