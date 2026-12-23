@@ -28,7 +28,7 @@ export default function LoadMoreNews({ articles, pageSize = 6, showCategory = fa
         className={
           layout === "list"
             ? "divide-y divide-line"
-            : `grid gap-x-6 gap-y-8 sm:grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`
+            : `grid gap-x-6 gap-y-6 sm:grid-cols-2 sm:gap-y-8 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`
         }
       >
         {articles.slice(0, shown).map((article) => (
@@ -39,6 +39,7 @@ export default function LoadMoreNews({ articles, pageSize = 6, showCategory = fa
               showSummary={!showExcerpt}
               showExcerpt={showExcerpt}
               showCategory={showCategory}
+              compact
             />
           </li>
         ))}

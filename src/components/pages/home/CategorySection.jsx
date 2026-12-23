@@ -16,15 +16,15 @@ export default function CategorySection({ category, articles }) {
           <NewsCard article={lead} variant="horizontal" showCategory={false} showSummary />
         </div>
       ) : (
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-0">
-          <div className="lg:col-span-5 lg:pr-6">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-0">
+          <div className="md:col-span-5 md:pr-6">
             <NewsCard article={lead} variant="large" showCategory={false} />
           </div>
 
-          <div className="space-y-6 lg:col-span-7 lg:border-l lg:border-line lg:pl-6">
+          <div className="space-y-6 md:col-span-7 md:border-l md:border-line md:pl-6">
             <div className="grid gap-6 sm:grid-cols-2">
               {photoCards.map((article) => (
-                <NewsCard key={article.id} article={article} showCategory={false} />
+                <NewsCard key={article.id} article={article} showCategory={false} compact />
               ))}
             </div>
 

@@ -37,7 +37,7 @@ export default function FeaturedNews({ articles }) {
               key={article.id}
               className="border-line md:border-l md:px-4 md:[&:nth-child(3n+1)]:border-l-0 md:[&:nth-child(3n+1)]:pl-0 md:[&:nth-child(3n)]:pr-0"
             >
-              <NewsCard article={article} showCategory={false} />
+              <NewsCard article={article} showCategory={false} compact />
             </li>
           ))}
         </ul>

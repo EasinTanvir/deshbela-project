@@ -7,10 +7,10 @@ export default function OtherSections({ articles }) {
   return (
     <section aria-label="More from other sections" className="mb-10">
       <SectionTitle title="More from other sections" />
-      <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-x-6 gap-y-6 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
         {articles.map((article) => (
           <li key={article.id}>
-            <NewsCard article={article} showSummary />
+            <NewsCard article={article} showSummary compact />
           </li>
         ))}
       </ul>

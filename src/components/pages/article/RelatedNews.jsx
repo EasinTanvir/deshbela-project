@@ -10,7 +10,7 @@ export default function RelatedNews({ articles, categoryName }) {
       <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {articles.map((article) => (
           <li key={article.id} className="border-t border-line pt-4">
-            <NewsCard article={article} showExcerpt showCategory={false} />
+            <NewsCard article={article} showExcerpt showCategory={false} compact />
           </li>
         ))}
       </ul>
