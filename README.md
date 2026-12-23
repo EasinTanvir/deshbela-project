@@ -154,9 +154,6 @@ They return `{ status, message, errors, redirectTo }` and the form shows a toast
 |---|---|
 | `/account` | Profile and password |
 | `/account/bookmarks` | Saved stories |
-| `/account/feed` | Personal feed from favourite sections |
-| `/account/notifications` | Newsletter and breaking news alerts |
-| `/account/membership` | Current plan and payment history |
 
 ### Reporter desk
 
