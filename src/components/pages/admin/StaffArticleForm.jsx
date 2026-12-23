@@ -14,6 +14,8 @@ import { MAX_TAGS } from "@/constants/articleRules";
 import { fieldClass, useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
 
+const keepOption = { value: "keep", label: "Keep where it is", hint: "Saves your changes and leaves the story at its current step.", button: "Save changes" };
+
 const publishOptions = [
   { value: "draft", label: "Draft", hint: "Hidden from readers while you work on it.", button: "Save draft" },
   { value: "now", label: "Publish now", hint: "Goes live on the site when you save.", button: "Publish story" },
@@ -70,7 +72,8 @@ export default function StaffArticleForm({ articleId, initialValues, options, se
     metaTitle: form.watch("metaTitle") ?? initialValues.metaTitle,
   };
   const wordCount = countWords(form.watch("body") ?? initialValues.body);
-  const chosen = publishOptions.find((option) => option.value === publishMode) || publishOptions[0];
+  const modeOptions = initialValues.publishMode === "keep" ? [keepOption, ...publishOptions] : publishOptions;
+  const chosen = modeOptions.find((option) => option.value === publishMode) || modeOptions[0];
   const reporterSlots = Math.max(2, initialValues.authorIds.length);
 
   return (
@@ -101,7 +104,7 @@ export default function StaffArticleForm({ articleId, initialValues, options, se
             <fieldset>
               <legend className="sr-only">Publishing</legend>
               <div className="space-y-2">
-                {publishOptions.map((option) => (
+                {modeOptions.map((option) => (
                   <label
                     key={option.value}
                     className="flex cursor-pointer gap-3 rounded-lg border border-line p-3 hover:bg-desk has-[:checked]:border-primary has-[:checked]:bg-primary-soft"

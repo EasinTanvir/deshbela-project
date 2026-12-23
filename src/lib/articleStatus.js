@@ -16,10 +16,6 @@ export function statusFromSlug(slug) {
   return status ? status.value : null;
 }
 
-export function canReporterEdit(status) {
-  return status === "DRAFT" || status === "REJECTED";
-}
-
-export function canStaffEdit(status) {
-  return status === "DRAFT" || status === "SCHEDULED" || status === "PUBLISHED";
+export function isOnSite(status) {
+  return status === "PUBLISHED" || status === "SCHEDULED";
 }

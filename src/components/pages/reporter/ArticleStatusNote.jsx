@@ -1,19 +1,18 @@
 import Link from "next/link";
-import ArticleText from "@/components/common/ArticleText";
 import { earningFor, formatTaka, isPaidReporter } from "@/lib/earnings";
 import formatDate from "@/lib/formatDate";
 
 function statusNote(article) {
   if (article.status === "IN_REVIEW") {
-    return "This article is with the editor. You can change it again if the editor sends it back.";
+    return "This article is with the editor. Any change you save here is what the editor will see.";
   }
   if (article.status === "SCHEDULED") {
-    return `The editor has approved this article. It will be published on ${formatDate(article.scheduledAt)}.`;
+    return `The editor has approved this article. It will be published on ${formatDate(article.scheduledAt)}. Changes you save go out with it.`;
   }
-  return `Published on ${formatDate(article.publishedAt)}.`;
+  return `Published on ${formatDate(article.publishedAt)}. Changes you save show on the site straight away.`;
 }
 
-export default function ArticlePreview({ article, payRate }) {
+export default function ArticleStatusNote({ article, payRate }) {
   return (
     <div className="max-w-3xl">
       <p className="border border-line bg-surface px-3 py-2 text-sm text-ink">
@@ -40,10 +39,6 @@ export default function ArticlePreview({ article, payRate }) {
           </div>
         </dl>
       )}
-
-      <div className="mt-6">
-        <ArticleText article={article} />
-      </div>
     </div>
   );
 }
