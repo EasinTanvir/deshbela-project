@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { checkArticle, readArticleForm } from "@/lib/articleForm";
-import { canReporterEdit } from "@/lib/articleStatus";
+import { isOnSite } from "@/lib/articleStatus";
 import { getCurrentUser } from "@/lib/currentUser";
 import { createArticle, deleteArticle, getReporterArticle, updateArticle } from "@/lib/reporterData";
 
@@ -49,39 +49,38 @@ export async function saveArticleChanges(formData) {
   const articleId = formData.get("articleId");
   const article = typeof articleId === "string" ? await getReporterArticle(user.id, articleId) : null;
 
-  if (!article || !canReporterEdit(article.status)) {
-    return {
-      status: "error",
-        errors: { form: "This article is with the editor and can not be changed now." },
-      values,
-    };
+  if (!article) {
+    return { status: "error", errors: { form: "This article was not found." }, values };
   }
 
-  const { errors, photo, tagIds, slug } = await checkArticle(user.id, values, article.id);
+  const keepsStatus = isOnSite(article.status) || article.status === "IN_REVIEW";
+  const checkValues = keepsStatus ? { ...values, intent: "submit" } : values;
+  const { errors, photo, tagIds, slug } = await checkArticle(user.id, checkValues, article.id);
   if (Object.keys(errors).length > 0) {
     return { status: "error", errors, values };
   }
 
-  const status = values.intent === "submit" ? "IN_REVIEW" : article.status;
+  const sendsToEditor = values.intent === "submit" && !isOnSite(article.status);
+  const status = sendsToEditor ? "IN_REVIEW" : article.status;
   await updateArticle(article.id, { ...values, tagIds, slug }, photo, status, new Date().toISOString());
 
-  revalidatePath("/reporter", "layout");
+  revalidatePath("/", "layout");
   return {
     status: "success",
-    message: values.intent === "submit" ? "Article sent to the editor." : "Draft saved.",
+    message: sendsToEditor ? "Article sent to the editor." : "Changes saved.",
     redirectTo: "/reporter/articles",
   };
 }
 
-export async function deleteDraft(formData) {
+export async function deleteOwnArticle(formData) {
   const user = await getReporter();
   if (!user) return { status: "error", message: "You are not allowed to do this." };
 
   const articleId = formData.get("articleId");
   const article = typeof articleId === "string" ? await getReporterArticle(user.id, articleId) : null;
-  if (!article || article.status !== "DRAFT") return { status: "error", message: "Only drafts can be deleted." };
+  if (!article) return { status: "error", message: "This article was not found." };
 
   await deleteArticle(article.id);
-  revalidatePath("/reporter", "layout");
+  revalidatePath("/", "layout");
   return { status: "success", message: "Deleted.", redirectTo: "/reporter/articles" };
 }

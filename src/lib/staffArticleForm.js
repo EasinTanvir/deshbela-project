@@ -3,7 +3,7 @@ import { findPhoto, isCategory, keepStaffIds, keepValidTagIds } from "@/lib/admi
 import { makeUniqueSlug } from "@/lib/articleHelpers";
 import { dhakaInputToIso } from "@/lib/dhakaTime";
 
-const PUBLISH_MODES = ["draft", "now", "schedule"];
+const PUBLISH_MODES = ["draft", "keep", "now", "schedule"];
 
 function readText(formData, name) {
   const value = formData.get(name);
@@ -60,7 +60,7 @@ export async function checkStaffArticle(values, articleId, now) {
 
   const publishing = { mode: values.publishMode, scheduledAt: null };
 
-  if (values.publishMode !== "draft") {
+  if (values.publishMode === "now" || values.publishMode === "schedule") {
     const wordCount = values.body.split(/\s+/).filter(Boolean).length;
 
     if (!values.categoryId) errors.categoryId = "Please choose a section.";

@@ -210,6 +210,7 @@ function publishingFields(article, publishing, now) {
   if (publishing.mode === "schedule") {
     return { status: "SCHEDULED", scheduledAt: publishing.scheduledAt };
   }
+  if (publishing.mode === "keep" && article) return {};
   return { status: "DRAFT", scheduledAt: null };
 }
 

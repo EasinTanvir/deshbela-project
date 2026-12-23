@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/common/Container";
 import TodayDate from "@/components/common/TodayDate";
@@ -11,8 +12,11 @@ export default async function Footer() {
     <footer className="mt-14 border-t-4 border-ink bg-surface text-sm text-muted print:hidden">
       <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Link href="/" className="font-serif text-3xl font-bold text-ink">
-            {site.name}
+          <Link href="/" className="inline-flex flex-wrap items-center gap-3">
+            {site.logoUrl && (
+              <Image src={site.logoUrl} alt="" width={240} height={90} className="h-10 w-auto max-w-32 object-contain mix-blend-multiply" />
+            )}
+            <span className={`font-serif text-2xl font-bold text-ink ${site.logoUrl ? "border-l border-line pl-3" : ""}`}>{site.name}</span>
           </Link>
           <p className="mt-3 leading-relaxed">{site.description}</p>
           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1">

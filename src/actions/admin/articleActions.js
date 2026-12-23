@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { createStaffArticle, deleteStaffArticle, getArticleForStaff, updateStaffArticle } from "@/lib/adminArticleData";
-import { canStaffEdit } from "@/lib/articleStatus";
 import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
 import { checkStaffArticle, readStaffArticleForm } from "@/lib/staffArticleForm";
 
@@ -22,8 +21,8 @@ export async function saveStaffArticle(formData) {
 
   const articleId = formData.get("articleId");
   const article = typeof articleId === "string" && articleId ? await getArticleForStaff(articleId) : null;
-  if (articleId && (!article || !canStaffEdit(article.status))) {
-    return errorState({ form: "This article can not be changed from here." }, values);
+  if (articleId && !article) {
+    return errorState({ form: "This article was not found." }, values);
   }
 
   const now = new Date().toISOString();
@@ -35,7 +34,7 @@ export async function saveStaffArticle(formData) {
   else await createStaffArticle(user.id, cleanValues, photo, publishing, now);
 
   revalidatePath("/", "layout");
-  const messages = { now: "Article published.", schedule: "Article scheduled.", draft: "Draft saved." };
+  const messages = { now: "Article published.", schedule: "Article scheduled.", draft: "Draft saved.", keep: "Changes saved." };
   return { status: "success", message: messages[publishing.mode] || "Article saved.", redirectTo: "/admin/articles" };
 }
 

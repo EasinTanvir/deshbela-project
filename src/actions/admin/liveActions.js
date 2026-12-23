@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
 import { deleteStream, getStreamForAdmin, saveStream, setStreamStatus } from "@/lib/liveAdminData";
+import { LIVE_TAG } from "@/lib/liveData";
 
 const STATUSES = ["LIVE", "ENDED"];
 
@@ -43,6 +44,7 @@ export async function submitStream(formData) {
 
   await saveStream({ id: values.streamId || null, title: values.title, streamUrl: values.streamUrl });
 
+  updateTag(LIVE_TAG);
   revalidatePath("/", "layout");
   return {
     status: "success",
@@ -60,6 +62,7 @@ export async function changeStreamStatus(formData) {
   if (!stream || !STATUSES.includes(status)) return { status: "error", message: "This stream was not found." };
 
   await setStreamStatus(stream.id, status);
+  updateTag(LIVE_TAG);
   revalidatePath("/", "layout");
   return { status: "success", message: status === "LIVE" ? "The stream is live now." : "The stream has ended." };
 }
@@ -68,6 +71,7 @@ export async function removeStream(formData) {
   if (!(await isAllowed())) return { status: "error", message: "You are not allowed to do this." };
 
   await deleteStream(readText(formData, "streamId"));
+  updateTag(LIVE_TAG);
   revalidatePath("/", "layout");
   return { status: "success", message: "Stream deleted." };
 }

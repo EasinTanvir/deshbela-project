@@ -27,7 +27,7 @@ function countWords(text) {
   return (text || "").split(/\s+/).filter(Boolean).length;
 }
 
-export default function ArticleForm({ action, articleId, initialValues, options, selectedPhoto, aiTools = false, draftLabel = "Save draft" }) {
+export default function ArticleForm({ action, articleId, initialValues, options, selectedPhoto, aiTools = false, draftLabel = "Save draft", canSend = true }) {
   const { errors, pending, fieldProps, onSubmit, form } = useActionForm({
     action,
     prefix: "article",
@@ -105,7 +105,7 @@ export default function ArticleForm({ action, articleId, initialValues, options,
         <p className="text-sm text-muted">{wordCount} words</p>
         <div className="flex flex-wrap gap-2">
           <SubmitButton
-            look="plain"
+            look={canSend ? "plain" : undefined}
             name="intent"
             value="draft"
             pending={pending}
@@ -114,15 +114,17 @@ export default function ArticleForm({ action, articleId, initialValues, options,
           >
             {draftLabel}
           </SubmitButton>
-          <SubmitButton
-            name="intent"
-            value="submit"
-            pending={pending}
-            busy={pending && intent === "submit"}
-            onClick={() => setIntent("submit")}
-          >
-            Send for review
-          </SubmitButton>
+          {canSend && (
+            <SubmitButton
+              name="intent"
+              value="submit"
+              pending={pending}
+              busy={pending && intent === "submit"}
+              onClick={() => setIntent("submit")}
+            >
+              Send for review
+            </SubmitButton>
+          )}
         </div>
       </FormActionBar>
     </form>
