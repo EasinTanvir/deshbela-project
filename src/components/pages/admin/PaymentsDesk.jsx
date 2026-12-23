@@ -27,7 +27,7 @@ export default async function PaymentsDesk() {
             No reporter is monetized yet. Set a pay rate in Reporters first.
           </p>
         ) : (
-          <div className="-mx-5 overflow-x-auto">
+          <div className="relative -mx-5 overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs text-muted">
