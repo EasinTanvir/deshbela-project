@@ -39,27 +39,28 @@ export default async function Header() {
         </div>
 
         <Container className="relative flex items-center justify-between py-4 lg:justify-center lg:py-7">
-          <Link href="/" className="flex min-w-0 items-center gap-3 sm:gap-4 lg:gap-6">
-            {site.logoUrl && (
+          <Link href="/" className="flex min-w-0 items-center">
+            {site.logoUrl ? (
               <Image
                 src={site.logoUrl}
-                alt=""
+                alt={site.name}
                 width={240}
                 height={90}
                 preload
-                className="h-9 w-auto max-w-28 object-contain mix-blend-multiply sm:h-12 sm:max-w-40 lg:h-24 lg:max-w-72"
+                className="h-12 w-auto max-w-40 object-contain mix-blend-multiply sm:h-16 sm:max-w-56 lg:h-24 lg:max-w-80"
               />
+            ) : (
+              <span className="lg:text-center">
+                <span className="block font-serif text-2xl font-black uppercase leading-none tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-6xl">
+                  {site.name}
+                </span>
+                <span className="mt-2 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted sm:flex lg:justify-center">
+                  <span className="h-px w-8 bg-ink lg:w-16" />
+                  {site.tagline}
+                  <span className="h-px w-8 bg-ink lg:w-16" />
+                </span>
+              </span>
             )}
-            <span className={site.logoUrl ? "min-w-0 border-l border-line pl-3 sm:pl-4 lg:pl-6" : "lg:text-center"}>
-              <span className="block font-serif text-2xl font-black uppercase leading-none tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-6xl">
-                {site.name}
-              </span>
-              <span className={`mt-2 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted sm:flex ${site.logoUrl ? "" : "lg:justify-center"}`}>
-                {!site.logoUrl && <span className="h-px w-8 bg-ink lg:w-16" />}
-                {site.tagline}
-                <span className="h-px w-8 bg-ink lg:w-16" />
-              </span>
-            </span>
           </Link>
 
           <div className="flex items-center gap-1 lg:absolute lg:right-8 lg:top-1/2 lg:-translate-y-1/2">
