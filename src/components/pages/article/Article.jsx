@@ -67,7 +67,7 @@ export default async function Article({ slug }) {
       <ArticleSchema article={article} articleUrl={articleUrl} site={site} />
 
       <Container className="mt-6">
-        <PrintMasthead siteName={site.name} tagline={site.tagline} />
+        <PrintMasthead site={site} />
         <div className="print:hidden">
           <Breadcrumb items={breadcrumbItems} />
         </div>

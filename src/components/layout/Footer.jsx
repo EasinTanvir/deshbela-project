@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/common/Container";
+import SiteLogo from "@/components/common/SiteLogo";
 import TodayDate from "@/components/common/TodayDate";
 import NewsletterForm from "@/components/layout/NewsletterForm";
 import { getMainCategories, getSiteConfig } from "@/lib/siteData";
@@ -13,11 +13,7 @@ export default async function Footer() {
       <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Link href="/" className="inline-flex items-center">
-            {site.logoUrl ? (
-              <Image src={site.logoUrl} alt={site.name} width={240} height={90} className="h-12 w-auto max-w-44 object-contain mix-blend-multiply" />
-            ) : (
-              <span className="font-serif text-2xl font-bold text-ink">{site.name}</span>
-            )}
+            <SiteLogo site={site} imageClass="h-12 max-w-44" textClass="font-serif text-2xl font-bold text-ink" />
           </Link>
           <p className="mt-3 leading-relaxed">{site.description}</p>
           <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1">

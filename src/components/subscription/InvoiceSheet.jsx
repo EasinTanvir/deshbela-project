@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import SiteLogo from "@/components/common/SiteLogo";
 import PrintButton from "@/components/subscription/PrintButton";
 import { formatTaka } from "@/lib/earnings";
 import { formatDay } from "@/lib/formatDate";
@@ -22,7 +23,11 @@ export default function InvoiceSheet({ payment, site }) {
       <article className="mx-auto max-w-3xl rounded-xl border border-line p-6 sm:p-10 print:max-w-none print:border-0 print:p-0">
         <header className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink pb-4">
           <div>
-            <p className="font-[family-name:var(--font-playfair)] text-3xl font-black uppercase tracking-tight text-ink">{site.name}</p>
+            <SiteLogo
+              site={site}
+              imageClass="h-14 max-w-48"
+              textClass="block font-[family-name:var(--font-playfair)] text-3xl font-black uppercase tracking-tight text-ink"
+            />
             <p className="text-sm text-muted">Reporter subscription</p>
           </div>
           <div className="text-right">

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import Container from "@/components/common/Container";
+import SiteLogo from "@/components/common/SiteLogo";
 import TodayDate from "@/components/common/TodayDate";
 import AccountLinks from "@/components/layout/AccountLinks";
 import ActiveNavLinks from "@/components/layout/ActiveNavLinks";
@@ -65,18 +65,12 @@ export default async function Header() {
 function Brand({ site, imageClass }) {
   return (
     <Link href="/" className="flex shrink-0 items-center py-2">
-      {site.logoUrl ? (
-        <Image
-          src={site.logoUrl}
-          alt={site.name}
-          width={240}
-          height={90}
-          preload
-          className={`w-auto object-contain mix-blend-multiply ${imageClass}`}
-        />
-      ) : (
-        <span className="font-serif text-2xl font-black uppercase leading-none tracking-tight text-ink">{site.name}</span>
-      )}
+      <SiteLogo
+        site={site}
+        imageClass={imageClass}
+        preload
+        textClass="font-serif text-2xl font-black uppercase leading-none tracking-tight text-ink"
+      />
     </Link>
   );
 }
