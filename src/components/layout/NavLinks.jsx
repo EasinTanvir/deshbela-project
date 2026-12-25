@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export default function NavLinks({ categories, extraLinks, activePath = "" }) {
   const linkClass = (href) =>
-    `block px-3 py-2.5 hover:text-brand ${activePath === href ? "text-brand" : "text-ink"}`;
+    `block whitespace-nowrap px-2 py-5 2xl:px-3 hover:text-brand ${activePath === href ? "text-brand" : "text-ink"}`;
 
   return (
-    <ul className="flex items-center justify-center text-[13px] font-semibold uppercase tracking-wide">
+    <ul className="mx-auto flex w-max items-center text-[13px] font-semibold uppercase tracking-wide">
       <li>
         <Link href="/" className={linkClass("/")}>
           Home

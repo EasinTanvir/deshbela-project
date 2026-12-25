@@ -38,55 +38,61 @@ export default async function Header() {
           </Container>
         </div>
 
-        <Container className="relative flex items-center justify-between py-4 lg:justify-center lg:py-7">
-          <Link href="/" className="flex min-w-0 items-center">
-            {site.logoUrl ? (
-              <Image
-                src={site.logoUrl}
-                alt={site.name}
-                width={240}
-                height={90}
-                preload
-                className="h-12 w-auto max-w-40 object-contain mix-blend-multiply sm:h-16 sm:max-w-56 lg:h-24 lg:max-w-80"
-              />
-            ) : (
-              <span className="lg:text-center">
-                <span className="block font-serif text-2xl font-black uppercase leading-none tracking-tight text-ink sm:text-4xl md:text-5xl lg:text-6xl">
-                  {site.name}
-                </span>
-                <span className="mt-2 hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-muted sm:flex lg:justify-center">
-                  <span className="h-px w-8 bg-ink lg:w-16" />
-                  {site.tagline}
-                  <span className="h-px w-8 bg-ink lg:w-16" />
-                </span>
-              </span>
-            )}
-          </Link>
-
-          <div className="flex items-center gap-1 lg:absolute lg:right-8 lg:top-1/2 lg:-translate-y-1/2">
-            <Link
-              href="/search"
-              aria-label="Search news"
-              className="flex h-10 items-center gap-2 px-2 text-sm font-semibold text-ink hover:text-brand"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-4-4" strokeLinecap="round" />
-              </svg>
-              <span className="hidden lg:inline">Search</span>
-            </Link>
+        <Container className="flex items-center justify-between py-3 lg:hidden">
+          <Brand site={site} imageClass="h-12 max-w-40 sm:h-14 sm:max-w-52" />
+          <div className="flex items-center gap-1">
+            <SearchLink />
             <MobileMenu categories={categories} extraLinks={site.extraNavLinks} />
           </div>
         </Container>
       </header>
 
-      <nav aria-label="Main menu" className="sticky top-0 z-40 hidden border-y border-ink bg-paper lg:block print:hidden">
-        <Container>
-          <Suspense fallback={<NavLinks categories={categories} extraLinks={site.extraNavLinks} />}>
-            <ActiveNavLinks categories={categories} extraLinks={site.extraNavLinks} />
-          </Suspense>
+      <nav aria-label="Main menu" className="sticky top-0 z-40 hidden border-b border-ink bg-paper lg:block print:hidden">
+        <Container className="flex items-center gap-4">
+          <Brand site={site} imageClass="h-12 max-w-40" />
+          <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
+            <Suspense fallback={<NavLinks categories={categories} extraLinks={site.extraNavLinks} />}>
+              <ActiveNavLinks categories={categories} extraLinks={site.extraNavLinks} />
+            </Suspense>
+          </div>
+          <SearchLink />
         </Container>
       </nav>
     </>
+  );
+}
+
+function Brand({ site, imageClass }) {
+  return (
+    <Link href="/" className="flex shrink-0 items-center py-2">
+      {site.logoUrl ? (
+        <Image
+          src={site.logoUrl}
+          alt={site.name}
+          width={240}
+          height={90}
+          preload
+          className={`w-auto object-contain mix-blend-multiply ${imageClass}`}
+        />
+      ) : (
+        <span className="font-serif text-2xl font-black uppercase leading-none tracking-tight text-ink">{site.name}</span>
+      )}
+    </Link>
+  );
+}
+
+function SearchLink() {
+  return (
+    <Link
+      href="/search"
+      aria-label="Search news"
+      className="flex h-10 shrink-0 items-center gap-2 px-2 text-sm font-semibold text-ink hover:text-brand"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-4-4" strokeLinecap="round" />
+      </svg>
+      <span className="hidden 2xl:inline">Search</span>
+    </Link>
   );
 }
