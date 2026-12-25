@@ -65,7 +65,7 @@ export default async function Footer() {
       </Container>
 
       <div className="border-t border-line">
-        <Container className="flex flex-col items-center gap-1 pb-20 pt-4 text-center text-xs">
+        <Container className="flex flex-col items-center gap-1 pb-20 pt-4 text-center text-xs sm:flex-row sm:justify-between sm:gap-4 sm:text-left">
           <p>
             &copy; <TodayDate format="year" /> {site.name}. {site.copyright}
           </p>
