@@ -60,6 +60,9 @@ export default async function Home() {
           <TopStories articles={sideStories} />
         </div>
         <div className="min-w-0 space-y-8 lg:order-3 lg:col-span-3 lg:pl-6">
+          <div className="flex justify-center empty:hidden">
+            <AdSlot size="rectangle" page="home" />
+          </div>
           <TrendingNews articles={trending} />
           <JustIn articles={latest} />
         </div>
@@ -77,9 +80,6 @@ export default async function Home() {
           <div>
             <SectionTitle title="Breaking" size="small" />
             <BreakingSlider items={breaking} />
-          </div>
-          <div className="flex justify-center empty:hidden">
-            <AdSlot size="rectangle" page="home" />
           </div>
         </div>
       </Container>
