@@ -10,6 +10,7 @@ import LiveStatusLink from "@/components/layout/LiveStatusLink";
 import LoginLinks from "@/components/layout/LoginLinks";
 import MobileMenu from "@/components/layout/MobileMenu";
 import NavLinks from "@/components/layout/NavLinks";
+import SearchPopup from "@/components/layout/SearchPopup";
 import TranslateButton from "@/components/layout/TranslateButton";
 import { getMainCategories, getSiteConfig } from "@/lib/siteData";
 
@@ -41,8 +42,8 @@ export default async function Header() {
         <Container className="flex items-center justify-between py-3 lg:hidden">
           <Brand site={site} imageClass="h-12 max-w-40 sm:h-14 sm:max-w-52" />
           <div className="flex items-center gap-1">
-            <SearchLink />
-            <MobileMenu categories={categories} extraLinks={site.extraNavLinks} />
+            <SearchPopup />
+            <MobileMenu site={site} categories={categories} extraLinks={site.extraNavLinks} />
           </div>
         </Container>
       </header>
@@ -55,7 +56,7 @@ export default async function Header() {
               <ActiveNavLinks categories={categories} extraLinks={site.extraNavLinks} />
             </Suspense>
           </div>
-          <SearchLink />
+          <SearchPopup />
         </Container>
       </nav>
     </>
@@ -71,22 +72,6 @@ function Brand({ site, imageClass }) {
         preload
         textClass="font-serif text-2xl font-black uppercase leading-none tracking-tight text-ink"
       />
-    </Link>
-  );
-}
-
-function SearchLink() {
-  return (
-    <Link
-      href="/search"
-      aria-label="Search news"
-      className="flex h-10 shrink-0 items-center gap-2 px-2 text-sm font-semibold text-ink hover:text-brand"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" />
-        <path d="M20 20l-4-4" strokeLinecap="round" />
-      </svg>
-      <span className="hidden 2xl:inline">Search</span>
     </Link>
   );
 }

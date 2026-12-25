@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import SiteLogo from "@/components/common/SiteLogo";
 
-export default function MobileMenu({ categories, extraLinks }) {
+export default function MobileMenu({ site, categories, extraLinks }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setOpen(false);
@@ -36,7 +37,7 @@ export default function MobileMenu({ categories, extraLinks }) {
             className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-line bg-paper"
           >
             <div className="flex items-center justify-between border-b-2 border-ink px-4 py-3">
-              <span className="font-serif text-2xl font-bold text-ink">DESHBELA</span>
+              <SiteLogo site={site} imageClass="h-10 max-w-36" textClass="font-serif text-2xl font-bold text-ink" />
               <button
                 type="button"
                 onClick={close}

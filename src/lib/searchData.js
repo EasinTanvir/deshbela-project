@@ -57,7 +57,7 @@ function dhakaDay() {
   return sql`((${articles.publishedAt} at time zone 'Asia/Dhaka')::date)`;
 }
 
-export async function searchNews(filters) {
+export async function searchNews(filters, limit) {
   const conditions = [];
 
   filters.q
@@ -85,5 +85,18 @@ export async function searchNews(filters) {
     conditions.push(inArray(articles.id, links.map((link) => link.articleId)));
   }
 
-  return queryPublished({ where: conditions.length > 0 ? and(...conditions) : undefined });
+  return queryPublished({ where: conditions.length > 0 ? and(...conditions) : undefined, limit });
+}
+
+export async function quickSearch(text) {
+  const q = text.trim().slice(0, 80);
+  if (q.length < 2) return [];
+
+  const results = await searchNews({ q, category: "", author: "", from: "", to: "" }, 6);
+  return results.map((article) => ({
+    id: article.id,
+    title: article.title,
+    slug: article.slug,
+    category: article.category?.name ?? "",
+  }));
 }
