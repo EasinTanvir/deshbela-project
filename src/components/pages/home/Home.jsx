@@ -81,6 +81,7 @@ export default async function Home() {
             <SectionTitle title="Breaking" size="small" />
             <BreakingSlider items={breaking} />
           </div>
+          <PopularNews articles={popular} />
         </div>
       </Container>
 
@@ -105,10 +106,6 @@ export default async function Home() {
 
       <Container className="mt-12">
         <VideoNews videos={videos} />
-      </Container>
-
-      <Container className="mt-12">
-        <PopularNews articles={popular} />
       </Container>
 
       <Container className="mt-12">
