@@ -1,11 +1,10 @@
-import SectionTitle from "@/components/common/SectionTitle";
 import CommentForm from "@/components/pages/article/CommentForm";
 import CommentItem from "@/components/pages/article/CommentItem";
 
 export default function CommentSection({ comments, articleId, isLoggedIn, canDelete }) {
   return (
     <section id="comments" aria-label="Comments">
-      <SectionTitle title={`Comments (${comments.total})`} />
+      <h2 className="mb-5 font-serif text-2xl font-bold tracking-tight text-ink">Comments ({comments.total})</h2>
 
       <CommentForm articleId={articleId} isLoggedIn={isLoggedIn} />
 
