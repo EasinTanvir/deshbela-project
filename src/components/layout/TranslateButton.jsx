@@ -8,6 +8,18 @@ const TRANSLATOR_OPTIONS = { sourceLanguage: "en", targetLanguage: "bn" };
 const SKIPPED_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "CODE"]);
 const GROUP_SIZE = 40;
 const FAILED = "Bangla could not be loaded. Please try again.";
+const BANGLA_DIGITS = "০১২৩৪৫৬৭৮৯";
+const BANGLA_TIME = { am: "এএম", pm: "পিএম" };
+
+function hasLetters(text) {
+  return /[A-Za-z]/.test(text);
+}
+
+function banglaNumbers(text) {
+  return text
+    .replace(/(\d)\s*(am|pm)\b/gi, (match, digit, period) => `${digit} ${BANGLA_TIME[period.toLowerCase()]}`)
+    .replace(/\d/g, (digit) => BANGLA_DIGITS[digit]);
+}
 
 function findEnglishText(originals, translations) {
   const found = [];
@@ -17,7 +29,7 @@ function findEnglishText(originals, translations) {
       if (!parent || SKIPPED_TAGS.has(parent.tagName) || parent.closest("[data-no-translate]")) {
         return NodeFilter.FILTER_REJECT;
       }
-      if (!/[A-Za-z]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+      if (!/[A-Za-z0-9]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
       if (translations.get(node) === node.nodeValue) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     },
@@ -88,13 +100,15 @@ export default function TranslateButton() {
 
   async function translatePage() {
     const nodes = findEnglishText(originalsRef.current, translationsRef.current);
-    requestText([...new Set(nodes.map((node) => originalsRef.current.get(node).trim()))]);
+    const texts = nodes.map((node) => originalsRef.current.get(node).trim()).filter(hasLetters);
+    requestText([...new Set(texts)]);
 
     await Promise.all(
       nodes.map(async (node) => {
         const original = originalsRef.current.get(node);
-        const translated = await cacheRef.current.get(original.trim());
-        if (node.nodeValue !== original || translated === original.trim()) return;
+        const text = original.trim();
+        const translated = banglaNumbers(hasLetters(text) ? await cacheRef.current.get(text) : text);
+        if (node.nodeValue !== original || translated === text) return;
 
         const start = original.match(/^\s*/)[0];
         const end = original.match(/\s*$/)[0];
