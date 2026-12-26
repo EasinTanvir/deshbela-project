@@ -31,7 +31,7 @@ export default async function DashboardShell({ panelLabel, menu, children }) {
         </p>
       }
       sidebar={
-        <DashboardSidebar site={site} panelLabel={panelLabel}>
+        <DashboardSidebar site={site}>
           {menu}
         </DashboardSidebar>
       }
