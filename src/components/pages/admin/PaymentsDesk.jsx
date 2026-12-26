@@ -2,12 +2,12 @@ import Link from "next/link";
 import StatCard from "@/components/common/StatCard";
 import ReporterPhoto from "@/components/common/ReporterPhoto";
 import DashboardCard from "@/components/dashboard/DashboardCard";
-import { requireEditor } from "@/lib/currentUser";
+import { requireAdmin } from "@/lib/currentUser";
 import { formatTaka } from "@/lib/earnings";
 import { getReporterEarnings } from "@/lib/earningsData";
 
 export default async function PaymentsDesk() {
-  await requireEditor();
+  await requireAdmin();
   const monetized = (await getReporterEarnings()).filter((row) => row.isApproved).sort((a, b) => b.due - a.due);
   const waiting = monetized.filter((row) => row.due > 0);
   const totalDue = waiting.reduce((sum, row) => sum + row.due, 0);

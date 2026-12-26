@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
+import { getCurrentUser, isAdmin } from "@/lib/currentUser";
 import { addPayout, deletePayout, getPayout, getReporterEarning } from "@/lib/earningsData";
 import { isMailReady, sendMail } from "@/lib/mailer";
 
@@ -10,15 +10,15 @@ function readText(formData, name) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-async function getStaff() {
+async function getAdmin() {
   const user = await getCurrentUser();
-  return user && isEditorOrAdmin(user) ? user : null;
+  return user && isAdmin(user) ? user : null;
 }
 
 export async function recordPayout(formData) {
   const values = { reporterId: readText(formData, "reporterId"), amount: readText(formData, "amount"), note: readText(formData, "note") };
 
-  const staff = await getStaff();
+  const staff = await getAdmin();
   if (!staff) return { status: "error", errors: { form: "You are not allowed to do this." }, values };
 
   const reporter = await getReporterEarning(values.reporterId);
@@ -54,7 +54,7 @@ export async function recordPayout(formData) {
 }
 
 export async function removePayout(formData) {
-  if (!(await getStaff())) return { status: "error", message: "You are not allowed to do this." };
+  if (!(await getAdmin())) return { status: "error", message: "You are not allowed to do this." };
 
   const payout = await getPayout(readText(formData, "payoutId"));
   if (!payout) return { status: "error", message: "This payment was not found." };
@@ -74,7 +74,7 @@ export async function emailReporter(formData) {
     body: readText(formData, "body"),
   };
 
-  const staff = await getStaff();
+  const staff = await getAdmin();
   if (!staff) return { status: "error", errors: { form: "You are not allowed to do this." }, values };
 
   const reporter = await getReporterEarning(values.reporterId);

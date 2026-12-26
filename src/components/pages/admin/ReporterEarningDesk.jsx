@@ -6,12 +6,12 @@ import SectionTitle from "@/components/common/SectionTitle";
 import EarningArticles from "@/components/pages/admin/EarningArticles";
 import ContactReporter from "@/components/pages/admin/ContactReporter";
 import PayoutHistory from "@/components/pages/admin/PayoutHistory";
-import { isAdmin, requireEditor } from "@/lib/currentUser";
+import { requireAdmin } from "@/lib/currentUser";
 import { formatTaka } from "@/lib/earnings";
 import { getEarningArticles, getPayouts, getReporterEarning } from "@/lib/earningsData";
 
 export default async function ReporterEarningDesk({ params }) {
-  const user = await requireEditor();
+  await requireAdmin();
   const { id } = await params;
   const reporter = await getReporterEarning(id);
   if (!reporter) notFound();
@@ -65,7 +65,7 @@ export default async function ReporterEarningDesk({ params }) {
               Make a payment
             </Link>
           )}
-          {isAdmin(user) && (
+          {(
             <Link href={`/admin/reporters?edit=${reporter.profileId}`} className="text-ink hover:underline">
               Change pay rate
             </Link>

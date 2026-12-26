@@ -3,12 +3,12 @@ import SectionTitle from "@/components/common/SectionTitle";
 import EarningsFilters from "@/components/pages/admin/EarningsFilters";
 import EarningsSummary from "@/components/pages/admin/EarningsSummary";
 import EarningsTable from "@/components/pages/admin/EarningsTable";
-import { requireEditor } from "@/lib/currentUser";
+import { requireAdmin } from "@/lib/currentUser";
 import { getReporterEarnings } from "@/lib/earningsData";
 import { filterEarnings, isFiltered, readEarningFilters, totalsOf } from "@/lib/earningsFilter";
 
 export default async function EarningsDesk({ searchParams }) {
-  await requireEditor();
+  await requireAdmin();
   const params = await searchParams;
   const filters = readEarningFilters(params);
 

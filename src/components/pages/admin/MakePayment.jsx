@@ -4,12 +4,12 @@ import ReporterPhoto from "@/components/common/ReporterPhoto";
 import FormPanel from "@/components/dashboard/FormPanel";
 import PayoutForm from "@/components/pages/admin/PayoutForm";
 import PayoutHistory from "@/components/pages/admin/PayoutHistory";
-import { requireEditor } from "@/lib/currentUser";
+import { requireAdmin } from "@/lib/currentUser";
 import { formatTaka } from "@/lib/earnings";
 import { getPayouts, getReporterEarning } from "@/lib/earningsData";
 
 export default async function MakePayment({ params }) {
-  await requireEditor();
+  await requireAdmin();
   const { id } = await params;
   const reporter = await getReporterEarning(id);
   if (!reporter || !reporter.isApproved) notFound();
