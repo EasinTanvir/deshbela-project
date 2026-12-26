@@ -5,7 +5,7 @@ export default function CategoryHeader({ category }) {
   const sectionLinks = [mainCategory, ...subCategories];
 
   return (
-    <header className="mt-4 border-y-4 border-double border-ink py-4 text-center">
+    <header className="mt-4 py-4 text-center">
       <h1 className="font-serif text-2xl font-bold leading-tight text-ink md:text-3xl">{category.name}</h1>
 
       {subCategories.length > 0 && (
