@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { reactToArticle } from "@/actions/user/reactionActions";
+import ReactionIcon from "@/components/pages/article/ReactionIcon";
 
 export default function ArticleActions({ articleId, reactions, isLoggedIn, userReaction }) {
   const [counts, setCounts] = useState(reactions);
@@ -56,10 +57,11 @@ export default function ArticleActions({ articleId, reactions, isLoggedIn, userR
             disabled={busy}
             aria-pressed={chosen === reaction.type}
             onClick={() => handleReact(reaction.type)}
-            className={`border px-3 py-1.5 text-sm text-ink hover:border-ink disabled:opacity-60 ${
+            className={`flex items-center gap-1.5 border px-3 py-1.5 text-sm text-ink hover:border-ink disabled:opacity-60 ${
               chosen === reaction.type ? "border-ink bg-surface font-semibold" : "border-line"
             }`}
           >
+            <ReactionIcon type={reaction.type} />
             {reaction.label} <span className="ml-1 text-muted">{reaction.count}</span>
           </button>
         ))}
