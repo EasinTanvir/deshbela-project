@@ -10,6 +10,7 @@ const GROUP_SIZE = 40;
 const FAILED = "Bangla could not be loaded. Please try again.";
 const BANGLA_DIGITS = "০১২৩৪৫৬৭৮৯";
 const BANGLA_TIME = { am: "এএম", pm: "পিএম" };
+const FIXED_WORDS = { Facebook: "ফেসবুক", YouTube: "ইউটিউব", X: "এক্স", Instagram: "ইনস্টাগ্রাম", LinkedIn: "লিংকডইন" };
 
 function hasLetters(text) {
   return /[A-Za-z]/.test(text);
@@ -43,6 +44,15 @@ function findEnglishText(originals, translations) {
   return found;
 }
 
+function findEnglishPlaceholders(placeholders) {
+  return [...document.querySelectorAll("[placeholder]")].filter((field) => {
+    if (field.closest("[data-no-translate]") || !hasLetters(field.placeholder)) return false;
+    if (placeholders.get(field)?.translated === field.placeholder) return false;
+    placeholders.set(field, { original: field.placeholder, translated: null });
+    return true;
+  });
+}
+
 async function chromeTranslator() {
   if (!("Translator" in self)) return null;
   try {
@@ -65,6 +75,7 @@ export default function TranslateButton() {
   const translatorRef = useRef(undefined);
   const originalsRef = useRef(new Map());
   const translationsRef = useRef(new Map());
+  const placeholdersRef = useRef(new Map());
   const cacheRef = useRef(new Map());
   const queueRef = useRef(Promise.resolve());
 
@@ -100,14 +111,27 @@ export default function TranslateButton() {
 
   async function translatePage() {
     const nodes = findEnglishText(originalsRef.current, translationsRef.current);
-    const texts = nodes.map((node) => originalsRef.current.get(node).trim()).filter(hasLetters);
-    requestText([...new Set(texts)]);
+    const fields = findEnglishPlaceholders(placeholdersRef.current);
+    const texts = nodes.map((node) => originalsRef.current.get(node).trim()).filter((text) => hasLetters(text) && !FIXED_WORDS[text]);
+    const hints = fields.map((field) => placeholdersRef.current.get(field).original);
+    requestText([...new Set([...texts, ...hints])]);
+
+    await Promise.all(
+      fields.map(async (field) => {
+        const saved = placeholdersRef.current.get(field);
+        const translated = banglaNumbers(await cacheRef.current.get(saved.original));
+        if (field.placeholder !== saved.original) return;
+        field.placeholder = translated;
+        saved.translated = translated;
+      }),
+    );
 
     await Promise.all(
       nodes.map(async (node) => {
         const original = originalsRef.current.get(node);
         const text = original.trim();
-        const translated = banglaNumbers(hasLetters(text) ? await cacheRef.current.get(text) : text);
+        const found = FIXED_WORDS[text] || (hasLetters(text) ? await cacheRef.current.get(text) : text);
+        const translated = banglaNumbers(found);
         if (node.nodeValue !== original || translated === text) return;
 
         const start = original.match(/^\s*/)[0];
@@ -124,8 +148,12 @@ export default function TranslateButton() {
         node.nodeValue = original;
       }
     }
+    for (const [field, saved] of placeholdersRef.current) {
+      if (field.isConnected && saved.translated === field.placeholder) field.placeholder = saved.original;
+    }
     originalsRef.current = new Map();
     translationsRef.current = new Map();
+    placeholdersRef.current = new Map();
     document.documentElement.lang = "en";
     localStorage.setItem(SAVED_LANGUAGE_KEY, "en");
     setLanguage("en");
