@@ -14,7 +14,8 @@ import { formatDay } from "@/lib/formatDate";
 
 export default async function DashboardOverview() {
   const user = await requireEditor();
-  const dashboard = await getDashboard(isAdmin(user));
+  const admin = isAdmin(user);
+  const dashboard = await getDashboard(admin);
 
   return (
     <div className="space-y-8">
@@ -31,18 +32,22 @@ export default async function DashboardOverview() {
         <ArticleCountBoxes counts={dashboard.counts} />
       </section>
 
-      <section>
-        <SectionTitle title="People" />
-        <PeopleCountBoxes people={dashboard.people} />
-      </section>
+      {admin && (
+        <section>
+          <SectionTitle title="People" />
+          <PeopleCountBoxes people={dashboard.people} />
+        </section>
+      )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className={`grid gap-6 ${admin ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
         <DashboardCard title="Top 5 by views">
           <PostRankList posts={dashboard.topByViews} valueOf={(post) => `${post.views.toLocaleString("en-US")} views`} />
         </DashboardCard>
-        <DashboardCard title="Top 5 by earnings">
-          <PostRankList posts={dashboard.topByEarnings} valueOf={(post) => formatTaka(post.earned)} />
-        </DashboardCard>
+        {admin && (
+          <DashboardCard title="Top 5 by earnings">
+            <PostRankList posts={dashboard.topByEarnings} valueOf={(post) => formatTaka(post.earned)} />
+          </DashboardCard>
+        )}
         <DashboardCard title="Top 5 by engagement">
           <PostRankList
             posts={dashboard.topByEngagement}
