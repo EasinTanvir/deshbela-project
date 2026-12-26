@@ -15,7 +15,7 @@ export default function SectionTitle({ title, href, size = "large" }) {
   }
 
   return (
-    <div className="mb-5 flex items-baseline justify-between in-data-[dashboard]:mb-4 in-data-[dashboard]:items-center">
+    <div className="mb-5 flex items-baseline justify-between border-t border-ink pt-2 in-data-[dashboard]:mb-4 in-data-[dashboard]:items-center in-data-[dashboard]:border-0 in-data-[dashboard]:pt-0">
       <h2 className="font-serif text-2xl font-bold tracking-tight text-ink in-data-[dashboard]:text-base in-data-[dashboard]:font-semibold">{title}</h2>
       {href && (
         <Link
