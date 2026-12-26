@@ -3,12 +3,10 @@ import Link from "next/link";
 export default function CategoryHeader({ category }) {
   const { mainCategory, subCategories } = category;
   const sectionLinks = [mainCategory, ...subCategories];
-  const kicker = category.parentCategory ? category.parentCategory.name : "Section";
 
   return (
-    <header className="mt-4 border-y-4 border-double border-ink py-5 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-muted">{kicker}</p>
-      <h1 className="mt-1 font-serif text-4xl font-black leading-none tracking-tight text-ink md:text-6xl">{category.name}</h1>
+    <header className="mt-4 border-y-4 border-double border-ink py-4 text-center">
+      <h1 className="font-serif text-2xl font-bold leading-tight text-ink md:text-3xl">{category.name}</h1>
 
       {subCategories.length > 0 && (
         <nav aria-label={`${mainCategory.name} sections`} className="mt-4">
