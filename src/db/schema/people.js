@@ -60,3 +60,22 @@ export const reporterPayouts = pgTable("reporter_payouts", {
   recordedBy: text("recorded_by").references(() => users.id, { onDelete: "set null" }),
   paidAt: isoTime("paid_at").notNull(),
 });
+
+export const editorTasks = pgTable("editor_tasks", {
+  id: text("id").primaryKey(),
+  editorId: text("editor_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  items: jsonb("items").notNull().default([]),
+  deadline: text("deadline").notNull(),
+  status: text("status").notNull().default("OPEN"),
+  editorNote: text("editor_note").notNull().default(""),
+  feedback: text("feedback").notNull().default(""),
+  createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: isoTime("created_at").notNull(),
+  updatedAt: isoTime("updated_at").notNull(),
+  submittedAt: isoTime("submitted_at"),
+  feedbackAt: isoTime("feedback_at"),
+});
