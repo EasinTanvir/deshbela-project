@@ -34,7 +34,7 @@ export default async function AdScriptDesk() {
 
       {scripts.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line py-12 text-center text-sm text-muted">
-          No ad script yet. The ad spaces show banner ads or stay empty.
+          No ad script yet. The ad spaces stay empty.
         </p>
       ) : (
         <ul className="divide-y divide-line rounded-xl border border-line">

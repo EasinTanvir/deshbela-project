@@ -19,7 +19,7 @@ export const ADMIN_LINKS = [
   { label: "Discounts", href: "/admin/subscription-discounts", group: "Subscriptions", icon: "BadgePercent", title: "Subscription discounts", adminOnly: true },
   { label: "Podcasts", href: "/admin/podcasts", group: "Broadcast", icon: "Mic" },
   { label: "Live streams", href: "/admin/live", group: "Broadcast", icon: "Radio" },
-  { label: "Banner ads", href: "/admin/ads", group: "Broadcast", icon: "Megaphone", adminOnly: true },
+  // { label: "Banner ads", href: "/admin/ads", group: "Broadcast", icon: "Megaphone", adminOnly: true },
   { label: "Ad scripts", href: "/admin/ad-scripts", group: "Broadcast", icon: "Code", childTitle: "Ad script" },
   { label: "Messages", href: "/admin/messages", group: "Broadcast", icon: "Mail", adminOnly: true },
   { label: "Website pages", href: "/admin/pages", group: "Website", icon: "FileStack", adminOnly: true },
