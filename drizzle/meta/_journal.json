@@ -71,6 +71,13 @@
       "when": 1798390825196,
       "tag": "0009_left_corsair",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798396641904,
+      "tag": "0010_hard_mulholland_black",
+      "breakpoints": true
     }
   ]
 }
