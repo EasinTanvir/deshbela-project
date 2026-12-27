@@ -48,3 +48,6 @@ AGENTS.md
 # demo seed and its login list
 /userinfo.md
 /scripts/seed-demo.mjs
+
+# personal explanation notes
+/explain.md
