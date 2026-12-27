@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ApprovedBy from "@/components/common/ApprovedBy";
 import StatusLabel from "@/components/common/StatusLabel";
 import { formatDay } from "@/lib/formatDate";
 
@@ -18,6 +19,7 @@ export default function StaffArticleTable({ articles }) {
               {article.category ? article.category.name : "No section"}
               {article.authors.length > 0 && ` · ${article.authors.map((author) => author.name).join(", ")}`}
             </p>
+            <ApprovedBy approver={article.approvedBy} className="block text-xs" />
           </div>
           <div className="flex flex-wrap gap-1 sm:col-span-2">
             <StatusLabel status={article.status} />

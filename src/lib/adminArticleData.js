@@ -39,6 +39,39 @@ async function authorsOf(articleIds) {
   return byArticle;
 }
 
+const APPROVER_ROLES = { "role-admin": "admin", "role-editor": "editor" };
+
+async function approversOf(list) {
+  const done = list.filter((article) => article.status === "PUBLISHED" || article.status === "SCHEDULED");
+  if (done.length === 0) return new Map();
+
+  const reviewRows = await db
+    .select({ articleId: editorialReviews.articleId, name: users.name, roleId: users.roleId })
+    .from(editorialReviews)
+    .innerJoin(users, eq(users.id, editorialReviews.editorId))
+    .where(and(inArray(editorialReviews.articleId, done.map((article) => article.id)), eq(editorialReviews.decision, "APPROVED")))
+    .orderBy(desc(editorialReviews.reviewedAt));
+
+  const byArticle = new Map();
+  reviewRows.forEach((row) => {
+    if (!byArticle.has(row.articleId)) byArticle.set(row.articleId, { name: row.name, role: APPROVER_ROLES[row.roleId] || "editor" });
+  });
+
+  const selfPublished = done.filter((article) => !byArticle.has(article.id) && article.submittedById);
+  if (selfPublished.length > 0) {
+    const staff = await db
+      .select({ id: users.id, name: users.name, roleId: users.roleId })
+      .from(users)
+      .where(inArray(users.id, [...new Set(selfPublished.map((article) => article.submittedById))]));
+    selfPublished.forEach((article) => {
+      const person = staff.find((user) => user.id === article.submittedById);
+      if (person && APPROVER_ROLES[person.roleId]) byArticle.set(article.id, { name: person.name, role: APPROVER_ROLES[person.roleId] });
+    });
+  }
+
+  return byArticle;
+}
+
 function lastChanged(article) {
   return article.updatedAt || article.publishedAt || article.createdAt;
 }
@@ -56,10 +89,15 @@ export async function reviewsFor(articleId) {
 
 export async function getAllArticles() {
   const rows = await queryArticles({ orderBy: [desc(articles.updatedAt)] });
-  const authors = await authorsOf(rows.map((article) => article.id));
+  const [authors, approvers] = await Promise.all([authorsOf(rows.map((article) => article.id)), approversOf(rows)]);
 
   return rows
-    .map((article) => ({ ...article, authors: authors.get(article.id) || [], lastChangedAt: lastChanged(article) }))
+    .map((article) => ({
+      ...article,
+      authors: authors.get(article.id) || [],
+      approvedBy: approvers.get(article.id) || null,
+      lastChangedAt: lastChanged(article),
+    }))
     .sort((a, b) => new Date(b.lastChangedAt) - new Date(a.lastChangedAt));
 }
 
@@ -97,12 +135,13 @@ export async function getArticleForStaff(articleId) {
   const [article] = await queryArticles({ where: eq(articles.id, articleId), limit: 1 });
   if (!article) return null;
 
-  const authors = await authorsOf([articleId]);
+  const [authors, approvers] = await Promise.all([authorsOf([articleId]), approversOf([article])]);
   const tagRows = await db.select().from(articleTags).where(eq(articleTags.articleId, articleId));
 
   return {
     ...article,
     authors: authors.get(articleId) || [],
+    approvedBy: approvers.get(articleId) || null,
     tagIds: tagRows.map((link) => link.tagId),
     reviews: await reviewsFor(articleId),
   };
@@ -241,9 +280,21 @@ export async function createStaffArticle(userId, values, photo, publishing, now)
   return id;
 }
 
-export async function updateStaffArticle(articleId, values, photo, publishing, now) {
+export async function updateStaffArticle(articleId, values, photo, publishing, now, editorId) {
   const [article] = await db.select().from(articles).where(eq(articles.id, articleId)).limit(1);
   if (!article) return;
+
+  const wasLive = article.status === "PUBLISHED" || article.status === "SCHEDULED";
+  if (!wasLive && (publishing.mode === "now" || publishing.mode === "schedule") && editorId !== article.submittedById) {
+    await db.insert(editorialReviews).values({
+      id: await nextId(editorialReviews, "review"),
+      articleId,
+      editorId,
+      decision: "APPROVED",
+      comment: null,
+      reviewedAt: now,
+    });
+  }
 
   await db
     .update(articles)

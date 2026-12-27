@@ -30,7 +30,7 @@ export async function saveStaffArticle(formData) {
   if (Object.keys(errors).length > 0) return errorState(errors, values);
 
   const cleanValues = { ...values, tagIds, authorIds, slug };
-  if (article) await updateStaffArticle(article.id, cleanValues, photo, publishing, now);
+  if (article) await updateStaffArticle(article.id, cleanValues, photo, publishing, now, user.id);
   else await createStaffArticle(user.id, cleanValues, photo, publishing, now);
 
   revalidatePath("/", "layout");

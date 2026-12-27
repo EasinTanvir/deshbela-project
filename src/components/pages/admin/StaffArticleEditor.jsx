@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ApprovedBy from "@/components/common/ApprovedBy";
 import ArticleEarnings from "@/components/common/ArticleEarnings";
 import StatusLabel from "@/components/common/StatusLabel";
 import DeleteArticleForm from "@/components/pages/admin/DeleteArticleForm";
@@ -31,6 +32,7 @@ export default async function StaffArticleEditor({ params }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
         <StatusLabel status={article.status} />
+        <ApprovedBy approver={article.approvedBy} className="text-sm" />
         {lastChanged && (
           <span>
             Last changed on <time dateTime={lastChanged}>{formatDay(lastChanged)}</time>
