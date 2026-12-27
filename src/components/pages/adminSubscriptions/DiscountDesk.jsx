@@ -1,7 +1,7 @@
 import DashboardCard from "@/components/dashboard/DashboardCard";
 import DiscountForm from "@/components/pages/adminSubscriptions/DiscountForm";
 import DiscountList from "@/components/pages/adminSubscriptions/DiscountList";
-import { requireEditor } from "@/lib/currentUser";
+import { requireAdmin } from "@/lib/currentUser";
 import { isoToDhakaInput } from "@/lib/dhakaTime";
 import { getDiscounts } from "@/lib/subscription/discountData";
 import { getSubscriptionSettings } from "@/lib/subscription/subscriptionSettings";
@@ -31,7 +31,7 @@ function formValues(discount) {
 }
 
 export default async function DiscountDesk({ searchParams }) {
-  await requireEditor();
+  await requireAdmin();
   const params = await searchParams;
   const [discounts, settings] = await Promise.all([getDiscounts(), getSubscriptionSettings()]);
   const editing = typeof params.edit === "string" ? discounts.find((item) => item.id === params.edit) || null : null;

@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
+import { getCurrentUser, isAdmin } from "@/lib/currentUser";
 import { deleteDiscount, getDiscount, saveDiscount, setDiscountStatus } from "@/lib/subscription/discountData";
 import { checkDiscount, readDiscountForm } from "@/lib/subscription/subscriptionForms";
 
-async function currentEditor() {
+async function currentAdmin() {
   const user = await getCurrentUser();
-  return user && isEditorOrAdmin(user) ? user : null;
+  return user && isAdmin(user) ? user : null;
 }
 
 function refresh() {
@@ -17,8 +17,8 @@ function refresh() {
 }
 
 export async function saveDiscountForm(formData) {
-  const user = await currentEditor();
-  if (!user) return { status: "error", message: "Please log in again as an editor." };
+  const user = await currentAdmin();
+  if (!user) return { status: "error", message: "Only an administrator can change discounts." };
 
   const discountId = String(formData.get("discountId") || "");
   if (discountId && !(await getDiscount(discountId))) return { status: "error", message: "This discount was not found." };
@@ -33,7 +33,7 @@ export async function saveDiscountForm(formData) {
 }
 
 export async function toggleDiscount(formData) {
-  if (!(await currentEditor())) return { status: "error", message: "You are not allowed to do this." };
+  if (!(await currentAdmin())) return { status: "error", message: "You are not allowed to do this." };
 
   const discount = await getDiscount(String(formData.get("discountId") || ""));
   if (!discount) return { status: "error", message: "This discount was not found." };
@@ -45,7 +45,7 @@ export async function toggleDiscount(formData) {
 }
 
 export async function removeDiscount(formData) {
-  if (!(await currentEditor())) return { status: "error", message: "You are not allowed to do this." };
+  if (!(await currentAdmin())) return { status: "error", message: "You are not allowed to do this." };
 
   const discount = await getDiscount(String(formData.get("discountId") || ""));
   if (!discount) return { status: "error", message: "This discount was not found." };
