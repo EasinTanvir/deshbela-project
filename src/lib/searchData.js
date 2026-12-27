@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { articleAuthors, articles, articleTags, tags, users } from "@/db/schema";
 import { getCategoryWithChildrenIds, queryPublished } from "@/lib/articleHelpers";
 import { getAllCategories } from "@/lib/siteData";
+import { subscriberFirst } from "@/algorithm/subscriberRanking";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -85,7 +86,7 @@ export async function searchNews(filters, limit) {
     conditions.push(inArray(articles.id, links.map((link) => link.articleId)));
   }
 
-  return queryPublished({ where: conditions.length > 0 ? and(...conditions) : undefined, limit });
+  return queryPublished({ where: conditions.length > 0 ? and(...conditions) : undefined, orderBy: subscriberFirst, limit });
 }
 
 export async function quickSearch(text) {

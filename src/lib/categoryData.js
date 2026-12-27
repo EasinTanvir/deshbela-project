@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { getCategoryWithChildrenIds, getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
 import { getAllCategories } from "@/lib/siteData";
-import { subscriberFirst } from "@/lib/subscription/ranking";
+import { subscriberFirst } from "@/algorithm/subscriberRanking";
 
 export async function getCategorySlugs() {
   return db.select({ slug: categories.slug }).from(categories);

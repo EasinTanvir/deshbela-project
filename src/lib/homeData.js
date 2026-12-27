@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { articles, videos } from "@/db/schema";
 import { getPublishedInCategory, queryPublished } from "@/lib/articleHelpers";
 import { getMainCategories } from "@/lib/siteData";
-import { subscriberFirst } from "@/lib/subscription/ranking";
+import { subscriberFirst } from "@/algorithm/subscriberRanking";
 
 const HOURS_48 = 48 * 60 * 60 * 1000;
 
@@ -25,6 +25,7 @@ export async function getTickerHeadlines(limit = 10) {
 export async function getTopStories(limit = 4) {
   return queryPublished({
     where: and(eq(articles.isBreaking, false), eq(articles.isFeatured, false)),
+    orderBy: subscriberFirst,
     limit,
   });
 }
@@ -46,6 +47,7 @@ export async function getFeatured(limit = 7, skip = 4) {
     queryPublished({ where: eq(articles.isFeatured, true) }),
     queryPublished({
       where: and(eq(articles.isBreaking, false), eq(articles.isFeatured, false)),
+      orderBy: subscriberFirst,
       limit,
       offset: skip,
     }),
@@ -60,7 +62,7 @@ export async function getCategorySections(perCategory = 7) {
   return Promise.all(
     mainCategories.map(async (category) => ({
       category,
-      articles: await getPublishedInCategory(category.id, { limit: perCategory }),
+      articles: await getPublishedInCategory(category.id, { orderBy: subscriberFirst, limit: perCategory }),
     })),
   );
 }
