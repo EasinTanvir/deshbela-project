@@ -16,6 +16,7 @@ import { queryArticles } from "@/lib/articleHelpers";
 import { getPhotoChoices } from "@/lib/photoChoices";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
 import nextId from "@/lib/nextId";
+import { getActiveSubscriberIds } from "@/lib/subscription/subscriptionData";
 
 const STAFF_ROLE_IDS = ["role-reporter", "role-editor", "role-admin"];
 
@@ -30,10 +31,11 @@ async function authorsOf(articleIds) {
     .where(inArray(articleAuthors.articleId, articleIds))
     .orderBy(asc(articleAuthors.position));
 
+  const subscriberIds = await getActiveSubscriberIds();
   const byArticle = new Map();
   rows.forEach((row) => {
     const list = byArticle.get(row.articleId) || [];
-    list.push({ id: row.id, name: row.name, isMonetized: (row.payAmount || 0) > 0 });
+    list.push({ id: row.id, name: row.name, isMonetized: (row.payAmount || 0) > 0, isSubscriber: subscriberIds.has(row.id) });
     byArticle.set(row.articleId, list);
   });
   return byArticle;

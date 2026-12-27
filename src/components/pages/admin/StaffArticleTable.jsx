@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ApprovedBy from "@/components/common/ApprovedBy";
 import StatusLabel from "@/components/common/StatusLabel";
+import SubscriberBadge from "@/components/subscription/SubscriberBadge";
 import { formatDay } from "@/lib/formatDate";
 
 export default function StaffArticleTable({ articles }) {
@@ -26,6 +27,7 @@ export default function StaffArticleTable({ articles }) {
             {article.authors.some((author) => author.isMonetized) && (
               <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-ink">Monetized Reporter</span>
             )}
+            {article.authors.some((author) => author.isSubscriber) && <SubscriberBadge />}
             {article.isBreaking && article.status === "PUBLISHED" && (
               <span className="text-xs font-semibold uppercase tracking-wide text-brand">Breaking</span>
             )}
