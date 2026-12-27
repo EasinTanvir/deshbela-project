@@ -1,5 +1,6 @@
 export const ADMIN_LINKS = [
   { label: "Dashboard", href: "/admin", group: "Overview", icon: "LayoutDashboard", title: "Admin dashboard" },
+  { label: "Tasks", href: "/admin/tasks", group: "Overview", icon: "ListChecks", childTitle: "Task" },
   { label: "Articles", href: "/admin/articles", group: "Content", icon: "FileText", childTitle: "Edit article" },
   { label: "New article", href: "/admin/articles/new", group: "Content", icon: "SquarePen" },
   { label: "Review queue", href: "/admin/reviews", group: "Content", icon: "ClipboardCheck", childTitle: "Review article" },
