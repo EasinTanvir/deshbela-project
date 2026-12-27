@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
+import { startCounting } from "@/lib/earningsData";
 import { getProfileForAdmin, getReportersWithoutProfile, saveReporterProfile } from "@/lib/reporterAdminData";
 
 function readText(formData, name) {
@@ -53,6 +54,8 @@ export async function submitReporterProfile(formData) {
   }
 
   await saveReporterProfile({ id: existing ? existing.id : null, ...values, payAmount, payViews });
+  const wasMonetized = existing ? existing.payAmount > 0 : false;
+  if (!wasMonetized && payAmount > 0) await startCounting(existing ? existing.userId : values.userId);
   revalidatePath("/", "layout");
   return { status: "success", message: existing ? "Reporter profile updated." : "Reporter profile added.", redirectTo: "/admin/reporters" };
 }

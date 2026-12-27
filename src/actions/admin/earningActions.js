@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser, isAdmin } from "@/lib/currentUser";
-import { addPayout, deletePayout, getPayout, getReporterEarning } from "@/lib/earningsData";
+import { deletePayout, getPayout, getReporterEarning, isLatestPayout, payReporter } from "@/lib/earningsData";
 import { isMailReady, sendMail } from "@/lib/mailer";
 
 function readText(formData, name) {
@@ -16,37 +16,22 @@ async function getAdmin() {
 }
 
 export async function recordPayout(formData) {
-  const values = { reporterId: readText(formData, "reporterId"), amount: readText(formData, "amount"), note: readText(formData, "note") };
+  const values = { reporterId: readText(formData, "reporterId"), note: readText(formData, "note") };
 
   const staff = await getAdmin();
   if (!staff) return { status: "error", errors: { form: "You are not allowed to do this." }, values };
 
   const reporter = await getReporterEarning(values.reporterId);
-  if (!reporter) return { status: "error", errors: { form: "This reporter was not found." }, values };
+  if (!reporter || !reporter.isApproved) return { status: "error", errors: { form: "This reporter was not found." }, values };
+  if (values.note.length > 200) return { status: "error", errors: { note: "Please keep the note under 200 letters." }, values };
 
-  const errors = {};
-  const amount = Number(values.amount);
-  if (!Number.isFinite(amount) || amount <= 0) errors.amount = "Please write an amount more than 0.";
-  else if (amount > reporter.due) errors.amount = `This is more than the ${reporter.due} taka that is due.`;
-  if (values.note.length > 200) errors.note = "Please keep the note under 200 letters.";
+  const plan = await payReporter(reporter, { note: values.note, recordedBy: staff.id, paidAt: new Date().toISOString() });
+  if (!plan) return { status: "error", errors: { form: "Nothing is due now." }, values };
 
-  if (Object.keys(errors).length > 0) return { status: "error", errors, values };
-
-  await addPayout({
-    reporterId: reporter.userId,
-    amount: Math.round(amount * 100) / 100,
-    note: values.note,
-    recordedBy: staff.id,
-    paidAt: new Date().toISOString(),
-  });
-
-  revalidatePath("/admin/earnings");
-  revalidatePath("/admin/payments");
-  revalidatePath(`/admin/earnings/${reporter.userId}`);
-  revalidatePath("/reporter", "layout");
+  refreshEarnings(reporter.userId);
   return {
     status: "success",
-    message: "Payment recorded.",
+    message: `Payment of ${plan.amount} taka for ${plan.views} views recorded.`,
     errors: {},
     values: { reporterId: reporter.userId },
     redirectTo: "/admin/payments",
@@ -58,13 +43,18 @@ export async function removePayout(formData) {
 
   const payout = await getPayout(readText(formData, "payoutId"));
   if (!payout) return { status: "error", message: "This payment was not found." };
+  if (!(await isLatestPayout(payout))) return { status: "error", message: "Only the latest payment can be removed." };
 
-  await deletePayout(payout.id);
+  await deletePayout(payout);
+  refreshEarnings(payout.reporterId);
+  return { status: "success", message: "Payment removed. Its views are due again." };
+}
+
+function refreshEarnings(reporterId) {
   revalidatePath("/admin/earnings");
   revalidatePath("/admin/payments");
-  revalidatePath(`/admin/earnings/${payout.reporterId}`);
+  revalidatePath(`/admin/earnings/${reporterId}`);
   revalidatePath("/reporter", "layout");
-  return { status: "success", message: "Payment removed." };
 }
 
 export async function emailReporter(formData) {
