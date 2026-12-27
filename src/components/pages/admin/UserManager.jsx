@@ -2,14 +2,16 @@ import Link from "next/link";
 import SectionTitle from "@/components/common/SectionTitle";
 import NewUserForm from "@/components/pages/admin/NewUserForm";
 import UserAccessRow from "@/components/pages/admin/UserAccessRow";
+import UserTools from "@/components/pages/admin/UserTools";
 import { requireAdmin } from "@/lib/currentUser";
 import { getRoles, getUsersForAdmin } from "@/lib/userAdminData";
 import { getActiveSubscriberIds } from "@/lib/subscription/subscriptionData";
+import { getTaskCounts } from "@/lib/taskData";
 
 export default async function UserManager({ searchParams }) {
   const admin = await requireAdmin();
   const params = await searchParams;
-  const [users, roles, subscriberIds] = await Promise.all([getUsersForAdmin(), getRoles(), getActiveSubscriberIds()]);
+  const [users, roles, subscriberIds, taskCounts] = await Promise.all([getUsersForAdmin(), getRoles(), getActiveSubscriberIds(), getTaskCounts()]);
 
   const activeRoleId = roles.some((role) => role.id === params.role) ? params.role : null;
   const shown = activeRoleId ? users.filter((user) => user.roleId === activeRoleId) : users;
@@ -51,7 +53,14 @@ export default async function UserManager({ searchParams }) {
 
       <ul className="divide-y divide-line border-y border-line">
         {shown.map((user) => (
-          <UserAccessRow key={user.id} user={user} roles={roles} isSelf={user.id === admin.id} isSubscriber={subscriberIds.has(user.id)} />
+          <UserAccessRow
+            key={user.id}
+            user={user}
+            roles={roles}
+            isSelf={user.id === admin.id}
+            isSubscriber={subscriberIds.has(user.id)}
+            tools={<UserTools user={user} taskCount={taskCounts.get(user.id) || 0} />}
+          />
         ))}
       </ul>
     </div>

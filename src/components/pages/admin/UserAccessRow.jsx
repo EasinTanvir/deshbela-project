@@ -8,7 +8,7 @@ import { formatDay } from "@/lib/formatDate";
 
 const selectClass = "w-full border border-line bg-paper px-2 py-1.5 text-sm text-ink outline-none focus:border-ink";
 
-export default function UserAccessRow({ user, roles, isSelf, isSubscriber = false }) {
+export default function UserAccessRow({ user, roles, isSelf, isSubscriber = false, tools = null }) {
   const [roleId, setRoleId] = useState(user.roleId);
   const [status, setStatus] = useState(user.status);
 
@@ -65,14 +65,17 @@ export default function UserAccessRow({ user, roles, isSelf, isSubscriber = fals
               <option value="BLOCKED">Blocked</option>
             </select>
           </div>
-          <ActionButton
-            action={changeUserAccess}
-            fields={{ userId: user.id, roleId, status }}
-            label={`Save changes for ${user.name}`}
-            className="col-span-2 border border-ink px-4 py-1.5 text-sm font-semibold text-ink hover:bg-surface sm:col-span-1"
-          >
-            Save
-          </ActionButton>
+          <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1">
+            <ActionButton
+              action={changeUserAccess}
+              fields={{ userId: user.id, roleId, status }}
+              label={`Save changes for ${user.name}`}
+              className="border border-ink px-4 py-1.5 text-sm font-semibold text-ink hover:bg-surface"
+            >
+              Save
+            </ActionButton>
+            {tools}
+          </div>
         </div>
       )}
     </li>
