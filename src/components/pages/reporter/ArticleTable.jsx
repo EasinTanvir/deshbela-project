@@ -25,7 +25,7 @@ export default function ArticleTable({ articles, payRate }) {
               <>
                 {article.viewCount.toLocaleString("en-US")} views ·{" "}
                 <span className="font-semibold text-ink">
-                  {formatTaka(earningFor(article.viewCount, payRate.payAmount, payRate.payViews))}
+                  {formatTaka(earningFor(article.countedViews, payRate.payAmount, payRate.payViews))}
                 </span>
                 <br />
               </>

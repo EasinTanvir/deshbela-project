@@ -3,7 +3,9 @@ import { db } from "@/db";
 import { articleAuthors, articles, bookmarks, comments, reactions, reporterProfiles, users } from "@/db/schema";
 import { getArticleCounts } from "@/lib/adminArticleData";
 import { publishDueArticles } from "@/lib/articleHelpers";
+import { viewsOf } from "@/algorithm/payoutViews";
 import { earningFor } from "@/lib/earnings";
+import { getEarningMarks } from "@/lib/earningsData";
 import { getAdvertiserInquiries, getContactMessages } from "@/lib/messageData";
 import { getReviewQueue } from "@/lib/reviewData";
 
@@ -66,21 +68,22 @@ async function countsByArticle(table, where) {
 }
 
 async function getPublishedPosts() {
-  const [rows, payRows, reactionTotals, commentTotals, bookmarkTotals] = await Promise.all([
+  const [rows, payRows, reactionTotals, commentTotals, bookmarkTotals, marks] = await Promise.all([
     db.select().from(articles).where(eq(articles.status, "PUBLISHED")),
     db
-      .select({ articleId: articleAuthors.articleId, payAmount: reporterProfiles.payAmount, payViews: reporterProfiles.payViews })
+      .select({ articleId: articleAuthors.articleId, userId: articleAuthors.userId, payAmount: reporterProfiles.payAmount, payViews: reporterProfiles.payViews })
       .from(articleAuthors)
       .leftJoin(reporterProfiles, eq(reporterProfiles.userId, articleAuthors.userId)),
     countsByArticle(reactions),
     countsByArticle(comments, eq(comments.status, "APPROVED")),
     countsByArticle(bookmarks),
+    getEarningMarks(),
   ]);
 
   return rows.map((article) => {
     const earned = payRows
       .filter((row) => row.articleId === article.id)
-      .reduce((sum, row) => sum + earningFor(article.viewCount, row.payAmount, row.payViews), 0);
+      .reduce((sum, row) => sum + earningFor(viewsOf(article.viewCount, marks.get(`${row.userId}:${article.id}`)).countedViews, row.payAmount, row.payViews), 0);
     const reactionCount = reactionTotals.get(article.id) || 0;
     const commentCount = commentTotals.get(article.id) || 0;
     const bookmarkCount = bookmarkTotals.get(article.id) || 0;

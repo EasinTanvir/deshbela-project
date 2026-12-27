@@ -33,7 +33,7 @@ export default function ArticleStatusNote({ article, payRate }) {
           <div className="border-b border-r border-line px-4 py-3">
             <dt className="text-sm text-muted">Earned from this article</dt>
             <dd className="font-serif text-2xl font-bold text-ink">
-              {formatTaka(earningFor(article.viewCount, payRate.payAmount, payRate.payViews))}
+              {formatTaka(earningFor(article.countedViews, payRate.payAmount, payRate.payViews))}
             </dd>
             {!isPaidReporter(payRate) && <dd className="text-xs text-muted">You are a Regular Reporter, so this story does not earn money yet.</dd>}
           </div>

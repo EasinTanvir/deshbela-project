@@ -27,7 +27,8 @@ export default async function ArticleList({ searchParams }) {
 
   const published = articles.filter((article) => article.status === "PUBLISHED");
   const totalViews = published.reduce((sum, article) => sum + article.viewCount, 0);
-  const totalEarning = earningFor(totalViews, payRate.payAmount, payRate.payViews);
+  const countedViews = published.reduce((sum, article) => sum + article.countedViews, 0);
+  const totalEarning = earningFor(countedViews, payRate.payAmount, payRate.payViews);
 
   return (
     <div className="space-y-6">

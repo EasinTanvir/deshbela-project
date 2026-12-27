@@ -17,8 +17,7 @@ import { reviewsFor } from "@/lib/adminArticleData";
 import { queryArticles } from "@/lib/articleHelpers";
 import { getPhotoChoices } from "@/lib/photoChoices";
 import { ARTICLE_STATUSES } from "@/lib/articleStatus";
-import { earningFor } from "@/lib/earnings";
-import { getPaidTotal } from "@/lib/earningsData";
+import { getCountedViews, getReporterEarning } from "@/lib/earningsData";
 import nextId from "@/lib/nextId";
 
 async function ownArticleIds(userId) {
@@ -34,9 +33,9 @@ export async function getReporterArticles(userId) {
   const ids = await ownArticleIds(userId);
   if (ids.length === 0) return [];
 
-  const rows = await queryArticles({ where: inArray(articles.id, ids) });
+  const [rows, countedViews] = await Promise.all([queryArticles({ where: inArray(articles.id, ids) }), getCountedViews(userId)]);
   return rows
-    .map((article) => ({ ...article, lastChangedAt: lastChanged(article) }))
+    .map((article) => ({ ...article, countedViews: countedViews.get(article.id) || 0, lastChangedAt: lastChanged(article) }))
     .sort((a, b) => new Date(b.lastChangedAt) - new Date(a.lastChangedAt));
 }
 
@@ -69,10 +68,11 @@ export async function getReporterArticle(userId, articleId) {
   const [article] = await queryArticles({ where: eq(articles.id, articleId), limit: 1 });
   if (!article) return null;
 
-  const tagRows = await db.select().from(articleTags).where(eq(articleTags.articleId, articleId));
+  const [tagRows, countedViews] = await Promise.all([db.select().from(articleTags).where(eq(articleTags.articleId, articleId)), getCountedViews(userId)]);
 
   return {
     ...article,
+    countedViews: countedViews.get(articleId) || 0,
     tagIds: tagRows.map((link) => link.tagId),
     reviews: await reviewsFor(articleId),
   };
@@ -268,17 +268,16 @@ export async function getPerformance(userId) {
   });
 
   const { payAmount, payViews } = await getPayRate(userId);
-  const earnings = earningFor(totalViews, payAmount, payViews);
-  const paid = await getPaidTotal(userId);
+  const money = await getReporterEarning(userId);
 
   return {
     publishedCount: published.length,
     totalViews,
     payAmount,
     payViews,
-    earnings,
-    paid,
-    due: Math.round(Math.max(0, earnings - paid) * 100) / 100,
+    earnings: money ? money.earned : 0,
+    paid: money ? money.paid : 0,
+    due: money ? money.due : 0,
     averageViews: published.length > 0 ? Math.round(totalViews / published.length) : 0,
     reviewCount: reviews.length,
     approvedCount: approved,
