@@ -2,6 +2,7 @@ import Link from "next/link";
 import SectionTitle from "@/components/common/SectionTitle";
 import NewUserForm from "@/components/pages/admin/NewUserForm";
 import UserAccessRow from "@/components/pages/admin/UserAccessRow";
+import UserTaskBadge from "@/components/pages/admin/UserTaskBadge";
 import UserTools from "@/components/pages/admin/UserTools";
 import { requireAdmin } from "@/lib/currentUser";
 import { getRoles, getUsersForAdmin } from "@/lib/userAdminData";
@@ -59,7 +60,8 @@ export default async function UserManager({ searchParams }) {
             roles={roles}
             isSelf={user.id === admin.id}
             isSubscriber={subscriberIds.has(user.id)}
-            tools={<UserTools user={user} taskCount={taskCounts.get(user.id) || 0} />}
+            badge={user.roleId === "role-editor" ? <UserTaskBadge userId={user.id} count={taskCounts.get(user.id) || 0} /> : null}
+            tools={<UserTools user={user} />}
           />
         ))}
       </ul>

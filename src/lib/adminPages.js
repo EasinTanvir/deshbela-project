@@ -9,7 +9,7 @@ export const ADMIN_LINKS = [
   { label: "Categories", href: "/admin/categories", group: "Content", icon: "FolderTree", adminOnly: true },
   { label: "Tags", href: "/admin/tags", group: "Content", icon: "Tags" },
   { label: "Media library", href: "/admin/media", group: "Content", icon: "Image" },
-  { label: "Users and roles", href: "/admin/users", group: "People", icon: "Users", adminOnly: true },
+  { label: "Users and roles", href: "/admin/users", group: "People", icon: "Users", childTitle: "User", adminOnly: true },
   { label: "Reporter applications", href: "/admin/applications", group: "People", icon: "UserPlus" },
   { label: "Reporters", href: "/admin/reporters", group: "People", icon: "UserRound", adminOnly: true },
   { label: "Monetized reporters", href: "/admin/earnings", group: "People", icon: "Wallet", title: "Monetized reporters", childTitle: "Reporter earnings", adminOnly: true },

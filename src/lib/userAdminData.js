@@ -26,6 +26,18 @@ export async function getUsersForAdmin() {
   }));
 }
 
+export async function getUserForAdmin(userId) {
+  const [row] = await db
+    .select({ user: users, roleName: roles.name })
+    .from(users)
+    .leftJoin(roles, eq(roles.id, users.roleId))
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!row) return null;
+
+  return { id: row.user.id, name: row.user.name, email: row.user.email, roleId: row.user.roleId, roleName: row.roleName || "Reader", status: row.user.status, createdAt: row.user.createdAt };
+}
+
 export async function isRole(roleId) {
   const [role] = await db.select({ id: roles.id }).from(roles).where(eq(roles.id, roleId)).limit(1);
   return Boolean(role);

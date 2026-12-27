@@ -8,7 +8,7 @@ import { formatDay } from "@/lib/formatDate";
 
 const selectClass = "w-full border border-line bg-paper px-2 py-1.5 text-sm text-ink outline-none focus:border-ink";
 
-export default function UserAccessRow({ user, roles, isSelf, isSubscriber = false, tools = null }) {
+export default function UserAccessRow({ user, roles, isSelf, isSubscriber = false, badge = null, tools = null }) {
   const [roleId, setRoleId] = useState(user.roleId);
   const [status, setStatus] = useState(user.status);
 
@@ -18,6 +18,7 @@ export default function UserAccessRow({ user, roles, isSelf, isSubscriber = fals
         <p className="font-semibold text-ink">
           {user.name}
           {isSubscriber && <SubscriberBadge className="ml-2 align-middle" />}
+          {badge}
           {user.status === "BLOCKED" && (
             <span className="ml-2 text-xs font-semibold uppercase tracking-wide text-brand">Blocked</span>
           )}
