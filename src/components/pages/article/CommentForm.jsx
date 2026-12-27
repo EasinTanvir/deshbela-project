@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -16,6 +17,7 @@ const bodyRules = {
 };
 
 export default function CommentForm({ articleId, isLoggedIn }) {
+  const router = useRouter();
   const [serverError, setServerError] = useState("");
   const [pending, setPending] = useState(false);
   const { register, handleSubmit, reset, formState } = useForm({ mode: "onChange" });
@@ -50,6 +52,7 @@ export default function CommentForm({ articleId, isLoggedIn }) {
       }
       toast.success(result.message);
       reset();
+      router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
