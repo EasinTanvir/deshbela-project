@@ -3,19 +3,19 @@
 import { recordPayout } from "@/actions/admin/earningActions";
 import FormField from "@/components/common/FormField";
 import SubmitButton from "@/components/dashboard/SubmitButton";
+import { formatTaka } from "@/lib/earnings";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
 
-export default function PayoutForm({ reporterId, due }) {
+export default function PayoutForm({ reporterId, due, unpaidViews }) {
   const rules = {
-    amount: check.number({ min: 1, max: due, message: `Please write an amount from 1 to ${due} taka.` }),
     note: check.text({ label: "a note", max: 200, required: false }),
   };
   const { errors, pending, fieldProps, onSubmit } = useActionForm({
     action: recordPayout,
     prefix: "payout",
     rules,
-    initialValues: { amount: due > 0 ? String(due) : "", note: "" },
+    initialValues: { note: "" },
   });
 
   if (due <= 0) {
@@ -32,9 +32,11 @@ export default function PayoutForm({ reporterId, due }) {
         </p>
       )}
 
-      <FormField id="payout-amount" label="Amount paid (taka)" error={errors.amount}>
-        <input type="text" inputMode="decimal" {...fieldProps("amount")} />
-      </FormField>
+      <div className="rounded-lg border border-line bg-desk px-4 py-3">
+        <p className="text-sm text-muted">Amount to pay</p>
+        <p className="text-2xl font-bold tabular-nums text-ink">{formatTaka(due)}</p>
+        <p className="text-xs text-muted">For {unpaidViews.toLocaleString("en-US")} new views since the last payment. These views will not be paid again.</p>
+      </div>
 
       <FormField id="payout-note" label="Note (optional)" error={errors.note}>
         <input type="text" {...fieldProps("note")} />

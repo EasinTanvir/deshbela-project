@@ -24,8 +24,8 @@ export default async function MakePayment({ params }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-6">
-        <FormPanel title="Payment details" description="Write down a payment you have already sent to the reporter.">
-          <PayoutForm key={`${reporter.userId}-${reporter.due}`} reporterId={reporter.userId} due={reporter.due} />
+        <FormPanel title="Payment details" description="Pay for every view since the last payment. Views from before monetization are never counted.">
+          <PayoutForm key={`${reporter.userId}-${reporter.due}`} reporterId={reporter.userId} due={reporter.due} unpaidViews={reporter.unpaidViews} />
         </FormPanel>
 
         <FormPanel title="Payments made before">

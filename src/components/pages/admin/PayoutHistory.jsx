@@ -19,14 +19,16 @@ export default function PayoutHistory({ payouts }) {
               {payout.note && ` · ${payout.note}`}
             </p>
           </div>
-          <ActionButton
-            action={removePayout}
-            fields={{ payoutId: payout.id }}
-            className="text-sm font-semibold text-brand hover:underline"
-            confirmText="Remove this payment record? The amount will be due again."
-          >
-            Remove
-          </ActionButton>
+          {payout.isLatest && (
+            <ActionButton
+              action={removePayout}
+              fields={{ payoutId: payout.id }}
+              className="text-sm font-semibold text-brand hover:underline"
+              confirmText="Remove this payment record? Its views will be due again."
+            >
+              Remove
+            </ActionButton>
+          )}
         </li>
       ))}
     </ul>
