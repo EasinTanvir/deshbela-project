@@ -19,6 +19,7 @@ export const AD_COUNTS = [1, 2, 3, 4, 5];
 export const AD_GAPS = [
   { value: 1, label: "After every paragraph" },
   { value: 2, label: "After every 2 paragraphs" },
+  { value: 3, label: "After every 3 paragraphs" },
 ];
 
 export function findAdPage(value) {
