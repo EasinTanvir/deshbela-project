@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { AD_SCRIPTS_TAG, deleteAdScript, getAdScript, saveAdScript, setAdScriptStatus } from "@/lib/adScriptData";
+import { AD_SCRIPTS_TAG, deleteAdScript, findShowingInPlace, getAdScript, saveAdScript, setAdScriptStatus } from "@/lib/adScriptData";
 import { checkAdScript, readAdScriptForm } from "@/lib/adScriptForm";
 import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
 
@@ -27,6 +27,13 @@ export async function saveAdScriptForm(formData) {
   const errors = checkAdScript(values);
   if (Object.keys(errors).length > 0) return { status: "error", errors, values };
 
+  if (values.status === "ACTIVE") {
+    const taken = await findShowingInPlace(values.page, values.position, typeof scriptId === "string" ? scriptId : "");
+    if (taken) {
+      return { status: "error", message: `"${taken.name}" is already showing here. Pause it first.`, errors: { position: "This place already has an ad." }, values };
+    }
+  }
+
   await saveAdScript(typeof scriptId === "string" ? scriptId : "", values, new Date().toISOString());
   refreshAds();
 
@@ -40,6 +47,10 @@ export async function toggleAdScript(formData) {
   if (!script) return { status: "error", message: "This ad script was not found." };
 
   const status = script.status === "ACTIVE" ? "PAUSED" : "ACTIVE";
+  if (status === "ACTIVE") {
+    const taken = await findShowingInPlace(script.page, script.position, script.id);
+    if (taken) return { status: "error", message: `"${taken.name}" is already showing here. Pause it first.` };
+  }
   await setAdScriptStatus(script.id, status);
   refreshAds();
 

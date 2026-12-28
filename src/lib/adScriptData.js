@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { db } from "@/db";
 import { adScripts } from "@/db/schema";
@@ -12,17 +12,40 @@ const readLiveAdScripts = unstable_cache(
   { tags: [AD_SCRIPTS_TAG], revalidate: 3600 },
 );
 
-export async function findAdScript(size, page) {
+export async function findAdScript(page, position) {
   const live = await readLiveAdScripts();
-  return live.find((script) => script.size === size && (script.pages.includes(page) || script.pages.includes("all"))) || null;
+  return live.find((script) => script.page === page && script.position === position) || null;
 }
 
 export async function getAdScripts() {
   return db.select().from(adScripts).orderBy(desc(adScripts.updatedAt));
 }
 
+export async function getShowingAdScripts() {
+  return db
+    .select({ id: adScripts.id, name: adScripts.name, page: adScripts.page, position: adScripts.position })
+    .from(adScripts)
+    .where(eq(adScripts.status, "ACTIVE"));
+}
+
 export async function getAdScript(scriptId) {
   const [script] = await db.select().from(adScripts).where(eq(adScripts.id, scriptId)).limit(1);
+  return script || null;
+}
+
+export async function findShowingInPlace(page, position, exceptId) {
+  const [script] = await db
+    .select({ id: adScripts.id, name: adScripts.name })
+    .from(adScripts)
+    .where(
+      and(
+        eq(adScripts.status, "ACTIVE"),
+        eq(adScripts.page, page),
+        eq(adScripts.position, position),
+        ne(adScripts.id, exceptId || ""),
+      ),
+    )
+    .limit(1);
   return script || null;
 }
 
