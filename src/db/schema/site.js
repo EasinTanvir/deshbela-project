@@ -1,4 +1,4 @@
-import { jsonb, pgTable, text } from "drizzle-orm/pg-core";
+import { integer, jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import { isoTime } from "../columns";
 
 export const siteSettings = pgTable("site_settings", {
@@ -59,8 +59,10 @@ export const adScripts = pgTable("ad_scripts", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   code: text("code").notNull(),
-  size: text("size").notNull(),
-  pages: jsonb("pages").notNull().default([]),
+  page: text("page").notNull().default("home"),
+  position: text("position").notNull().default("side"),
+  adCount: integer("ad_count").notNull().default(1),
+  everyParagraphs: integer("every_paragraphs").notNull().default(1),
   status: text("status").notNull().default("ACTIVE"),
   updatedAt: isoTime("updated_at").notNull(),
 });
