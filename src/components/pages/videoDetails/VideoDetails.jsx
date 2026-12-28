@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import AdSlot from "@/components/common/AdSlot";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import Container from "@/components/common/Container";
 import SectionTitle from "@/components/common/SectionTitle";
@@ -40,7 +39,6 @@ export default async function VideoDetails({ slug }) {
               ))}
             </ul>
           </section>
-          <AdSlot size="rectangle" page="video" />
         </aside>
       </div>
 

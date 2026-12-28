@@ -1,4 +1,3 @@
-import AdSlot from "@/components/common/AdSlot";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import Container from "@/components/common/Container";
 import SectionTitle from "@/components/common/SectionTitle";
@@ -40,10 +39,6 @@ export default async function Videos() {
       ) : (
         <p className="mt-8 text-muted">No videos have been published yet.</p>
       )}
-
-      <div className="my-10 empty:hidden">
-        <AdSlot page="videos" />
-      </div>
 
       <VideoGrid title="More Videos" videos={moreVideos} />
     </Container>

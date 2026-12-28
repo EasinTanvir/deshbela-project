@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import AdSlot from "@/components/common/AdSlot";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import Container from "@/components/common/Container";
 import NewsCard from "@/components/common/NewsCard";
@@ -38,9 +37,6 @@ export default async function Author({ slug }) {
 
         <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
           <OtherAuthors authors={otherAuthors} />
-          <div className="flex justify-center empty:hidden">
-            <AdSlot size="rectangle" page="author" />
-          </div>
         </aside>
       </div>
     </Container>

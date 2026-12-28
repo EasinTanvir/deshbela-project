@@ -51,7 +51,7 @@ export default async function Category({ slug }) {
 
         <aside className="space-y-10 lg:col-span-3 lg:border-l lg:border-line lg:pl-8">
           <div className="flex justify-center empty:hidden">
-            <AdSlot size="rectangle" page="category" />
+            <AdSlot page="category" position="side" />
           </div>
           <RankedNewsList title={`Most Read in ${category.name}`} articles={mostRead} />
         </aside>

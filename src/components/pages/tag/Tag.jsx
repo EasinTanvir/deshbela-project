@@ -36,7 +36,7 @@ export default async function Tag({ slug }) {
           <TagList title="Other Topics" tags={otherTags} />
           <RankedNewsList title="Most Read" articles={mostRead} />
           <div className="flex justify-center empty:hidden">
-            <AdSlot size="rectangle" page="tag" />
+            <AdSlot page="tag" position="side" />
           </div>
         </aside>
       </div>

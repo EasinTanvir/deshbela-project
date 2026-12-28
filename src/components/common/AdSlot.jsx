@@ -4,25 +4,25 @@ import { getActiveAd } from "@/lib/adData";
 import { findAdScript } from "@/lib/adScriptData";
 
 const sizes = {
-  leaderboard: "h-[100px] max-w-[320px] md:h-[90px] md:max-w-[728px] lg:max-w-[970px]",
-  rectangle: "h-[250px] max-w-[300px]",
+  middle: "h-[100px] max-w-[320px] md:h-[90px] md:max-w-[728px] lg:max-w-[970px]",
+  side: "h-[250px] max-w-[300px]",
 };
 
 const placements = {
-  leaderboard: ["placement-1", "placement-2"],
-  rectangle: ["placement-3"],
+  middle: ["placement-1", "placement-2"],
+  side: ["placement-3"],
 };
 
-export default async function AdSlot({ size = "leaderboard", page = "all" }) {
-  const script = await findAdScript(size, page);
-  const ad = script ? null : await getActiveAd(placements[size]);
+export default async function AdSlot({ page, position = "middle" }) {
+  const script = await findAdScript(page, position);
+  const ad = script ? null : await getActiveAd(placements[position]);
 
   if (!script && !ad?.imageUrl) return null;
 
   return (
     <div role="complementary" aria-label="Advertisement" className="w-full text-center">
       <p className="mb-1 text-[11px] uppercase tracking-widest text-muted">Advertisement</p>
-      <div className={`relative mx-auto flex w-full items-center justify-center border border-line bg-surface ${sizes[size]}`}>
+      <div className={`relative mx-auto flex w-full items-center justify-center border border-line bg-surface ${sizes[position]}`}>
         {script ? (
           <AdScriptFrame code={script.code} title={`Advertisement: ${script.name}`} />
         ) : (

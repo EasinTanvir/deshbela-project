@@ -61,7 +61,7 @@ export default async function Home() {
         </div>
         <div className="min-w-0 space-y-8 lg:order-3 lg:col-span-3 lg:pl-6">
           <div className="flex justify-center empty:hidden">
-            <AdSlot size="rectangle" page="home" />
+            <AdSlot page="home" position="side" />
           </div>
           <TrendingNews articles={trending} />
           <JustIn articles={latest} />
@@ -69,7 +69,7 @@ export default async function Home() {
       </Container>
 
       <Container className="mt-10 empty:hidden">
-        <AdSlot page="home" />
+        <AdSlot page="home" position="middle" />
       </Container>
 
       <Container className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-0">

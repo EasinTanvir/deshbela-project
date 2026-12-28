@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import AdSlot from "@/components/common/AdSlot";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import Container from "@/components/common/Container";
 import TagList from "@/components/common/TagList";
@@ -37,9 +36,6 @@ export default async function Search({ searchParams }) {
 
         <aside className="space-y-10 lg:col-span-4 lg:border-l lg:border-line lg:pl-8">
           <TagList title="Popular Topics" tags={popularTags} />
-          <div className="flex justify-center empty:hidden">
-            <AdSlot size="rectangle" page="search" />
-          </div>
         </aside>
       </div>
     </Container>

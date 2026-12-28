@@ -18,7 +18,7 @@ export default function ArticleSidebar({ latest, mostRead }) {
       </section>
 
       <div className="flex justify-center empty:hidden">
-        <AdSlot size="rectangle" page="article" />
+        <AdSlot page="article" position="side" />
       </div>
 
       <RankedNewsList title="Most Read" articles={mostRead} />

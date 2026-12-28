@@ -25,6 +25,7 @@ import {
   getRelatedNews,
 } from "@/lib/articleData";
 import { isBookmarked } from "@/lib/accountData";
+import { findAdScript } from "@/lib/adScriptData";
 import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
 import { getUserReaction, isArticleAuthor } from "@/lib/engagementData";
 import { getArticleEarningsFor } from "@/lib/earningsData";
@@ -52,7 +53,7 @@ export default async function Article({ slug }) {
 
   const earnings = user ? await getArticleEarningsFor(user, article.id) : null;
 
-  const [site, siteUrl] = await Promise.all([getSiteConfig(), getSiteUrl()]);
+  const [site, siteUrl, inTextAd] = await Promise.all([getSiteConfig(), getSiteUrl(), findAdScript("article", "in-text")]);
   const articleUrl = `${siteUrl}/news/${article.slug}`;
 
   const breadcrumbItems = [];
@@ -79,7 +80,7 @@ export default async function Article({ slug }) {
             <div className="print:hidden">
               <ArticleSummary articleId={article.id} isLoggedIn={Boolean(user)} />
             </div>
-            <ArticleBody paragraphs={article.paragraphs} />
+            <ArticleBody paragraphs={article.paragraphs} inTextAd={inTextAd} />
             <div className="print:hidden">
               <ArticleTags tags={article.tags} />
               {earnings && <ArticleEarnings earnings={earnings} />}
@@ -95,7 +96,7 @@ export default async function Article({ slug }) {
       </Container>
 
       <Container className="mt-10 empty:hidden print:hidden">
-        <AdSlot page="article" />
+        <AdSlot page="article" position="middle" />
       </Container>
 
       <Container className="mt-10 lg:grid lg:grid-cols-12 print:hidden">
