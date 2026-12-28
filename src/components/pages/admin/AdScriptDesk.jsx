@@ -2,14 +2,14 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { removeAdScript, toggleAdScript } from "@/actions/admin/adScriptActions";
 import ActionButton from "@/components/common/ActionButton";
-import { AD_SCRIPT_PAGES, AD_SCRIPT_SIZES } from "@/constants/adScriptOptions";
+import { AD_GAPS, adPlaceLabel } from "@/constants/adScriptOptions";
 import { getAdScripts } from "@/lib/adScriptData";
 import { requireEditor } from "@/lib/currentUser";
 import { formatDay } from "@/lib/formatDate";
 
-function labelOf(options, value) {
-  const option = options.find((item) => item.value === value);
-  return option ? option.label : value;
+function inTextNote(script) {
+  const gap = AD_GAPS.find((item) => item.value === script.everyParagraphs);
+  return `${script.adCount} ${script.adCount === 1 ? "ad" : "ads"}, ${gap ? gap.label.toLowerCase() : ""}`;
 }
 
 export default async function AdScriptDesk() {
@@ -20,8 +20,8 @@ export default async function AdScriptDesk() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-sm text-muted">
-          Paste the code from an ad network, pick the ad space and the pages, and it shows in that space. Each script runs
-          in its own sealed box, so it can not change the rest of the page.
+          Paste the code from an ad network, then pick a page and a place on it. Only one ad shows in each place, so pause
+          the old one before you start a new one there.
         </p>
         <Link
           href="/admin/ad-scripts/new"
@@ -56,17 +56,13 @@ export default async function AdScriptDesk() {
                       {isActive ? "Showing" : "Paused"}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-muted">
-                    {labelOf(AD_SCRIPT_SIZES, script.size)} · changed on{" "}
-                    <time dateTime={script.updatedAt}>{formatDay(script.updatedAt)}</time>
+                  <p className="mt-2 inline-block rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-ink">
+                    {adPlaceLabel(script.page, script.position)}
                   </p>
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {script.pages.map((page) => (
-                      <li key={page} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink">
-                        {labelOf(AD_SCRIPT_PAGES, page)}
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="mt-1 text-sm text-muted">
+                    {script.position === "in-text" && <>{inTextNote(script)} · </>}
+                    changed on <time dateTime={script.updatedAt}>{formatDay(script.updatedAt)}</time>
+                  </p>
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm font-semibold">

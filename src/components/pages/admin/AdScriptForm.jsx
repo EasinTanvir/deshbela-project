@@ -7,7 +7,9 @@ import FormField from "@/components/common/FormField";
 import FormActionBar from "@/components/dashboard/FormActionBar";
 import FormPanel from "@/components/dashboard/FormPanel";
 import SubmitButton from "@/components/dashboard/SubmitButton";
-import { AD_SCRIPT_PAGES, AD_SCRIPT_SIZES } from "@/constants/adScriptOptions";
+import AdInTextFields from "@/components/pages/admin/AdInTextFields";
+import AdPlacePicker from "@/components/pages/admin/AdPlacePicker";
+import { findAdPage } from "@/constants/adScriptOptions";
 import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
 
@@ -17,26 +19,27 @@ const rules = {
 };
 
 const previewSizes = {
-  leaderboard: "h-[90px] max-w-[728px]",
-  rectangle: "h-[250px] max-w-[300px]",
+  middle: "h-[90px] max-w-[728px]",
+  side: "h-[250px] max-w-[300px]",
+  "in-text": "h-[250px] max-w-[300px]",
 };
 
-export default function AdScriptForm({ scriptId, initialValues }) {
+export default function AdScriptForm({ scriptId, initialValues, showing }) {
   const { errors, pending, fieldProps, onSubmit, form } = useActionForm({
     action: saveAdScriptForm,
     prefix: "script",
     rules,
     initialValues,
   });
-  const [size, setSize] = useState(initialValues.size);
-  const [pages, setPages] = useState(initialValues.pages);
+  const [page, setPage] = useState(initialValues.page);
+  const [position, setPosition] = useState(initialValues.position);
   const [previewCode, setPreviewCode] = useState(initialValues.code);
   const code = form.watch("code") ?? initialValues.code;
   const codeProps = fieldProps("code");
-  const everyPage = pages.includes("all");
 
-  function togglePage(value) {
-    setPages((current) => (current.includes(value) ? current.filter((page) => page !== value) : [...current, value]));
+  function changePage(value) {
+    setPage(value);
+    setPosition(findAdPage(value).positions[0]);
   }
 
   return (
@@ -75,9 +78,9 @@ export default function AdScriptForm({ scriptId, initialValues }) {
             }
           >
             <div className="overflow-x-auto rounded-lg bg-surface p-4">
-              <div className={`relative mx-auto w-full border border-line bg-paper ${previewSizes[size] || previewSizes.leaderboard}`}>
+              <div className={`relative mx-auto w-full border border-line bg-paper ${previewSizes[position] || previewSizes.side}`}>
                 {previewCode.trim() ? (
-                  <AdScriptFrame key={`${size}-${previewCode}`} code={previewCode} title="Ad preview" />
+                  <AdScriptFrame key={`${position}-${previewCode}`} code={previewCode} title="Ad preview" />
                 ) : (
                   <span className="flex h-full items-center justify-center text-sm text-muted">Paste code to see it here</span>
                 )}
@@ -87,58 +90,22 @@ export default function AdScriptForm({ scriptId, initialValues }) {
         </div>
 
         <div className="space-y-6">
-          <FormPanel title="Ad space">
-            <fieldset>
-              <legend className="sr-only">Ad space size</legend>
-              <div className="space-y-2">
-                {AD_SCRIPT_SIZES.map((option) => (
-                  <label
-                    key={option.value}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-line p-3 text-sm font-semibold text-ink hover:bg-desk has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
-                  >
-                    <input
-                      type="radio"
-                      name="size"
-                      value={option.value}
-                      checked={size === option.value}
-                      onChange={() => setSize(option.value)}
-                      className="h-4 w-4 accent-primary"
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-              {errors.size && <p className="mt-2 text-sm text-brand">{errors.size}</p>}
-            </fieldset>
+          <FormPanel title="Where it shows" description="Pick a page, then the place on that page.">
+            <AdPlacePicker
+              page={page}
+              position={position}
+              onPageChange={changePage}
+              onPositionChange={setPosition}
+              showing={showing.filter((script) => script.id !== scriptId)}
+              errors={errors}
+            />
           </FormPanel>
 
-          <FormPanel title="Show on" description="The pages where this script fills the ad space.">
-            <fieldset>
-              <legend className="sr-only">Pages</legend>
-              <ul className="space-y-1">
-                {AD_SCRIPT_PAGES.map((option) => {
-                  const covered = everyPage && option.value !== "all";
-                  return (
-                    <li key={option.value}>
-                      <label className={`flex items-center gap-3 rounded-md px-2 py-1.5 text-sm ${covered ? "text-muted" : "text-ink hover:bg-desk"}`}>
-                        <input
-                          type="checkbox"
-                          name="pages"
-                          value={option.value}
-                          checked={pages.includes(option.value) || covered}
-                          disabled={covered}
-                          onChange={() => togglePage(option.value)}
-                          className="h-4 w-4 accent-primary"
-                        />
-                        <span className={option.value === "all" ? "font-semibold" : ""}>{option.label}</span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-              {errors.pages && <p className="mt-2 text-sm text-brand">{errors.pages}</p>}
-            </fieldset>
-          </FormPanel>
+          {position === "in-text" && (
+            <FormPanel title="Inside the story">
+              <AdInTextFields adCount={initialValues.adCount} everyParagraphs={initialValues.everyParagraphs} errors={errors} />
+            </FormPanel>
+          )}
 
           <FormPanel title="Status">
             <label className="flex items-start gap-3 text-sm text-ink">
