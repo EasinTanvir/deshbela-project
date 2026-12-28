@@ -19,11 +19,3 @@ html[lang="bn"] {
 html[lang="bn"] [class*="tracking-"] {
   letter-spacing: normal;
 }
-
-@layer base {
-  .clappr-box svg,
-  .clappr-box img {
-    display: revert;
-    vertical-align: revert;
-  }
-}

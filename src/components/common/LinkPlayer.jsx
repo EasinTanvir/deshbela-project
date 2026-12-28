@@ -1,4 +1,4 @@
-import ClapprPlayer from "@/components/common/ClapprPlayer";
+import VideoPlayer from "@/components/common/VideoPlayer";
 import { readLink } from "@/lib/embedLink";
 
 export default function LinkPlayer({ link, title }) {
@@ -28,7 +28,7 @@ export default function LinkPlayer({ link, title }) {
     );
   }
 
-  if (media.kind === "stream" || media.kind === "video") return <ClapprPlayer src={media.src} title={title} />;
+  if (media.kind === "stream" || media.kind === "video") return <VideoPlayer src={media.src} title={title} stream={media.kind === "stream"} />;
 
   if (media.kind === "audio") {
     return (
