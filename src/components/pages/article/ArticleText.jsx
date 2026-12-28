@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import InTextAd from "@/components/pages/article/InTextAd";
+import { adSpotsFor } from "@/lib/inTextAds";
 
 const firstLetter =
   "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-serif first-letter:text-[4.2rem] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-ink";
@@ -11,8 +13,10 @@ function readBlock(text) {
   return { type: "paragraph", text };
 }
 
-export default function ArticleText({ paragraphs }) {
+export default function ArticleText({ paragraphs, inTextAd }) {
   const blocks = paragraphs.map((text) => readBlock(text.trim())).filter((block) => block.text);
+  const adSpots = adSpotsFor(blocks, inTextAd);
+  const adNumbers = [...adSpots];
   const canFold = blocks.length > 3;
   const [open, setOpen] = useState(!canFold);
   const firstParagraph = blocks.findIndex((block) => block.type === "paragraph");
@@ -21,17 +25,16 @@ export default function ArticleText({ paragraphs }) {
     <div>
       <div className={open ? "" : "max-h-80 overflow-hidden"}>
         <div className="space-y-5 font-body text-[19px] leading-[1.75] text-ink">
-          {blocks.map((block, index) =>
-            block.type === "heading" ? (
-              <h2 key={index} className="pt-3 font-serif text-2xl font-bold leading-snug text-ink">
-                {block.text}
-              </h2>
-            ) : (
-              <p key={index} className={index === firstParagraph ? firstLetter : undefined}>
-                {block.text}
-              </p>
-            ),
-          )}
+          {blocks.map((block, index) => (
+            <Fragment key={index}>
+              {block.type === "heading" ? (
+                <h2 className="pt-3 font-serif text-2xl font-bold leading-snug text-ink">{block.text}</h2>
+              ) : (
+                <p className={index === firstParagraph ? firstLetter : undefined}>{block.text}</p>
+              )}
+              {adSpots.has(index) && <InTextAd ad={inTextAd} number={adNumbers.indexOf(index) + 1} />}
+            </Fragment>
+          ))}
         </div>
       </div>
 
