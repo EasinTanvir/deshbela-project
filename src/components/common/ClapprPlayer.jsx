@@ -31,7 +31,7 @@ export default function ClapprPlayer({ src, title }) {
 
   return (
     <div>
-      <div ref={boxRef} title={title} className="aspect-video w-full bg-ink" />
+      <div ref={boxRef} title={title} className="clappr-box aspect-video w-full bg-ink" />
       {failed && (
         <p role="status" className="mt-2 text-xs text-muted">
           The stream could not be loaded. It may have ended, or its server does not allow playing it on other sites.
