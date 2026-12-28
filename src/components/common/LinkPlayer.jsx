@@ -1,4 +1,4 @@
-import StreamPlayer from "@/components/common/StreamPlayer";
+import ClapprPlayer from "@/components/common/ClapprPlayer";
 import { readLink } from "@/lib/embedLink";
 
 export default function LinkPlayer({ link, title }) {
@@ -28,21 +28,13 @@ export default function LinkPlayer({ link, title }) {
     );
   }
 
-  if (media.kind === "stream") return <StreamPlayer src={media.src} title={title} />;
+  if (media.kind === "stream" || media.kind === "video") return <ClapprPlayer src={media.src} title={title} />;
 
   if (media.kind === "audio") {
     return (
       <audio controls preload="none" src={media.src} className="w-full">
         Your browser cannot play this audio.
       </audio>
-    );
-  }
-
-  if (media.kind === "video") {
-    return (
-      <video controls preload="metadata" src={media.src} className="aspect-video w-full bg-surface">
-        Your browser cannot play this video.
-      </video>
     );
   }
 
