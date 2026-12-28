@@ -2,10 +2,13 @@ import Link from "next/link";
 import CategoryBadge from "@/components/common/CategoryBadge";
 import PublishedDate from "@/components/common/PublishedDate";
 import BookmarkButton from "@/components/pages/article/BookmarkButton";
+import PhotoCardButton from "@/components/pages/article/PhotoCardButton";
 import PrintButton from "@/components/pages/article/PrintButton";
 import ShareLinks from "@/components/common/ShareLinks";
 
-export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved }) {
+export default function ArticleHeader({ article, articleUrl, site, isLoggedIn, isSaved }) {
+  const cardArticle = { slug: article.slug, title: article.title, image: article.image, publishedAt: article.publishedAt };
+
   return (
     <header>
       {article.sponsorName && (
@@ -46,6 +49,7 @@ export default function ArticleHeader({ article, articleUrl, isLoggedIn, isSaved
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <ShareLinks url={articleUrl} title={article.title} />
+          <PhotoCardButton article={cardArticle} site={{ name: site.name, logoUrl: site.logoUrl }} url={articleUrl} />
           <PrintButton />
           <BookmarkButton articleId={article.id} isLoggedIn={isLoggedIn} isSaved={isSaved} />
         </div>

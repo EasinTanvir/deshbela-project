@@ -75,7 +75,7 @@ export default async function Article({ slug }) {
 
         <div className="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-0 print:block">
           <article className="min-w-0 lg:col-span-8 lg:pr-8 print:pr-0">
-            <ArticleHeader article={article} articleUrl={articleUrl} isLoggedIn={Boolean(user)} isSaved={saved} />
+            <ArticleHeader article={article} articleUrl={articleUrl} site={site} isLoggedIn={Boolean(user)} isSaved={saved} />
             <ArticleImage image={article.image} caption={article.imageAlt} />
             <div className="print:hidden">
               <ArticleSummary articleId={article.id} isLoggedIn={Boolean(user)} />
