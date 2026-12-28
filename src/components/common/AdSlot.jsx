@@ -1,5 +1,6 @@
 import AdScriptFrame from "@/components/common/AdScriptFrame";
 import MediaImage from "@/components/common/MediaImage";
+import SideAdSample from "@/components/common/SideAdSample";
 import { getActiveAd } from "@/lib/adData";
 import { findAdScript } from "@/lib/adScriptData";
 
@@ -17,15 +18,16 @@ export default async function AdSlot({ page, position = "middle" }) {
   const script = await findAdScript(page, position);
   const ad = script ? null : await getActiveAd(placements[position]);
 
-  if (!script && !ad?.imageUrl) return null;
+  const sample = !script && !ad?.imageUrl;
+  if (sample && position !== "side") return null;
 
   return (
     <div role="complementary" aria-label="Advertisement" className="w-full text-center">
       <p className="mb-1 text-[11px] uppercase tracking-widest text-muted">Advertisement</p>
       <div className={`relative mx-auto flex w-full items-center justify-center border border-line bg-surface ${sizes[position]}`}>
-        {script ? (
-          <AdScriptFrame code={script.code} title={`Advertisement: ${script.name}`} />
-        ) : (
+        {sample && <SideAdSample />}
+        {script && <AdScriptFrame code={script.code} title={`Advertisement: ${script.name}`} />}
+        {ad?.imageUrl && (
           <a href={ad.targetUrl} target="_blank" rel="sponsored noopener noreferrer" className="absolute inset-0">
             <MediaImage file={ad.imageUrl} alt={ad.title} sizes="970px" />
           </a>
