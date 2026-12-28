@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import PlayerControls from "@/components/common/PlayerControls";
 
+const maxRetries = 3;
+
 const firstState = { playing: false, muted: false, volume: 1, time: 0, start: 0, end: 0, live: false };
 
 function readVideo(video) {
@@ -27,10 +29,15 @@ export default function VideoPlayer({ src, title, stream = false }) {
   const videoRef = useRef(null);
   const [player, setPlayer] = useState(firstState);
   const [failed, setFailed] = useState(false);
+  const native = useRef(true);
+  const retries = useRef(0);
+  const wantsPlay = useRef(false);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!stream || video.canPlayType("application/vnd.apple.mpegurl")) {
+    retries.current = 0;
+    native.current = !stream || video.canPlayType("application/vnd.apple.mpegurl") !== "";
+    if (native.current) {
       video.src = src;
       return;
     }
@@ -46,7 +53,14 @@ export default function VideoPlayer({ src, title, stream = false }) {
       }
       hls = new Hls();
       hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) setFailed(true);
+        if (!data.fatal) return;
+        if (retries.current >= maxRetries) {
+          setFailed(true);
+          return;
+        }
+        retries.current += 1;
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+        else hls.startLoad();
       });
       hls.loadSource(src);
       hls.attachMedia(video);
@@ -64,8 +78,28 @@ export default function VideoPlayer({ src, title, stream = false }) {
 
   function togglePlay() {
     const video = videoRef.current;
-    if (video.paused) video.play().catch(() => setFailed(true));
+    wantsPlay.current = video.paused;
+    if (video.paused) video.play().catch(() => {});
     else video.pause();
+  }
+
+  function handleError() {
+    const video = videoRef.current;
+    if (!native.current) return;
+    if (retries.current >= maxRetries) {
+      setFailed(true);
+      return;
+    }
+    retries.current += 1;
+    video.src = src;
+    video.load();
+    if (wantsPlay.current) video.play().catch(() => {});
+  }
+
+  function handlePlaying() {
+    retries.current = 0;
+    setFailed(false);
+    refresh();
   }
 
   function toggleMute() {
@@ -106,7 +140,8 @@ export default function VideoPlayer({ src, title, stream = false }) {
           onTimeUpdate={refresh}
           onLoadedMetadata={refresh}
           onDurationChange={refresh}
-          onError={() => setFailed(true)}
+          onPlaying={handlePlaying}
+          onError={handleError}
           className="h-full w-full cursor-pointer"
         />
         {!player.playing && (
