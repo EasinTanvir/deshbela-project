@@ -5,7 +5,7 @@ export default function ArticleEarnings({ earnings }) {
   const single = earnings.reporters.length === 1 ? earnings.reporters[0] : null;
 
   return (
-    <section aria-label="Earnings of this article" className="mt-8 border-t-2 border-ink pt-4">
+    <section aria-label="Earnings of this article" className="mt-8 border-t-[3px] border-rule pt-4">
       <h2 className="font-serif text-xl font-bold text-ink">{earnings.isStaff ? "Earnings (visible to staff)" : "Your earnings from this story"}</h2>
 
       <div className="mt-3 grid grid-cols-2 gap-4">
