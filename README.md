@@ -1,5 +1,7 @@
 # DESHBELA News Portal
 
+**Internship Batch 3, Group 2**
+
 DESHBELA is an online news portal for Real Capita Group. It has four parts:
 
 - a public website for readers,
@@ -7,41 +9,63 @@ DESHBELA is an online news portal for Real Capita Group. It has four parts:
 - a reporter desk,
 - an admin panel (CMS) for editors and administrators.
 
-This project is my practicum (internship) work for the BCSE degree. The features come from the Software
+This project is our practicum (internship) work for the BCSE degree. The features come from the Software
 Requirements Specification (SRS), *DESHBELA News Portal Requirements Engineering Document*. Section numbers such
 as 4.1 below refer to that document.
 
+- Source code: https://github.com/EasinTanvir/deshbela-project
+- Project document (PDF): [docs/deshbela-project-overview.pdf](docs/deshbela-project-overview.pdf)
+
 ## Tech stack
 
-- Next.js 16 (App Router) with React 19, JavaScript
-- Tailwind CSS 4
-- Neon PostgreSQL with Drizzle ORM
-- Auth.js (next-auth v5) credentials login with JWT sessions
-- EdgeStore for photos
-- Groq through LangChain for the AI features
-- SSLCommerz for reporter subscription payments
-- pdf-lib for invoices, sharp for share images
-- react-hook-form, Axios, react-hot-toast and lucide-react icons
+| Part | Tool |
+|---|---|
+| Framework | Next.js 16 (App Router, Server Actions, Cache Components) |
+| UI | React 19, JavaScript (no TypeScript) |
+| Styling | Tailwind CSS 4 |
+| Database | PostgreSQL on Neon (serverless) |
+| ORM | Drizzle ORM, migrations with Drizzle Kit |
+| Login | Auth.js (next-auth v5), email and password, JWT sessions |
+| Photo storage | EdgeStore |
+| AI | Groq models through LangChain |
+| Payments | SSLCommerz (reporter subscriptions) |
+| Email | Nodemailer (SMTP) |
+| PDF and images | pdf-lib for invoices, sharp for share images |
+| Video | hls.js for live `.m3u8` streams |
+| Forms and UI helpers | react-hook-form, react-dropzone, Axios, react-hot-toast, lucide-react icons |
+| Code quality | ESLint (eslint-config-next) |
 
-## Getting started
+## Run the project locally
+
+### 1. What you need
+
+- Node.js 20.9 or newer, and npm
+- Git
+- A free Neon account (https://neon.tech) for the database
+- A free EdgeStore account (https://edgestore.dev) for photo uploads
+- Optional: a Groq API key (AI features) and an SSLCommerz sandbox store (payments)
+
+### 2. Get the code
 
 ```bash
+git clone https://github.com/EasinTanvir/deshbela-project.git
+cd deshbela-project
 npm install
-npm run db:migrate
-npm run db:seed
-npm run dev
 ```
 
-Open http://localhost:3000 in the browser.
+### 3. Make the `.env` file
 
-`db:migrate` creates the tables. `db:seed` clears every table and loads the base data: roles, categories,
-ad places, static pages, site settings and one administrator. Do not run it on a site with real
-content.
+```bash
+cp .env.example .env
+```
 
-The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`. Change the password after the
-first login.
+Then fill in the values:
 
-### Settings in `.env`
+1. `DATABASE_URL`: in Neon, create a project and copy its connection string.
+2. `AUTH_SECRET`: any long random string. One way to make it:
+   `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+3. `EDGE_STORE_ACCESS_KEY` and `EDGE_STORE_SECRET_KEY`: from your EdgeStore project.
+4. Optional keys: Groq, SSLCommerz and SMTP. Without them the site still runs; only those features are off.
 
 | Key | Needed for |
 |---|---|
@@ -52,11 +76,40 @@ first login.
 | `GROQ_API_KEY`, `GROQ_MODEL` | AI story summary, chat assistants and the AI writing helper |
 | `STORE_ID`, `STORE_PASSWD` | SSLCommerz store for reporter subscriptions |
 | `SSLCOMMERZ_MODE` | Leave empty for the sandbox, `live` for real payments |
-| `NEXT_PUBLIC_JWPLAYER_LIBRARY_URL` | JW Player for `.m3u8` live streams. Without it, hls.js plays them |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Emails to reporters from the earnings page |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First administrator made by the seed (optional) |
 | `AUTH_TRUST_HOST` | Only when the site runs behind a proxy |
 
-`.env.example` lists every key.
+Never commit `.env`. Only `.env.example` goes to GitHub.
+
+### 4. Make the tables and load the base data
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
+`db:migrate` creates the tables from the files in `drizzle/`. `db:seed` clears every table and loads the base
+data: roles, categories, ad places, static pages, site settings and one administrator. Do not run it on a site
+with real content.
+
+The seed creates one administrator: `admin@deshbela.com` with password `Admin@12345`, unless `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` are set. Change the password after the first login.
+
+### 5. Start the site
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000. Log in with the administrator account to open the admin panel at `/admin`.
+
+For a production build:
+
+```bash
+npm run build
+npm run start
+```
 
 ### Commands
 
