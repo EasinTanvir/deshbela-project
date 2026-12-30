@@ -24,6 +24,7 @@ export default function PhotoCardButton({ article, site, url }) {
       image: article.image,
       date: shownText(time, formatDay(article.publishedAt)),
       siteName: site.name,
+      logoUrl: site.logoUrl,
       url,
     });
   }

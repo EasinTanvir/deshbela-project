@@ -49,6 +49,25 @@ function splitLines(context, text, maxWidth) {
   return lines;
 }
 
+function drawBadge(context, x, y, width, height, colors) {
+  context.fillStyle = colors.paper;
+  context.beginPath();
+  context.roundRect(x, y, width, height, 14);
+  context.fill();
+}
+
+function drawLogo(context, logo, colors) {
+  const logoHeight = 64;
+  const logoWidth = Math.min((logo.width / logo.height) * logoHeight, 360);
+  const boxWidth = logoWidth + 48;
+  const boxHeight = logoHeight + 32;
+  const x = WIDTH - boxWidth - 32;
+  const y = 32;
+
+  drawBadge(context, x, y, boxWidth, boxHeight, colors);
+  context.drawImage(logo, x + 24, y + 16, logoWidth, logoHeight);
+}
+
 function drawSiteName(context, siteName, colors) {
   const name = siteName.toUpperCase();
   context.font = `italic 900 46px ${colors.sans}`;
@@ -58,10 +77,7 @@ function drawSiteName(context, siteName, colors) {
   const x = WIDTH - boxWidth - 32;
   const y = 32;
 
-  context.fillStyle = colors.paper;
-  context.beginPath();
-  context.roundRect(x, y, boxWidth, boxHeight, 14);
-  context.fill();
+  drawBadge(context, x, y, boxWidth, boxHeight, colors);
 
   context.fillStyle = colors.panel;
   context.textAlign = "left";
@@ -150,9 +166,9 @@ function websiteOf(url) {
   }
 }
 
-export async function drawPhotoCard(canvas, { image, siteName, title, date, url }) {
+export async function drawPhotoCard(canvas, { image, logoUrl, siteName, title, date, url }) {
   await document.fonts.ready;
-  const photo = await loadImage(sameSiteImage(image));
+  const [photo, logo] = await Promise.all([loadImage(sameSiteImage(image)), loadImage(sameSiteImage(logoUrl))]);
 
   const colors = {
     paper: themeValue("--color-paper"),
@@ -175,7 +191,8 @@ export async function drawPhotoCard(canvas, { image, siteName, title, date, url 
   context.fillStyle = colors.panel;
   context.fillRect(0, PHOTO_HEIGHT + LINE_HEIGHT, WIDTH, PANEL_HEIGHT);
 
-  drawSiteName(context, siteName, colors);
+  if (logo) drawLogo(context, logo, colors);
+  else drawSiteName(context, siteName, colors);
   drawTitle(context, title, colors);
   drawFooter(context, websiteOf(url), date, colors);
 }
