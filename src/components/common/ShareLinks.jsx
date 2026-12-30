@@ -1,6 +1,6 @@
 import CopyLinkButton from "@/components/common/CopyLinkButton";
 
-export default function ShareLinks({ url, title }) {
+export default function ShareLinks({ url, title, withCopyLink = true }) {
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
 
@@ -12,7 +12,7 @@ export default function ShareLinks({ url, title }) {
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <span className="text-xs font-semibold uppercase tracking-wider text-muted">Share</span>
       {links.map((link) => (
         <a
@@ -26,7 +26,7 @@ export default function ShareLinks({ url, title }) {
           {link.label}
         </a>
       ))}
-      <CopyLinkButton url={url} />
+      {withCopyLink && <CopyLinkButton url={url} />}
     </div>
   );
 }

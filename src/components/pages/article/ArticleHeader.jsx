@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CategoryBadge from "@/components/common/CategoryBadge";
+import CopyLinkButton from "@/components/common/CopyLinkButton";
 import PublishedDate from "@/components/common/PublishedDate";
 import BookmarkButton from "@/components/pages/article/BookmarkButton";
 import PhotoCardButton from "@/components/pages/article/PhotoCardButton";
@@ -47,11 +48,14 @@ export default function ArticleHeader({ article, articleUrl, site, isLoggedIn, i
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          <ShareLinks url={articleUrl} title={article.title} />
-          <PhotoCardButton article={cardArticle} site={{ name: site.name, logoUrl: site.logoUrl }} url={articleUrl} />
-          <PrintButton />
-          <BookmarkButton articleId={article.id} isLoggedIn={isLoggedIn} isSaved={isSaved} />
+        <div className="flex flex-col gap-2 print:hidden">
+          <ShareLinks url={articleUrl} title={article.title} withCopyLink={false} />
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <CopyLinkButton url={articleUrl} />
+            <PhotoCardButton article={cardArticle} site={{ name: site.name }} url={articleUrl} />
+            <PrintButton />
+            <BookmarkButton articleId={article.id} isLoggedIn={isLoggedIn} isSaved={isSaved} />
+          </div>
         </div>
       </div>
     </header>
