@@ -1,5 +1,6 @@
 @theme {
   --color-article-sponsored: #7a5a00;
   --color-article-sponsored-bg: #fbf5e3;
-  --color-article-card-title: #f5c518;
+  --color-article-card-panel: #d7141a;
+  --color-article-card-line: #1fa339;
 }

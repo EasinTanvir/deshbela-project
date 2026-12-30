@@ -1,13 +1,15 @@
 const WIDTH = 1080;
-const PHOTO_HEIGHT = 640;
-const PANEL_HEIGHT = 520;
-const PADDING = 64;
+const PHOTO_HEIGHT = 700;
+const LINE_HEIGHT = 12;
+const PANEL_HEIGHT = 460;
+const PADDING = 56;
+const FOOTER_SPACE = 110;
 
 export function sameSiteImage(image) {
   if (!image) return null;
   if (typeof image === "object") return image.src;
   if (image.startsWith("data:") || image.startsWith("/")) return image;
-  return `/_next/image?url=${encodeURIComponent(image)}&w=1080&q=85`;
+  return `/_next/image?url=${encodeURIComponent(image)}&w=1080&q=75`;
 }
 
 function loadImage(src) {
@@ -47,81 +49,133 @@ function splitLines(context, text, maxWidth) {
   return lines;
 }
 
-function drawLogo(context, logo, siteName, colors) {
-  const boxHeight = 72;
-  context.font = `bold 34px ${colors.serif}`;
-  const logoWidth = logo ? (logo.width / logo.height) * 44 : context.measureText(siteName).width;
-  const boxWidth = logoWidth + 40;
+function drawSiteName(context, siteName, colors) {
+  const name = siteName.toUpperCase();
+  context.font = `italic 900 46px ${colors.sans}`;
+  const textWidth = context.measureText(name).width;
+  const boxWidth = textWidth + 56;
+  const boxHeight = 96;
   const x = WIDTH - boxWidth - 32;
+  const y = 32;
 
   context.fillStyle = colors.paper;
-  context.fillRect(x, 32, boxWidth, boxHeight);
+  context.beginPath();
+  context.roundRect(x, y, boxWidth, boxHeight, 14);
+  context.fill();
 
-  if (logo) {
-    context.drawImage(logo, x + 20, 32 + 14, logoWidth, 44);
-  } else {
-    context.fillStyle = colors.brand;
-    context.textBaseline = "middle";
-    context.fillText(siteName, x + 20, 32 + boxHeight / 2);
-  }
+  context.fillStyle = colors.panel;
+  context.textAlign = "left";
+  context.textBaseline = "alphabetic";
+  context.fillText(name, x + 28, y + 58);
+
+  context.strokeStyle = colors.line;
+  context.lineWidth = 5;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(x + 40, y + 74);
+  context.quadraticCurveTo(x + boxWidth / 2, y + 86, x + boxWidth - 28, y + 68);
+  context.stroke();
 }
 
 function drawTitle(context, title, colors) {
-  let size = 64;
-  context.font = `bold ${size}px ${colors.serif}`;
+  const top = PHOTO_HEIGHT + LINE_HEIGHT;
+  const space = PANEL_HEIGHT - FOOTER_SPACE;
+  let size = 66;
+  context.font = `bold ${size}px ${colors.sans}`;
   let lines = splitLines(context, title, WIDTH - PADDING * 2);
-  while (lines.length > 4 && size > 36) {
+  while (lines.length > 3 && size > 40) {
     size -= 4;
-    context.font = `bold ${size}px ${colors.serif}`;
+    context.font = `bold ${size}px ${colors.sans}`;
     lines = splitLines(context, title, WIDTH - PADDING * 2);
   }
 
-  const lineHeight = size * 1.35;
+  const lineHeight = size * 1.3;
   const shown = lines.slice(0, 4);
-  const top = PHOTO_HEIGHT + (PANEL_HEIGHT - 80 - shown.length * lineHeight) / 2;
+  const start = top + (space - shown.length * lineHeight) / 2;
 
-  context.fillStyle = colors.title;
+  context.fillStyle = colors.paper;
   context.textAlign = "center";
   context.textBaseline = "top";
-  shown.forEach((line, index) => context.fillText(line, WIDTH / 2, top + index * lineHeight));
+  shown.forEach((line, index) => context.fillText(line, WIDTH / 2, start + index * lineHeight));
 }
 
-export async function drawPhotoCard(canvas, { image, logoUrl, siteName, title, date }) {
+function drawGlobe(context, x, y, size) {
+  const radius = size / 2;
+  context.beginPath();
+  context.arc(x + radius, y + radius, radius, 0, Math.PI * 2);
+  context.moveTo(x, y + radius);
+  context.lineTo(x + size, y + radius);
+  context.moveTo(x + radius, y);
+  context.ellipse(x + radius, y + radius, radius * 0.45, radius, 0, -Math.PI / 2, Math.PI * 1.5);
+  context.stroke();
+}
+
+function drawCalendar(context, x, y, size) {
+  context.strokeRect(x, y + size * 0.15, size, size * 0.85);
+  context.fillRect(x, y + size * 0.15, size, size * 0.25);
+  context.beginPath();
+  context.moveTo(x + size * 0.28, y);
+  context.lineTo(x + size * 0.28, y + size * 0.25);
+  context.moveTo(x + size * 0.72, y);
+  context.lineTo(x + size * 0.72, y + size * 0.25);
+  context.stroke();
+}
+
+function drawFooter(context, website, date, colors) {
+  const iconSize = 32;
+  const baseline = PHOTO_HEIGHT + LINE_HEIGHT + PANEL_HEIGHT - 52;
+  const iconTop = baseline - iconSize + 4;
+
+  context.font = `30px ${colors.sans}`;
+  context.fillStyle = colors.paper;
+  context.strokeStyle = colors.paper;
+  context.lineWidth = 3;
+  context.textBaseline = "alphabetic";
+
+  drawGlobe(context, PADDING, iconTop, iconSize);
+  context.textAlign = "left";
+  context.fillText(website, PADDING + iconSize + 14, baseline);
+
+  context.textAlign = "right";
+  context.fillText(date, WIDTH - PADDING, baseline);
+  const dateWidth = context.measureText(date).width;
+  drawCalendar(context, WIDTH - PADDING - dateWidth - iconSize - 14, iconTop, iconSize);
+}
+
+function websiteOf(url) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+}
+
+export async function drawPhotoCard(canvas, { image, siteName, title, date, url }) {
   await document.fonts.ready;
-  const [photo, logo] = await Promise.all([loadImage(sameSiteImage(image)), loadImage(sameSiteImage(logoUrl))]);
+  const photo = await loadImage(sameSiteImage(image));
 
   const colors = {
-    ink: themeValue("--color-ink"),
     paper: themeValue("--color-paper"),
-    brand: themeValue("--color-brand"),
     surface: themeValue("--color-surface"),
-    title: themeValue("--color-article-card-title"),
-    serif: themeValue("--font-serif"),
+    panel: themeValue("--color-article-card-panel"),
+    line: themeValue("--color-article-card-line"),
     sans: themeValue("--font-sans"),
   };
 
   canvas.width = WIDTH;
-  canvas.height = PHOTO_HEIGHT + PANEL_HEIGHT;
+  canvas.height = PHOTO_HEIGHT + LINE_HEIGHT + PANEL_HEIGHT;
   const context = canvas.getContext("2d");
 
   context.fillStyle = colors.surface;
   context.fillRect(0, 0, WIDTH, PHOTO_HEIGHT);
   if (photo) drawCover(context, photo, 0, 0, WIDTH, PHOTO_HEIGHT);
 
-  context.fillStyle = colors.brand;
-  context.fillRect(0, PHOTO_HEIGHT, WIDTH, 10);
-  context.fillStyle = colors.ink;
-  context.fillRect(0, PHOTO_HEIGHT + 10, WIDTH, PANEL_HEIGHT - 10);
+  context.fillStyle = colors.line;
+  context.fillRect(0, PHOTO_HEIGHT, WIDTH, LINE_HEIGHT);
+  context.fillStyle = colors.panel;
+  context.fillRect(0, PHOTO_HEIGHT + LINE_HEIGHT, WIDTH, PANEL_HEIGHT);
 
-  drawLogo(context, logo, siteName, colors);
+  drawSiteName(context, siteName, colors);
   drawTitle(context, title, colors);
-
-  context.font = `28px ${colors.sans}`;
-  context.fillStyle = colors.paper;
-  context.textAlign = "right";
-  context.textBaseline = "alphabetic";
-  context.fillText(date, WIDTH - PADDING, PHOTO_HEIGHT + PANEL_HEIGHT - 48);
-
-  context.textAlign = "left";
-  context.fillText(siteName, PADDING, PHOTO_HEIGHT + PANEL_HEIGHT - 48);
+  drawFooter(context, websiteOf(url), date, colors);
 }
