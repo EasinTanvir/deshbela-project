@@ -22,7 +22,7 @@ export default function ArticleHeader({ article, articleUrl, site, isLoggedIn, i
         <CategoryBadge category={article.category} />
       </div>
 
-      <h1 className="mt-3 font-serif text-[1.65rem] font-bold leading-[1.2] tracking-tight text-ink text-balance md:text-[2.1rem] lg:text-[2.4rem]">
+      <h1 id="article-title" className="mt-3 font-serif text-[1.65rem] font-bold leading-[1.2] tracking-tight text-ink text-balance md:text-[2.1rem] lg:text-[2.4rem]">
         {article.title}
       </h1>
       <p className="mt-4 font-body text-xl italic leading-relaxed text-ink/70 md:text-[1.4rem]">{article.metaDescription}</p>
