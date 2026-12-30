@@ -22,7 +22,7 @@ export default function ArticleHeader({ article, articleUrl, site, isLoggedIn, i
         <CategoryBadge category={article.category} />
       </div>
 
-      <h1 id="article-title" className="mt-3 font-serif text-[1.65rem] font-bold leading-[1.2] tracking-tight text-ink text-balance md:text-[2.1rem] lg:text-[2.4rem]">
+      <h1 id="article-title" className="mt-3 text-center font-serif text-[1.4rem] font-bold leading-[1.25] tracking-tight text-ink text-balance md:text-left md:text-[2.1rem] md:leading-[1.2] lg:text-[2.4rem]">
         {article.title}
       </h1>
       <p className="mt-4 font-body text-xl italic leading-relaxed text-ink/70 md:text-[1.4rem]">{article.metaDescription}</p>
@@ -52,7 +52,7 @@ export default function ArticleHeader({ article, articleUrl, site, isLoggedIn, i
           <ShareLinks url={articleUrl} title={article.title} withCopyLink={false} />
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <CopyLinkButton url={articleUrl} />
-            <PhotoCardButton article={cardArticle} site={{ name: site.name }} url={articleUrl} />
+            <PhotoCardButton article={cardArticle} site={{ name: site.name, logoUrl: site.logoUrl }} url={articleUrl} />
             <PrintButton />
             <BookmarkButton articleId={article.id} isLoggedIn={isLoggedIn} isSaved={isSaved} />
           </div>
