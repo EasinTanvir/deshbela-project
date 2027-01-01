@@ -56,16 +56,26 @@ function drawBadge(context, x, y, width, height, colors) {
   context.fill();
 }
 
-function drawLogo(context, logo, colors) {
-  const logoHeight = 64;
-  const logoWidth = Math.min((logo.width / logo.height) * logoHeight, 360);
-  const boxWidth = logoWidth + 48;
-  const boxHeight = logoHeight + 32;
-  const x = WIDTH - boxWidth - 32;
-  const y = 32;
+function withoutWhite(logo, width, height) {
+  const layer = document.createElement("canvas");
+  layer.width = width;
+  layer.height = height;
+  const layerContext = layer.getContext("2d");
+  layerContext.drawImage(logo, 0, 0, width, height);
+  const pixels = layerContext.getImageData(0, 0, width, height);
+  const data = pixels.data;
+  for (let index = 0; index < data.length; index += 4) {
+    const lightest = Math.min(data[index], data[index + 1], data[index + 2]);
+    if (lightest > 200) data[index + 3] = Math.round(data[index + 3] * Math.max(0, (245 - lightest) / 45));
+  }
+  layerContext.putImageData(pixels, 0, 0);
+  return layer;
+}
 
-  drawBadge(context, x, y, boxWidth, boxHeight, colors);
-  context.drawImage(logo, x + 24, y + 16, logoWidth, logoHeight);
+function drawLogo(context, logo) {
+  const logoHeight = 130;
+  const logoWidth = Math.round(Math.min((logo.width / logo.height) * logoHeight, 520));
+  context.drawImage(withoutWhite(logo, logoWidth, logoHeight), WIDTH - logoWidth - 36, 32);
 }
 
 function drawSiteName(context, siteName, colors) {
@@ -191,7 +201,7 @@ export async function drawPhotoCard(canvas, { image, logoUrl, siteName, title, d
   context.fillStyle = colors.panel;
   context.fillRect(0, PHOTO_HEIGHT + LINE_HEIGHT, WIDTH, PANEL_HEIGHT);
 
-  if (logo) drawLogo(context, logo, colors);
+  if (logo) drawLogo(context, logo);
   else drawSiteName(context, siteName, colors);
   drawTitle(context, title, colors);
   drawFooter(context, websiteOf(url), date, colors);
