@@ -14,36 +14,36 @@ import TopStories from "@/components/pages/home/TopStories";
 import TrendingNews from "@/components/pages/home/TrendingNews";
 import VideoNews from "@/components/pages/home/VideoNews";
 import {
-  getBreakingNews,
-  getCategorySections,
-  getFeatured,
-  getLatest,
-  getMoreNews,
-  getPopular,
   getTickerHeadlines,
   getTopStories,
   getTrending,
+  getLatest,
+  getFeatured,
+  getBreakingNews,
+  getPopular,
+  getCategorySections,
   getVideos,
+  getMoreNews,
 } from "@/lib/homeData";
 
 export default async function Home() {
-  const [headlines, breaking, trending, topStories, featured, categorySections, videos, popular, latest, moreNews] =
+  const [headlines, topStories, trending, latest, featured, breaking, popular, categorySections, videos, moreNews] =
     await Promise.all([
       getTickerHeadlines(),
-      getBreakingNews(),
-      getTrending(),
       getTopStories(7),
+      getTrending(),
+      getLatest(6),
       getFeatured(7, 7),
+      getBreakingNews(),
+      getPopular(),
       getCategorySections(),
       getVideos(),
-      getPopular(),
-      getLatest(6),
       getMoreNews(),
     ]);
 
-  const [leadStory, ...otherStories] = topStories;
-  const besideLead = otherStories.slice(0, 2);
-  const sideStories = otherStories.slice(2);
+  const [leadStory, ...otherStories] = topStories;   // 1st  → middle big post
+  const besideLead = otherStories.slice(0, 2);       // 2nd, 3rd → two small under it
+  const sideStories = otherStories.slice(2);         // 4th–7th → left Top Stories
   const [firstSection, ...otherSections] = categorySections;
 
   return (

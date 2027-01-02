@@ -11,7 +11,7 @@ export default function FeaturedNews({ articles }) {
 
   return (
     <section aria-label="Editor's picks">
-      <SectionTitle title="Editor's Picks" />
+      <SectionTitle title="Featured Posts" />
       <article className="grid gap-4 md:grid-cols-12 md:gap-6">
         <Link href={`/news/${lead.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-surface md:col-span-7">
           <Image src={lead.image} alt={lead.title} fill sizes="(min-width: 1024px) 35vw, 100vw" className="object-cover" />
