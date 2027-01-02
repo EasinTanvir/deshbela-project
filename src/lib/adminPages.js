@@ -15,7 +15,7 @@ export const ADMIN_LINKS = [
   { label: "Monetized reporters", href: "/admin/earnings", group: "People", icon: "Wallet", title: "Monetized reporters", childTitle: "Reporter earnings", adminOnly: true },
   { label: "Pay reporters", href: "/admin/payments", group: "People", icon: "HandCoins", childTitle: "Make a payment", adminOnly: true },
   { label: "Subscribers", href: "/admin/subscriptions", group: "Subscriptions", icon: "Crown", title: "Reporter subscriptions", childTitle: "Subscriber" },
-  { label: "Payments and invoices", href: "/admin/subscription-payments", group: "Subscriptions", icon: "Receipt", title: "Subscription payments", childTitle: "Invoice" },
+  { label: "Payments and invoices", href: "/admin/subscription-payments", group: "Subscriptions", icon: "Receipt", title: "Subscription payments", childTitle: "Invoice", adminOnly: true },
   { label: "Discounts", href: "/admin/subscription-discounts", group: "Subscriptions", icon: "BadgePercent", title: "Subscription discounts", adminOnly: true },
   { label: "Podcasts", href: "/admin/podcasts", group: "Broadcast", icon: "Mic" },
   { label: "Live streams", href: "/admin/live", group: "Broadcast", icon: "Radio" },

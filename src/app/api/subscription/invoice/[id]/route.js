@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
+import { getCurrentUser, isAdmin } from "@/lib/currentUser";
 import { getSiteConfig } from "@/lib/siteData";
 import { invoiceNumber } from "@/lib/subscription/billing";
 import { buildInvoicePdf } from "@/lib/subscription/invoicePdf";
@@ -11,7 +11,7 @@ export async function GET(request, { params }) {
 
   const { id } = await params;
   const payment = await getPaymentWithUser(id);
-  const allowed = payment && (payment.userId === user.id || isEditorOrAdmin(user));
+  const allowed = payment && (payment.userId === user.id || isAdmin(user));
   if (!allowed || payment.status !== "PAID") return NextResponse.json({ message: "Invoice not found." }, { status: 404 });
 
   const site = await getSiteConfig();

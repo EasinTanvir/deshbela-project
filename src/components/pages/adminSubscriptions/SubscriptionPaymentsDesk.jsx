@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import PaymentHistory from "@/components/pages/reporterSubscription/PaymentHistory";
-import { requireEditor } from "@/lib/currentUser";
+import { requireAdmin } from "@/lib/currentUser";
 import { getAllPayments } from "@/lib/subscription/subscriptionData";
 
 const TABS = [
@@ -13,7 +13,7 @@ const TABS = [
 ];
 
 export default async function SubscriptionPaymentsDesk({ searchParams }) {
-  await requireEditor();
+  await requireAdmin();
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 80) : "";
   const status = TABS.some((tab) => tab.value === params.status) ? params.status : "all";

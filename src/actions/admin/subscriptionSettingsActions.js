@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getCurrentUser, isEditorOrAdmin } from "@/lib/currentUser";
+import { getCurrentUser, isAdmin } from "@/lib/currentUser";
 import { checkPrices, readPriceForm } from "@/lib/subscription/subscriptionForms";
 import { getSubscriptionSettings, saveSubscriptionSettings } from "@/lib/subscription/subscriptionSettings";
 
-async function currentEditor() {
+async function currentAdmin() {
   const user = await getCurrentUser();
-  return user && isEditorOrAdmin(user) ? user : null;
+  return user && isAdmin(user) ? user : null;
 }
 
 function refresh() {
@@ -17,8 +17,8 @@ function refresh() {
 }
 
 export async function toggleSubscriptions() {
-  const user = await currentEditor();
-  if (!user) return { status: "error", message: "Please log in again as an editor." };
+  const user = await currentAdmin();
+  if (!user) return { status: "error", message: "Please log in again as the administrator." };
 
   const settings = await getSubscriptionSettings();
   const enabled = !settings.enabled;
@@ -32,8 +32,8 @@ export async function toggleSubscriptions() {
 }
 
 export async function savePrices(formData) {
-  const user = await currentEditor();
-  if (!user) return { status: "error", message: "Please log in again as an editor." };
+  const user = await currentAdmin();
+  if (!user) return { status: "error", message: "Please log in again as the administrator." };
 
   const values = readPriceForm(formData);
   const errors = checkPrices(values);

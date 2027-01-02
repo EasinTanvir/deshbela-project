@@ -4,14 +4,15 @@ import ReporterPhoto from "@/components/common/ReporterPhoto";
 import StatCard from "@/components/common/StatCard";
 import SubscriberBadge from "@/components/subscription/SubscriberBadge";
 import PaymentHistory from "@/components/pages/reporterSubscription/PaymentHistory";
-import { requireEditor } from "@/lib/currentUser";
+import { isAdmin, requireEditor } from "@/lib/currentUser";
 import { formatTaka } from "@/lib/earnings";
 import { formatDay } from "@/lib/formatDate";
 import { planName } from "@/lib/subscription/plans";
 import { getSubscriberDetail } from "@/lib/subscription/subscriptionData";
 
 export default async function SubscriberDetail({ userId }) {
-  await requireEditor();
+  const user = await requireEditor();
+  const canManage = isAdmin(user);
   const detail = await getSubscriberDetail(userId);
   if (!detail) notFound();
 
@@ -41,7 +42,7 @@ export default async function SubscriberDetail({ userId }) {
         </Link>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className={`grid gap-4 ${canManage ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <StatCard
           label="Plan"
           value={subscription ? planName(subscription.plan) : "None"}
@@ -52,13 +53,17 @@ export default async function SubscriberDetail({ userId }) {
           value={subscription ? formatDay(subscription.endsAt) : "-"}
           note={subscription ? (active ? `${subscription.daysLeft} days left` : "Features are switched off") : "Regular reporter"}
         />
-        <StatCard label="Paid in total" value={formatTaka(paid.reduce((total, payment) => total + payment.amount, 0))} note={`${paid.length} paid invoices`} />
+        {canManage && (
+          <StatCard label="Paid in total" value={formatTaka(paid.reduce((total, payment) => total + payment.amount, 0))} note={`${paid.length} paid invoices`} />
+        )}
       </div>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-ink">Payments</h2>
-        <PaymentHistory payments={payments} invoiceBase="/admin/subscription-payments" />
-      </section>
+      {canManage && (
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold text-ink">Payments</h2>
+          <PaymentHistory payments={payments} invoiceBase="/admin/subscription-payments" />
+        </section>
+      )}
     </div>
   );
 }

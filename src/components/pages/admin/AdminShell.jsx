@@ -3,6 +3,7 @@ import DashboardShell from "@/components/dashboard/DashboardShell";
 import AdminChatbot from "@/components/chatbot/AdminChatbot";
 import AdminHeader from "@/components/pages/admin/AdminHeader";
 import AdminMenu from "@/components/pages/admin/AdminMenu";
+import AdminPanelLabel from "@/components/pages/admin/AdminPanelLabel";
 import Skeleton from "@/components/common/Skeleton";
 
 function MenuSkeleton() {
@@ -18,7 +19,11 @@ function MenuSkeleton() {
 export default function AdminShell({ children }) {
   return (
     <DashboardShell
-      panelLabel="Admin panel"
+      panelLabel={
+        <Suspense fallback={null}>
+          <AdminPanelLabel />
+        </Suspense>
+      }
       menu={
         <Suspense fallback={<MenuSkeleton />}>
           <AdminMenu />
