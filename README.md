@@ -43,7 +43,7 @@ as 4.1 below refer to that document.
 - Git
 - A free Neon account (https://neon.tech) for the database
 - A free EdgeStore account (https://edgestore.dev) for photo uploads
-- Optional: a Groq API key (AI features) and an SSLCommerz sandbox store (payments)
+- A Groq API key (AI features) and an SSLCommerz store (payments)
 
 ### 2. Get the code
 
@@ -64,25 +64,30 @@ Then fill in the values:
 1. `DATABASE_URL`: in Neon, create a project and copy its connection string.
 2. `AUTH_SECRET`: any long random string. One way to make it:
    `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
-3. `EDGE_STORE_ACCESS_KEY` and `EDGE_STORE_SECRET_KEY`: from your EdgeStore project.
-4. Optional keys: Groq, SSLCommerz and SMTP. Without them the site still runs; only those features are off.
+3. `SITE_URL`: the public address of the site.
+4. `EDGE_STORE_ACCESS_KEY` and `EDGE_STORE_SECRET_KEY`: from your EdgeStore project.
+5. `GROQ_API_KEY`: from your Groq account.
+6. `STORE_ID` and `STORE_PASSWD`: from your SSLCommerz store.
+7. Optional: SMTP keys and `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 
 | Key | Needed for |
 |---|---|
 | `DATABASE_URL` | Neon connection string (required) |
 | `AUTH_SECRET` | Signs the login session (required) |
-| `SITE_URL` | Public address of the site, for share links, preview images and payment callbacks |
-| `EDGE_STORE_ACCESS_KEY`, `EDGE_STORE_SECRET_KEY` | Photo uploads |
-| `GROQ_API_KEY`, `GROQ_MODEL` | AI story summary, chat assistants and the AI writing helper |
-| `STORE_ID`, `STORE_PASSWD` | SSLCommerz store for reporter subscriptions |
+| `SITE_URL` | Public address of the site, for share links, preview images and payment callbacks (required) |
+| `EDGE_STORE_ACCESS_KEY`, `EDGE_STORE_SECRET_KEY` | Photo uploads (required) |
+| `GROQ_API_KEY`, `GROQ_MODEL` | AI story summary, chat assistants and the AI writing helper (required) |
+| `STORE_ID`, `STORE_PASSWD` | SSLCommerz store for reporter subscriptions (required) |
 | `SSLCOMMERZ_MODE` | Leave empty for the sandbox, `live` for real payments |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Emails to reporters from the earnings page |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Emails to reporters from the earnings page (optional) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First administrator made by the seed (optional) |
 | `AUTH_TRUST_HOST` | Only when the site runs behind a proxy |
 
 Never commit `.env`. Only `.env.example` goes to GitHub.
 
 ### 4. Make the tables and load the base data
+
+Skip this step if `DATABASE_URL` points to the existing project database. It already has the tables and the data.
 
 ```bash
 npm run db:migrate
