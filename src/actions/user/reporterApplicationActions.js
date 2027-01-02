@@ -3,8 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { createApplication, getLatestApplication } from "@/lib/applicationData";
 import { getCurrentUser } from "@/lib/currentUser";
-import { saveImage } from "@/lib/imageStorage";
-import { readImageUpload } from "@/lib/imageUpload";
 
 const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{6,17}$/;
 const WEB_PATTERN = /^https?:\/\/[^\s]+\.[^\s]+$/;
@@ -45,18 +43,9 @@ export async function applyAsReporter(formData) {
     errors.sampleLink = "Please write the full web address, starting with https://";
   }
 
-  const photo = formData.get("photo");
-  let photoUpload = null;
-  if (photo && typeof photo !== "string" && photo.size > 0) {
-    const upload = await readImageUpload(photo);
-    if (upload.error) errors.photo = upload.error;
-    else photoUpload = upload;
-  }
-
   if (Object.keys(errors).length > 0) return { status: "error", errors, values };
 
-  const photoUrl = photoUpload ? await saveImage(photoUpload) : null;
-  await createApplication(user.id, { ...values, photoUrl });
+  await createApplication(user.id, values);
   revalidatePath("/become-a-reporter");
   revalidatePath("/admin/applications");
 

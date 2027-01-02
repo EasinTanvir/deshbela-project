@@ -14,7 +14,7 @@ export async function getLatestApplication(userId) {
   return row || null;
 }
 
-export async function createApplication(userId, { phone, topics, bio, cvLink, sampleLink, photoUrl }) {
+export async function createApplication(userId, { phone, topics, bio, cvLink, sampleLink }) {
   await db.insert(reporterApplications).values({
     id: await nextId(reporterApplications, "app"),
     userId,
@@ -23,7 +23,6 @@ export async function createApplication(userId, { phone, topics, bio, cvLink, sa
     bio,
     cvLink,
     sampleLink,
-    photoUrl,
     status: "PENDING",
     createdAt: new Date().toISOString(),
   });

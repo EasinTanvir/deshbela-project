@@ -2,7 +2,7 @@
 
 import { applyAsReporter } from "@/actions/user/reporterApplicationActions";
 import FormField from "@/components/common/FormField";
-import { fieldClass, useActionForm } from "@/lib/forms/useActionForm";
+import { useActionForm } from "@/lib/forms/useActionForm";
 import * as check from "@/lib/forms/rules";
 
 const rules = {
@@ -11,7 +11,6 @@ const rules = {
   bio: check.text({ label: "a few lines about yourself", min: 50, max: 600 }),
   cvLink: check.webAddress({ required: true }),
   sampleLink: check.webAddress(),
-  photo: check.imageFile(),
 };
 
 export default function ApplicationForm() {
@@ -59,18 +58,6 @@ export default function ApplicationForm() {
         <input type="url" autoComplete="off" placeholder="https://" {...fieldProps("sampleLink")} />
         <p id="apply-sampleLink-hint" className="mt-1 text-xs text-muted">
           An article or post you wrote before, if you have one.
-        </p>
-      </FormField>
-
-      <FormField id="apply-photo" label="Your photo (optional)" error={errors.photo}>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          {...fieldProps("photo", { bare: true })}
-          className={`${fieldClass} ${errors.photo ? "border-brand" : "border-line"} file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-sm file:font-semibold file:text-ink`}
-        />
-        <p id="apply-photo-hint" className="mt-1 text-xs text-muted">
-          A clear photo of your face. JPG, PNG or WebP, up to 2 MB.
         </p>
       </FormField>
 
