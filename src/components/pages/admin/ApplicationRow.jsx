@@ -30,16 +30,18 @@ export default function ApplicationRow({ application }) {
           <span className="font-semibold">Topics:</span> {application.topics}
         </p>
         <p className="mt-2 whitespace-pre-line text-sm text-muted">{application.bio}</p>
-        {application.sampleLink && (
-          <p className="mt-2 text-sm">
-            <a
-              href={application.sampleLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-ink underline hover:text-brand"
-            >
-              Writing sample
-            </a>
+        {(application.cvLink || application.sampleLink) && (
+          <p className="mt-2 flex flex-wrap gap-4 text-sm">
+            {application.cvLink && (
+              <a href={application.cvLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline hover:text-brand">
+                CV
+              </a>
+            )}
+            {application.sampleLink && (
+              <a href={application.sampleLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline hover:text-brand">
+                Previous work
+              </a>
+            )}
           </p>
         )}
         {application.status === "REJECTED" && application.reviewNote && (

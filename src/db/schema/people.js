@@ -41,6 +41,7 @@ export const reporterApplications = pgTable("reporter_applications", {
   phone: text("phone").notNull(),
   topics: text("topics").notNull(),
   bio: text("bio").notNull(),
+  cvLink: text("cv_link").notNull().default(""),
   sampleLink: text("sample_link").notNull().default(""),
   photoUrl: text("photo_url"),
   status: text("status").notNull().default("PENDING"),

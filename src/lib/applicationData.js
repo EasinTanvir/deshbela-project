@@ -14,13 +14,14 @@ export async function getLatestApplication(userId) {
   return row || null;
 }
 
-export async function createApplication(userId, { phone, topics, bio, sampleLink, photoUrl }) {
+export async function createApplication(userId, { phone, topics, bio, cvLink, sampleLink, photoUrl }) {
   await db.insert(reporterApplications).values({
     id: await nextId(reporterApplications, "app"),
     userId,
     phone,
     topics,
     bio,
+    cvLink,
     sampleLink,
     photoUrl,
     status: "PENDING",

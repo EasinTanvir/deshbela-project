@@ -19,6 +19,7 @@ export async function applyAsReporter(formData) {
     phone: readText(formData, "phone"),
     topics: readText(formData, "topics"),
     bio: readText(formData, "bio"),
+    cvLink: readText(formData, "cvLink"),
     sampleLink: readText(formData, "sampleLink"),
   };
 
@@ -38,6 +39,8 @@ export async function applyAsReporter(formData) {
   if (values.topics.length < 3 || values.topics.length > 120) errors.topics = "Please write the topics you cover, between 3 and 120 letters.";
   if (values.bio.length < 50) errors.bio = "Please write at least 50 letters about yourself.";
   else if (values.bio.length > 600) errors.bio = "Please keep this under 600 letters.";
+  if (!values.cvLink) errors.cvLink = "Please add a link to your CV.";
+  else if (!WEB_PATTERN.test(values.cvLink)) errors.cvLink = "Please write the full web address, starting with https://";
   if (values.sampleLink && !WEB_PATTERN.test(values.sampleLink)) {
     errors.sampleLink = "Please write the full web address, starting with https://";
   }

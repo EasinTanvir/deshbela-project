@@ -9,6 +9,7 @@ const rules = {
   phone: check.phone(),
   topics: check.text({ label: "the topics you cover", min: 3, max: 120 }),
   bio: check.text({ label: "a few lines about yourself", min: 50, max: 600 }),
+  cvLink: check.webAddress({ required: true }),
   sampleLink: check.webAddress(),
   photo: check.imageFile(),
 };
@@ -47,8 +48,18 @@ export default function ApplicationForm() {
         </p>
       </FormField>
 
-      <FormField id="apply-sampleLink" label="Link to your writing (optional)" error={errors.sampleLink}>
+      <FormField id="apply-cvLink" label="Link to your CV" error={errors.cvLink}>
+        <input type="url" autoComplete="off" placeholder="https://" {...fieldProps("cvLink")} />
+        <p id="apply-cvLink-hint" className="mt-1 text-xs text-muted">
+          A Google Drive link is recommended, but any link works. Make sure anyone with the link can view it.
+        </p>
+      </FormField>
+
+      <FormField id="apply-sampleLink" label="Link to your previous article or post (optional)" error={errors.sampleLink}>
         <input type="url" autoComplete="off" placeholder="https://" {...fieldProps("sampleLink")} />
+        <p id="apply-sampleLink-hint" className="mt-1 text-xs text-muted">
+          An article or post you wrote before, if you have one.
+        </p>
       </FormField>
 
       <FormField id="apply-photo" label="Your photo (optional)" error={errors.photo}>

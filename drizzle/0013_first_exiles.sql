@@ -1,0 +1,1 @@
+ALTER TABLE "reporter_applications" ADD COLUMN "cv_link" text DEFAULT '' NOT NULL;
