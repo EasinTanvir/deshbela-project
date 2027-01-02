@@ -81,7 +81,7 @@ Then fill in the values:
 | `SSLCOMMERZ_MODE` | Leave empty for the sandbox, `live` for real payments |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Emails to reporters from the earnings page (optional) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First administrator made by the seed (optional) |
-| `AUTH_TRUST_HOST` | Only when the site runs behind a proxy |
+| `AUTH_TRUST_HOST` | Set to `true`. Needed for `npm start`, or login fails with `UntrustedHost` (required) |
 
 Never commit `.env`. Only `.env.example` goes to GitHub.
 
